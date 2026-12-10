@@ -133,3 +133,6 @@ Added browser HTTP checks for all 57 route presets and 171 image responses; corr
 
 ## Split-origin candidate
 Explicit public/app builds, noindex default, public static synthetic data and no editor script or entry fields, top-level app link, distinct origin validation and local two-origin browser isolation tests. Existing preview stays unchanged until domain and deployment approval. JSON export/import required to migrate local projects.
+
+## Pre-index trust and HTTP gates
+Added real preview Privacy/About/Terms, conditional contact page (requires approved public email), and read-only two-origin HTTPS artifact/header gate. No contact address or production domain assumed, no index release. Legal/operator-specific review and actual deployed HTTP/browser verification remain open.
