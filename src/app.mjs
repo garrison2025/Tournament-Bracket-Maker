@@ -32,7 +32,7 @@ function syncFields(){const m=mode.value;$("cycles-field").hidden=!["round-robin
 mode.value=root.dataset.mode;count.value=root.dataset.count;cycles.value=root.dataset.cycles;fill();generate(true);syncFields();mode.addEventListener("change",syncFields);
 $("fill").onclick=()=>{try{fill();err("")}catch(e){err(e.message)}};
 $("shuffle").onclick=()=>{const a=names.value.split(/\r?\n/).filter(x=>x.trim());for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}names.value=a.join("\n");msg("Names shuffled; generate to apply the order.")};
-$("generate").onclick=()=>{if(generate()){$("setup-dialog").close();setView("bracket");fitCanvas()}};$("undo").onclick=()=>{if(!undo.length)return;redo.push(t);t=undo.pop();invalidateSchedule();sync();render();markDirty()};$("redo").onclick=()=>{if(!redo.length)return;undo.push(t);t=redo.pop();invalidateSchedule();sync();render();markDirty()};
+$("generate").onclick=()=>{if(generate()){$("setup-dialog").close();setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false)}};$("undo").onclick=()=>{if(!undo.length)return;redo.push(t);t=undo.pop();invalidateSchedule();sync();render();markDirty()};$("redo").onclick=()=>{if(!redo.length)return;undo.push(t);t=redo.pop();invalidateSchedule();sync();render();markDirty()};
 function setView(next){if($("score-dialog").open)$("score-dialog").close();view=next;document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.view===view)));render()}
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{selectedMatch=null;setView(b.dataset.view)});
 function openMatch(id){
@@ -76,7 +76,7 @@ $("quick-generate").onclick=()=>{
  const old={mode:mode.value,count:count.value,names:names.value,cycles:cycles.value};
  mode.value=nextMode;count.value=n;names.value=Array.from({length:n},(_,i)=>current[i]??"Team "+(i+1)).join("\n");
  if(nextMode!==t.mode)cycles.value="1";syncFields();
- if(generate()){setView("bracket");fitCanvas()}else{mode.value=old.mode;count.value=old.count;names.value=old.names;cycles.value=old.cycles;syncFields()}
+ if(generate()){setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false)}else{mode.value=old.mode;count.value=old.count;names.value=old.names;cycles.value=old.cycles;syncFields()}
 };
 
 $("setup-dialog").addEventListener("close",()=>$("toggle-settings").setAttribute("aria-expanded","false"));
