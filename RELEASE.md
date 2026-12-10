@@ -110,3 +110,5 @@ Added Chromium desktop/mobile regression scenarios for pool policy selection, vo
 
 ## Advanced schedule candidate
 Added participant unavailable windows, directional court travel plus minimum rest, resolved prerequisite ordering, independent validator, manual editing of unlocked matches, and validated schedule slot restoration in JSON and IndexedDB. Unknown participants remain unscheduled. No global optimality or production readiness claim. Graphical calendar editor and full browser acceptance remain outstanding.
+
+Added desktop/mobile Chromium acceptance for participant blackout and directional travel input, rejected invalid manual edit, valid manual edit, locked slot and exact schedule restoration after reload. Test results must be read from the latest workflow.
