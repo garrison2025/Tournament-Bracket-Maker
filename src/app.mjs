@@ -64,7 +64,13 @@ function change(fn,kind="change",ids=[]){const copy=structuredClone(t);fn(copy);
 function saveResult(id,sa,sb,winner,forfeit=false){
  const next=structuredClone(t);
  const cleared=forfeit?recordForfeit(next,id,winner):record(next,id,sa,sb,winner);
- if(cleared.length&&!confirm("Changing this result clears "+cleared.length+" dependent matches or results. Continue?"))return false;
+ const oldMatch=t.matches.find(m=>m.id===id),groupCorrection=!!(oldMatch?.result&&oldMatch.stage.startsWith("Group ")&&t.groupLocked);
+ if(groupCorrection){
+ const after=resolve(next),before=resolve(t),retained=t.matches.filter(m=>!m.stage.startsWith("Group ")&&m.result&&next.matches.some(q=>q.id===m.id&&JSON.stringify(q.result)===JSON.stringify(m.result))).length;
+ const changes=cleared.map(mid=>{const m=t.matches.find(q=>q.id===mid),p=before.get(mid),q=after.get(mid);const from=p?label(t,p.a)+" vs "+label(t,p.b):"New match";const to=q?label(next,q.a)+" vs "+label(next,q.b):"Removed / awaiting group advancement";return mid+": "+from+" → "+to+(m?.result?" (old result "+(m.result.sa===null?"winner "+label(t,m.result.winner):m.result.sa+"–"+m.result.sb)+")":"");});
+ const report=(next.groupLocked?"Recalculate confirmed playoff seeds.":"New ties or seeding constraints require group advancement again.")+"\n"+retained+" recorded playoff results retained. "+cleared.length+" affected match slots. Schedule must be revalidated.\n"+changes.slice(0,18).join("\n")+(changes.length>18?"\n… plus "+(changes.length-18)+" further slots":"")+"\nConfirm correction?";
+ if(!confirm(report))return false;
+ }else if(cleared.length&&!confirm("Changing this result clears "+cleared.length+" dependent matches or results. Continue?"))return false;
  applyTournament(next,forfeit?"forfeit":"result",[id]);
  msg("Result recorded.");
  err("");
