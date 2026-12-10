@@ -4,6 +4,9 @@ on:
     paths:
       - '.github/workflows/print-deployment.yml'
       - 'scripts/print-deployment-audit.mjs'
+      - 'src/**'
+      - 'scripts/build.mjs'
+      - 'package.json'
   workflow_dispatch:
 permissions:
   contents: read
