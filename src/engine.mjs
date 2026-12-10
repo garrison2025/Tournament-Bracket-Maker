@@ -21,7 +21,7 @@ function createTournament(names,mode="single-elimination",options={}){
  const ids=teams.map(x=>x.id);
  if(mode==="single-elimination"||mode==="double-elimination"){const f=knockout(ids,mode==="double-elimination");if(mode==="single-elimination")t.final=f.id}
  else if(mode==="round-robin"||mode==="league-schedule"){circle(ids,t.options.cycles===2?2:1,"League")}
- else if(mode==="3-game-guarantee"){if(ids.length<4)throw Error("At least four teams are required for the round-robin guarantee template.");circle(ids,1,"Guaranteed round robin")}
+ else if(mode==="3-game-guarantee"){if(ids.length<4)throw Error("At least four teams are required.");if(ids.length===6){t.groups=[[],[]];ids.forEach((id,i)=>t.groups[Math.floor(i/2)%2?1-i%2:i%2].push(id));t.groups.forEach((g,i)=>circle(g,1,"Group "+(i+1)))}else circle(ids,1,"Guaranteed round robin")}
  else if(mode==="swiss-system"){t.options.rounds=Math.min(ids.length-1,Math.max(1,Number(options.rounds)||3));nextSwiss(t)}
  else if(mode==="group-stage"){const groups=Number(options.groups)||2;if(!Number.isInteger(groups)||groups<2||groups>8||ids.length<groups*2)throw Error("Choose 2–8 groups with at least two teams each.");t.groups=Array.from({length:groups},()=>[]);ids.forEach((id,i)=>{const r=Math.floor(i/groups),j=i%groups;t.groups[r%2?groups-1-j:j].push(id)});t.groups.forEach((g,i)=>circle(g,1,"Group "+(i+1)))}
  else throw Error("Unsupported format");return t
@@ -37,18 +37,39 @@ function record(t,id,sa,sb,winnerOverride){
  const before=resolve(t),m=t.matches.find(x=>x.id===id),p=before.get(id);if(!m||!p||!["ready","completed"].includes(p.state))throw Error("Match is not ready.");
  const league=["League","Guaranteed round robin","Swiss"].includes(m.stage)||m.stage.startsWith("Group ");
  let winner;if(winnerOverride!==undefined){if(![p.a,p.b].includes(winnerOverride))throw Error("Invalid winner");winner=winnerOverride;sa=null;sb=null}else{if(!Number.isFinite(sa)||!Number.isFinite(sb)||sa<0||sb<0)throw Error("Enter valid nonnegative scores.");if(sa===sb&&!league)throw Error("Elimination matches require a winner.");winner=sa===sb?null:sa>sb?p.a:p.b}
- m.result={a:p.a,b:p.b,sa,sb,winner};const after=resolve(t);let cleared=[];for(const q of t.matches){if(q.id===id||!q.result)continue;const v=after.get(q.id);if(v.state!=="completed"){q.result=null;cleared.push(q.id)}}return cleared
+ const old=m.result; m.result={a:p.a,b:p.b,sa,sb,winner};let cleared=[];
+ if(old&&JSON.stringify(old)!==JSON.stringify(m.result)){
+   if(m.stage.startsWith("Group ")&&t.groupLocked){const removed=t.matches.filter(q=>!q.stage.startsWith("Group "));cleared.push(...removed.map(q=>q.id));t.matches=t.matches.filter(q=>q.stage.startsWith("Group "));delete t.groupLocked;delete t.final;delete t.reset;}
+   if(t.mode==="swiss-system"){const removed=t.matches.filter(q=>q.round>m.round);cleared.push(...removed.map(q=>q.id));t.matches=t.matches.filter(q=>q.round<=m.round);t.swissByeRounds=(t.swissByeRounds||[]).filter(x=>x.round<=m.round);t.swissByes=t.swissByeRounds.map(x=>x.id)}
+ }
+ const after=resolve(t);for(const q of t.matches){if(q.id===id||!q.result)continue;const v=after.get(q.id);if(v.state!=="completed"){q.result=null;cleared.push(q.id)}}return cleared
 }
 
 function standings(t,stage){const rows=t.teams.map(x=>({id:x.id,name:x.name,played:0,wins:0,draws:0,losses:0,for:0,against:0,points:0}));const by=new Map(rows.map(x=>[x.id,x]));const state=resolve(t);for(const m of t.matches){if(stage&&m.stage!==stage)continue;if(!(m.stage==="League"||m.stage==="Swiss"||m.stage==="Guaranteed round robin"||m.stage.startsWith("Group ")))continue;if(state.get(m.id).state!=="completed")continue;const r=m.result,a=by.get(r.a),b=by.get(r.b);a.played++;b.played++;if(r.sa!==null){a.for+=r.sa;a.against+=r.sb;b.for+=r.sb;b.against+=r.sa}if(r.winner===null){a.draws++;b.draws++}else{const w=by.get(r.winner),l=w===a?b:a;w.wins++;l.losses++}}
- for(const r of rows){r.points=r.wins*t.options.win+r.draws*t.options.draw+r.losses*t.options.loss;r.diff=r.for-r.against}return rows.sort((a,b)=>b.points-a.points||b.diff-a.diff||b.wins-a.wins||a.id.localeCompare(b.id))
+ for(const r of rows){r.byes=(t.swissByeRounds||[]).filter(x=>x.id===r.id).length;r.points=r.wins*t.options.win+r.draws*t.options.draw+r.losses*t.options.loss+r.byes*t.options.win;r.diff=r.for-r.against}return rows.sort((a,b)=>b.points-a.points||b.diff-a.diff||b.wins-a.wins||a.id.localeCompare(b.id))
 }
 
 function nextSwiss(t){
  if(t.mode!=="swiss-system")throw Error("Not a Swiss tournament");const state=resolve(t);if(t.matches.some(m=>state.get(m.id).state!=="completed"))throw Error("Complete this round first.");const round=1+Math.max(0,...t.matches.map(m=>m.round));if(round>t.options.rounds)throw Error("All configured rounds are complete.");const ids=standings(t).map(x=>x.id);const pairs=new Set(t.matches.map(m=>[m.a,m.b].sort().join("|")));let bye=null;if(ids.length%2){const already=new Set(t.swissByes||[]);bye=[...ids].reverse().find(x=>!already.has(x));if(!bye)throw Error("No unused bye available.");ids.splice(ids.indexOf(bye),1)}
  let budget=20000;function solve(list){if(!list.length)return [];if(--budget<0)return null;const [a,...rest]=list;for(const b of rest){if(pairs.has([a,b].sort().join("|")))continue;const tail=solve(rest.filter(x=>x!==b));if(tail)return [[a,b],...tail]}return null}
- const found=solve(ids);if(!found)throw Error("No non-repeat pairing found within search budget.");if(bye){t.swissByes=[...(t.swissByes||[]),bye];}for(const [a,b] of found)t.matches.push({id:"M"+(t.matches.length+1),a,b,stage:"Swiss",round,result:null,conditional:false});return bye
+ const found=solve(ids);if(!found)throw Error("No non-repeat pairing found within search budget.");if(bye){t.swissByes=[...(t.swissByes||[]),bye];t.swissByeRounds=[...(t.swissByeRounds||[]),{id:bye,round}];}for(const [a,b] of found)t.matches.push({id:"M"+(t.matches.length+1),a,b,stage:"Swiss",round,result:null,conditional:false});return bye
 }
 
 function schedule(t,courts=2,duration=30,rest=15){if(!Number.isInteger(courts)||courts<1||courts>16||!Number.isFinite(duration)||duration<1||!Number.isFinite(rest)||rest<0)throw Error("Invalid scheduling settings.");const state=resolve(t),free=Array(courts).fill(0),teamFree=new Map(),out=[];for(const m of t.matches){const p=state.get(m.id);if(!["ready","completed"].includes(p.state))continue;const base=Math.max(teamFree.get(p.a)||0,teamFree.get(p.b)||0);let court=0;for(let i=1;i<courts;i++)if(free[i]<free[court])court=i;const start=Math.max(base,free[court]),end=start+duration;out.push({id:m.id,court:court+1,start,end});free[court]=end;teamFree.set(p.a,end+rest);teamFree.set(p.b,end+rest)}return {slots:out,unscheduled:t.matches.filter(m=>["pending","conditional"].includes(state.get(m.id).state)).length}}
-export { seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule };
+function advanceGroups(t,qualifiers=2,format="single-elimination"){
+ if(!t.groups||t.groupLocked)throw Error("No unfinished group stage.");
+ if(t.matches.some(m=>resolve(t).get(m.id).state!=="completed"))throw Error("Complete all group matches first.");
+ const ranks=t.groups.map((g,i)=>standings(t,"Group "+(i+1)).filter(x=>g.includes(x.id)));
+ const equal=(a,b)=>a&&b&&a.points===b.points&&a.diff===b.diff&&a.wins===b.wins;
+ if(t.mode==="3-game-guarantee"){if(ranks.some(g=>g.length!==3||g.some((r,i)=>i&&equal(r,g[i-1]))))throw Error("Resolve group ties before generating placement matches.");for(let i=0;i<3;i++)t.matches.push({id:"M"+(t.matches.length+1),a:ranks[0][i].id,b:ranks[1][i].id,stage:"Placement "+(2*i+1)+"–"+(2*i+2),round:1,conditional:false,result:null});t.final=t.matches[t.matches.length-3].id;t.groupLocked=true;return}
+ if(!Number.isInteger(qualifiers)||qualifiers<1||ranks.some(g=>g.length<qualifiers))throw Error("Invalid number of qualifiers.");
+ if(ranks.some(g=>g.some((r,i)=>i>0&&i<=qualifiers&&equal(r,g[i-1]))))throw Error("Unresolved tie at or above qualification line. Record an explicit tie-break result before advancing.");
+ const ids=[];for(let i=0;i<qualifiers;i++){for(const g of (i%2?[...ranks].reverse():ranks))ids.push(g[i].id)}
+ if(!["single-elimination","double-elimination"].includes(format))throw Error("Invalid playoff format.");
+ const playoff=createTournament(ids.map(id=>t.teams.find(x=>x.id===id).name),format), offset=t.matches.length;
+ const mapping=new Map(playoff.teams.map((x,i)=>[x.id,ids[i]]));const matchId=id=>"M"+(Number(id.slice(1))+offset);
+ const ref=x=>x===null?null:typeof x==="string"?mapping.get(x):{id:matchId(x.id),out:x.out};
+ for(const m of playoff.matches)t.matches.push({...m,id:matchId(m.id),a:ref(m.a),b:ref(m.b)});
+ t.final=matchId(playoff.final);if(playoff.reset)t.reset=matchId(playoff.reset);t.groupLocked=true;t.qualifiers=qualifiers;t.playoffFormat=format;
+}
+export { seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule, advanceGroups };
