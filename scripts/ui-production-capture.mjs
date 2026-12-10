@@ -1,0 +1,23 @@
+import {chromium} from "playwright";
+import {mkdir,writeFile} from "node:fs/promises";
+import {spawn} from "node:child_process";
+const dest="release-evidence/ui/production";await mkdir(dest,{recursive:true});
+const server=spawn("python3",["-m","http.server","4175","--directory","dist"],{stdio:"ignore"}),base="http://127.0.0.1:4175";
+const routes=["/","/single-elimination/8-team/","/double-elimination/6-team/","/round-robin/","/swiss-system/","/league-schedule/","/3-game-guarantee/"];
+const results=[];let failures=0,browser;
+try{
+ for(let i=0;i<40;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,250))}
+ browser=await chromium.launch();
+ for(const route of routes)for(const width of [390,768,1440]){
+  const page=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});const name=(route==="/"?"home":route.replace(/^\/|\/$/g,"").replaceAll("/","-"))+"-"+width;
+  const errors=[];page.on("pageerror",e=>errors.push(e.message));
+  try{
+   await page.goto(base+route);await page.locator("#canvas svg").waitFor({state:"attached"});await page.evaluate(()=>document.fonts.ready);
+   await page.screenshot({path:dest+"/"+name+".png"});
+   const m=await page.evaluate(()=>{const rect=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return null;const b=e.getBoundingClientRect();return {top:Math.round(b.top),width:Math.round(b.width),height:Math.round(b.height)}};return {header:rect("header"),title:rect("h1"),setup:rect(".quick-create"),canvas:rect("#canvas"),firstMatch:rect("#round-sheet .sheet-match"),horizontalOverflow:document.documentElement.scrollWidth>innerWidth+2}});
+   const gate=route!=="/"||width===768||(width===1440?m.canvas?.top<430:m.firstMatch?.top<700);const pass=Boolean(gate&&!m.horizontalOverflow&&!errors.length);if(!pass)failures++;
+   results.push({route,width,...m,errors,pass});console.log(name,JSON.stringify(m),"pass",pass);
+  }catch(e){failures++;results.push({route,width,pass:false,error:e.message});await page.screenshot({path:dest+"/"+name+"-error.png"}).catch(()=>{})}finally{await page.close()}
+ }
+}finally{if(browser)await browser.close();server.kill();await writeFile(dest+"/geometry.json",JSON.stringify({results,failures},null,2))}
+if(failures)process.exitCode=1;
