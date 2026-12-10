@@ -2,7 +2,7 @@ import {resolve} from "./engine.mjs";
 export const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function label(t,id){return id===null?"BYE":id===undefined?"TBD":t.teams.find(x=>x.id===id)?.name||"TBD"}
 export function diagram(t,{blank=false,interactive=false,theme="light"}={}){
- const dark=interactive&&!blank&&theme==="dark",color=dark?{bg:"#111922",card:"#1b2733",border:"#405064",ink:"#f0f4f8",muted:"#a5b3c4",line:"#44566d",ready:"#b6ed5d",win:"#253d28",winInk:"#c5f58a",seed:"#2c3a49",header:"#a8b8c9"}:{bg:"#f7f8fa",card:"#fff",border:"#cbd5e1",ink:"#1b2735",muted:"#526178",line:"#8b9bb0",ready:"#4566bf",win:"#e8f5eb",winInk:"#176139",seed:"#e9edf4",header:"#526178"};
+ const dark=interactive&&!blank&&theme==="dark",color=dark?{bg:"#111922",card:"#1b2733",border:"#405064",ink:"#f0f4f8",muted:"#a5b3c4",line:"#44566d",ready:"#b6ed5d",win:"#253d28",winInk:"#c5f58a",seed:"#2c3a49",header:"#a8b8c9"}:{bg:"#f7f8fa",card:"#fff",border:"#c3c8c1",ink:"#17201c",muted:"#515e55",line:"#89948a",ready:"#33734c",win:"#e2f4cb",winInk:"#26502d",seed:"#e9eee6",header:"#4c5b51"};
  const state=resolve(t),nodes=new Map(),groups=new Map(),headers=[];const W=208,H=66,C=256,G=100,pad=32;
  for(const m of t.matches){const k=m.stage+" / "+m.round;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m)}
  const winnerGroups=[...groups].filter(([k])=>k.startsWith("Winners / "));
@@ -27,7 +27,7 @@ export function diagram(t,{blank=false,interactive=false,theme="light"}={}){
  }
  if(width*height>36000000)throw Error("Diagram too large; use CSV or the match list.");
  let lines="",boxes="";
- for(const h of headers)boxes+='<text x="'+h.x+'" y="'+h.y+'" font-size="13" font-weight="700" fill="'+color.header+'">'+esc(h.title)+'</text><path d="M'+h.x+' '+(h.y+10)+'h'+W+'" stroke="'+color.border+'"/>';
+ for(const h of headers)boxes+='<text '+(interactive?'data-round-x="'+h.x+'" data-round-y="'+h.y+'" ':'')+'x="'+h.x+'" y="'+h.y+'" font-size="13" font-weight="700" fill="'+color.header+'">'+esc(h.title)+'</text><path d="M'+h.x+' '+(h.y+10)+'h'+W+'" stroke="'+color.border+'"/>';
  for(const m of t.matches){const {x,y}=nodes.get(m.id),p=state.get(m.id);
  [m.a,m.b].forEach((r,i)=>{if(r&&typeof r==="object"&&nodes.has(r.id)){const q=nodes.get(r.id),sx=q.x+W,sy=q.y+H/2,ey=y+17+i*33;let d;if(x>sx){const mid=(sx+x)/2;d="M"+sx+" "+sy+" H"+mid+" V"+ey+" H"+x}else{const mid=Math.max(sx,x+W)+20;d="M"+sx+" "+sy+" H"+mid+" V"+(ey-9)+" H"+(x-10)+" V"+ey+" H"+x}lines+='<path d="'+d+'" fill="none" stroke="'+color.line+'" stroke-width="1.4" '+(r.out==="loser"?'stroke-dasharray="4 5" opacity=".7"':'')+'/>'}});
  const nm=(id,ref)=>blank?"________________":id===undefined&&ref&&typeof ref==="object"?(ref.out==="loser"?"Loser ":"Winner ")+ref.id:label(t,id);

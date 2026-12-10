@@ -28,3 +28,6 @@ Owner rejected the previous architecture. Replaced permanent setup sidebar with 
 
 ## Competitor-informed editor update
 Added inline quick generation and top output actions, light default canvas with optional dark mode, participant preservation when resizing, and explicit future match source labels. Added quick-generation and theme smoke assertions. Actual competitor and target mobile interaction captures and independent visual review remain outstanding. Noindex retained.
+
+## Field Notes redesign
+Editorial task ticket and actual match-board navigation; fixed quick-count input being overwritten on render, implicated by the preceding WebKit desktop assertion. New browser test checks preset and typed count. Previous browser job failed at WebKit desktop after five other cases passed; exact root cause not proven. Current visual quality and latest deployment still unverified. Noindex unchanged.
