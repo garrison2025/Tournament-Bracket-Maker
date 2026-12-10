@@ -81,3 +81,6 @@ Added in-place zoom, actual size and next-match focus with native scrolling. New
 
 ## Supporting workspace visual polish
 Improved standings, schedule and print preview. Previous large-board run pending at change time; current CI and deployment not yet verified.
+
+## Final UI audit
+Prior full CI passed; added keyboard and semantic improvements and expanded audit across 114 route/viewport combinations plus representative accessibility scans. Do not claim launch clearance until latest reports are reviewed; SEO index remains disabled.
