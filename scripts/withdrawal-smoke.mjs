@@ -19,7 +19,7 @@ try{
      assert.match(await page.locator("#summary").innerText(),/0 completed.*1 withdrawn/);
      assert.ok(await page.locator("#withdrawal-policy").isDisabled());
      await view(page,"matches");await page.locator("#match-filter").selectOption("void");assert.match(await page.locator("#match-rows").innerText(),/Void result/);
-     await saveReload(page);await view(page,"standings");assert.equal(await page.locator("#withdrawal-policy").inputValue(),"void");await page.getByRole("button",{name:"Restore Team 1 (T1)",exact:true}).click();assert.match(await page.locator("#summary").innerText(),/1 completed/);
+     await saveReload(page);await view(page,"standings");assert.equal(await page.locator("#withdrawal-policy").inputValue(),"void");const history=page.locator("#standings details").filter({has:page.getByText(/Event history ·/)}).first();await history.locator(":scope > summary").click();assert.match(await history.innerText(),/withdraw/);assert.match(await history.innerText(),/result/);await page.getByRole("button",{name:"Restore Team 1 (T1)",exact:true}).click();assert.match(await page.locator("#summary").innerText(),/1 completed/);await page.locator("#undo").click();await page.locator("#redo").click();const latest=page.locator("#standings details").filter({has:page.getByText(/Event history ·/)}).first();await latest.locator(":scope > summary").click();assert.match(await latest.innerText(),/redo/);assert.match(await latest.innerText(),/undo/);
     }else{
      await view(page,"standings");await page.getByRole("button",{name:"Withdraw Team 1 (T1)",exact:true}).click();await page.getByRole("button",{name:"Re-pair unplayed round",exact:true}).click();
      assert.match(await page.locator("#summary").innerText(),/3 ready.*1 withdrawn/);

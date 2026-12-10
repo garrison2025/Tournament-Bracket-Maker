@@ -123,3 +123,5 @@ Print audit reproduced 64-team Letter landscape overflow: 40 planned / 68 PDF pa
 
 ## Local event history candidate
 Tournament commands record time, sequence, affected IDs, and up to 24 before/after entity state tuples; local backup retains up to 200 entries, 100 IDs per entry. Standings displays the latest 50 commands and exports full retained history as JSON. Undo/redo actions are logged but undo stacks remain session-only. Import starts a fresh undo boundary and uses validated imported history. Schedule actions have command/ID summaries, not before/after slot data. Not a tamper-proof audit trail; no network storage or external dependencies.
+
+Private V1.4 contract ownership audit: 80 decisions, 57 exact route/primary matches, 23 merged, 689 unique keyword dispositions, zero invalid target references, zero missing source-line numbers. Aggregate evidence in SEO-CONTRACT-AUDIT.md. No claim of secondary-intent content parity or live indexing readiness. Added withdrawal history browser restore and undo/redo checks.
