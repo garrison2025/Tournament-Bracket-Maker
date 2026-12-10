@@ -138,3 +138,5 @@ Explicit public/app builds, noindex default, public static synthetic data and no
 Added real preview Privacy/About/Terms, conditional contact page (requires approved public email), and read-only two-origin HTTPS artifact/header gate. No contact address or production domain assumed, no index release. Legal/operator-specific review and actual deployed HTTP/browser verification remain open.
 
 Isolation smoke initially failed at the saved-roster assertion, before the cross-origin test. Added an explicit application load/initial sample readiness gate, per-step visibility assertions, exact generated roster and saved IndexedDB readback. Do not claim privacy pass until the updated test completes.
+
+Chromium passed actual roster persistence and two-origin isolation. Firefox stopped at Playwright waitForFunction eval blocked by strict CSP. Replace eval-based polling with native locator readiness assertions; do not relax CSP or set bypassCSP. Await Firefox/WebKit results.
