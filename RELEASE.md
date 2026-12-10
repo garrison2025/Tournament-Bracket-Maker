@@ -115,3 +115,6 @@ Added desktop/mobile Chromium acceptance for participant blackout and directiona
 
 ## Final-stage and guarantee withdrawal candidate
 Independent final-stage withdrawal/restoration preserves locked group results and seeding. Earlier eligibility changes still require reopening. Three-game-guarantee pool withdrawals cancel remaining matches and may reduce placement pairs; planned minimum is not guaranteed after withdrawals. Participant counts distinguish recorded play, voided physical results, explicit forfeits and automatic walkovers. Scoreless decisions without explicit forfeits are treated as played. Requires full CI; no production claim.
+
+## Print and long-name candidate
+SVG labels use width-aware abbreviation and bounded text viewports, with original names in accessible titles. Long names get full participant key pages in nonblank diagram prints; match tables wrap names and use shorter page batches. Tiled output selects gaps where possible and adds enough overlap to retain a whole match card on at least one page. Added 64-participant geometry tests and a real browser-generated Letter PDF long-roster scenario. Browser PDF output is not a direct PDF download. Physical printer validation remains outstanding.

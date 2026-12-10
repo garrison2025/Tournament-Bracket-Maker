@@ -123,3 +123,10 @@ test("three-game guarantee withdrawal reduces actual field without fabricating g
 test("physical game counts distinguish forfeits and void results",async()=>{
  const {recordForfeit,participantGames,setWithdrawn,setWithdrawalPolicy}=await import("../src/engine.mjs");const t=createTournament(names(4),"round-robin");setWithdrawalPolicy(t,"void");record(t,"M1",2,0);const id=t.matches[0].a;const m=t.matches.find(m=>m.id!=="M1"&&m.a!==id&&m.b!==id);recordForfeit(t,m.id,m.a);setWithdrawn(t,id);const stats=participantGames(t);assert.equal(stats.get(id).played,1);assert.equal(stats.get(id).voidPlayed,1);assert.equal(stats.get(m.a).forfeits,1);
 });
+
+test("long names fit SVG cells and preserve full accessible text; tiles cover every complete card",async()=>{
+ const {diagram,printTiles,needsNameKey}=await import("../src/export.mjs");
+ const t=createTournament(Array.from({length:64},(_,i)=>"Participant "+(i+1)+" — WWWWWWWWWW 非常に長いチーム名 🏆 "+ "x".repeat(44)),"double-elimination");
+ assert.ok(needsNameKey(t));const svg=diagram(t);assert.ok(svg.includes("…"));assert.ok(svg.includes("overflow=\"hidden\""));assert.ok(svg.includes("x".repeat(44)));assert.ok(!diagram(t,{blank:true}).includes("Participant 1"));
+ for(const paper of ["A4","Letter","A3"])for(const orientation of ["portrait","landscape"]){const r=printTiles(t,{paper,orientation});assert.ok(r.pages.length>1);assert.equal(r.pages.length,r.cols*r.rows);for(const c of r.cards)assert.ok(r.pages.some(p=>{const [x,y,w,h]=p.box;return x<=c.x&&y<=c.y&&x+w>=c.x+c.w&&y+h>=c.y+c.h}),"A match card is not fully covered");}
+});

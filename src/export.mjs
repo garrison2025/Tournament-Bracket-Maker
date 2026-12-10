@@ -3,7 +3,15 @@ import {palette as P} from "./theme.mjs";
 import {calendarTime} from "./calendar.mjs";
 export const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function label(t,id){return id===null?"BYE":id===undefined?"TBD":t.teams.find(x=>x.id===id)?.name||"TBD"}
-export function diagram(t,{blank=false,interactive=false,theme="light",layout="standard"}={}){
+// Conservative display-width estimate; nested SVG viewports additionally prevent text collision.
+function fitText(value,pixels,size=13){
+ const parts=typeof Intl.Segmenter==="function"?Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(String(value)),x=>x.segment):Array.from(String(value));
+ const width=s=>/^[ilI.,' :|!]$/.test(s)?size*.38:/^[a-z0-9]$/.test(s)?size*.64:/^[A-Z]$/.test(s)?size*.8:size*1.1;
+ let used=0,i=0;for(;i<parts.length;i++){if(used+width(parts[i])>pixels)break;used+=width(parts[i]);}if(i===parts.length)return String(value);
+ while(i>0&&used+size>pixels){used-=width(parts[--i]);}return parts.slice(0,i).join("")+"…";
+}
+export const needsNameKey=t=>t.teams.some(q=>fitText(q.name,108)!==q.name);
+export function diagram(t,{blank=false,interactive=false,theme="light",layout="standard",geometry}={}){
  const dark=interactive&&!blank&&theme==="dark",color=dark?{bg:P.darkBg,card:P.darkCard,border:P.darkLine,ink:P.darkInk,muted:P.darkMuted,line:P.darkConnector,ready:P.darkReady,confirmed:P.darkSuccess,win:P.darkWin,winInk:P.darkWinInk,seed:P.darkSeed,header:P.darkMuted}:{bg:P.canvas,card:P.surface,border:P.line,ink:P.ink,muted:P.muted,line:P.connector,ready:P.accent,confirmed:P.success,win:P.successSoft,winInk:P.success,seed:P.subtle,header:P.secondary};
  const state=resolve(t),nodes=new Map(),groups=new Map(),headers=[];const preview=interactive&&layout==="preview",compact=interactive&&(layout==="standard"||preview),W=preview?174:compact?190:208,H=compact?62:interactive?88:66,C=preview?210:compact?242:256,G=preview?82:compact?102:interactive?126:100,pad=preview?16:compact?24:32,band=compact?0:interactive?22:0;
  for(const m of t.matches){const k=m.stage+" / "+m.round;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m)}
@@ -31,6 +39,7 @@ export function diagram(t,{blank=false,interactive=false,theme="light",layout="s
   width=Math.max(350,pad*2+list.length*C-C+W);height=Math.max(220,max*G+100);
  }
  if(width*height>36000000)throw Error("Diagram too large; use CSV or the match list.");
+ if(geometry)geometry.cards=[...nodes.values()].map(p=>({x:p.x,y:Math.max(0,p.y-15),w:W,h:H+15}));
  let lines="",boxes="";for(const sec of sections)boxes+='<text x="'+pad+'" y="'+sec.y+'" font-size="19" font-weight="700" fill="'+color.ink+'">'+sec.title+'</text><path d="M'+pad+' '+(sec.y+11)+'H'+(width-pad)+'" stroke="'+color.border+'"/>';if(mirrored){const champion=state.get(t.final)?.winner;const cx=centerX+W/2,cy=height/2;boxes+='<path d="M'+cx+' 50V'+(height-32)+'" stroke="'+color.border+'" stroke-dasharray="3 7" opacity=".7"/><text x="'+cx+'" y="'+(cy-95)+'" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="2" fill="'+color.ready+'">THE FINAL</text><text x="'+cx+'" y="'+(cy-57)+'" text-anchor="middle" font-size="32" fill="'+color.ready+'">✳</text><text x="'+cx+'" y="'+(cy+93)+'" text-anchor="middle" font-size="11" letter-spacing="2" fill="'+color.muted+'">CHAMPION</text><text x="'+cx+'" y="'+(cy+116)+'" text-anchor="middle" font-size="16" font-weight="700" fill="'+color.ink+'">'+esc(champion?Array.from(label(t,champion)).slice(0,23).join(""):"To be decided")+'</text>'}
  for(const h of headers)boxes+='<text '+(interactive?'data-round-x="'+h.x+'" data-round-y="'+h.y+'" ':'')+'x="'+h.x+'" y="'+h.y+'" font-size="13" font-weight="700" fill="'+color.header+'">'+esc(h.title)+'</text><path d="M'+h.x+' '+(h.y+10)+'h'+W+'" stroke="'+color.border+'"/>';
  for(const m of t.matches){const {x,y}=nodes.get(m.id),p=state.get(m.id);
@@ -44,8 +53,9 @@ export function diagram(t,{blank=false,interactive=false,theme="light",layout="s
  [p.a,p.b].forEach((id,i)=>{const yy=y+band+i*(compact?31:33),win=!blank&&["completed","walkover"].includes(p.state)&&p.winner===id&&id!=null,score=blank||!m.result?"":i?m.result.sb:m.result.sa;
  if(win)boxes+='<rect x="'+(x+1)+'" y="'+(yy+1)+'" width="'+(W-2)+'" height="31" rx="5" fill="'+color.win+'"/><rect x="'+(x+1)+'" y="'+(yy+3)+'" width="3" height="27" rx="1.5" fill="'+color.confirmed+'"/>';
  const seed=blank||compact?"":id==null?"–":id.replace(/^T/,"");if(seed)boxes+='<rect x="'+(x+9)+'" y="'+(yy+7)+'" width="20" height="19" rx="4" fill="'+color.seed+'"/><text x="'+(x+19)+'" y="'+(yy+20)+'" font-size="10" font-weight="700" text-anchor="middle" fill="'+color.muted+'">'+esc(seed)+'</text>';
- boxes+='<text x="'+(x+(blank||compact?10:37))+'" y="'+(yy+21)+'" font-size="'+(preview?14:13)+'" font-weight="'+(win?"700":"500")+'" fill="'+(win?color.winInk:id==null&&!blank?color.muted:color.ink)+'">'+esc(Array.from(nm(id,i?m.b:m.a)).slice(0,compact?18:18).join(""))+'</text>';
- if(compact&&!preview){const scoreBg=dark?P.darkSeed:P.subtle;boxes+='<rect x="'+(x+W-33)+'" y="'+(yy+1)+'" width="32" height="30" rx="3" fill="'+(win?color.win:scoreBg)+'"/><text x="'+(x+W-17)+'" y="'+(yy+20)+'" font-size="13" font-weight="700" text-anchor="middle" fill="'+color.ink+'">'+esc(score===null||score===undefined||score===""?"–":score)+'</text>'}else if(score!==null&&score!==undefined&&score!=="")boxes+='<text x="'+(x+W-11)+'" y="'+(yy+21)+'" text-anchor="end" font-size="13" font-weight="700" fill="'+color.ink+'">'+esc(score)+'</text>'});
+ const full=nm(id,i?m.b:m.a),font=preview?14:13,left=blank||compact?10:37,reserve=compact&&!preview?38:44,space=Math.max(20,W-left-reserve);
+ boxes+='<svg x="'+(x+left)+'" y="'+yy+'" width="'+space+'" height="31" overflow="hidden"><title>'+esc(full)+'</title><text x="0" y="21" font-size="'+font+'" font-weight="'+(win?"700":"500")+'" fill="'+(win?color.winInk:id==null&&!blank?color.muted:color.ink)+'">'+esc(fitText(full,space,font))+'</text></svg>';
+ if(compact&&!preview){const scoreBg=dark?P.darkSeed:P.subtle;boxes+='<rect x="'+(x+W-33)+'" y="'+(yy+1)+'" width="32" height="30" rx="3" fill="'+(win?color.win:scoreBg)+'"/><text x="'+(x+W-17)+'" y="'+(yy+20)+'" font-size="13" font-weight="700" text-anchor="middle" fill="'+color.ink+'">'+esc(fitText(score===null||score===undefined||score===""?"–":score,29))+'</text>'}else if(score!==null&&score!==undefined&&score!=="")boxes+='<text x="'+(x+W-11)+'" y="'+(yy+21)+'" text-anchor="end" font-size="13" font-weight="700" fill="'+color.ink+'">'+esc(fitText(score,37))+'</text>'});
  boxes+='<path d="M'+(x+1)+' '+(y+band+(compact?31:33))+'h'+(W-2)+'" stroke="'+color.border+'" opacity=".7"/>'+(interactive?"":'<text x="'+x+'" y="'+(y-6)+'" font-size="10" font-weight="700" fill="'+(live?color.ready:color.muted)+'">'+esc(m.id+(status?" · "+status:""))+'</text>')+'</g>';
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="'+color.bg+'"/>'+lines+boxes+'</svg>'
@@ -57,8 +67,21 @@ export function printTiles(t,{paper="A4",orientation="landscape",layout="tiles",
  const papers={A4:[210,297],Letter:[215.9,279.4],A3:[297,420]};
  if(!Object.hasOwn(papers,paper)||!["portrait","landscape"].includes(orientation)||!["fit","tiles"].includes(layout))throw Error("Invalid print settings.");
  const [short,long]=papers[paper],w=(orientation==="landscape"?long:short)-20,h=(orientation==="landscape"?short:long)-30;
- const svg=diagram(t,{blank});const match=svg.match(/width="(\d+)" height="(\d+)" viewBox="0 0 \d+ \d+"/);if(!match)throw Error("Diagram dimensions unavailable.");
- const width=Number(match[1]),height=Number(match[2]);const tileW=layout==="fit"?width:Math.max(230,Math.floor(w*96/25.4/230)*230),tileH=layout==="fit"?height:Math.max(84,Math.floor(h*96/25.4/84)*84);
- const cols=Math.ceil(width/tileW),rows=Math.ceil(height/tileH);if(cols*rows>160)throw Error("Too many pages. Use fit-to-page, A3 or the match list.");
- const pages=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const box=[x*tileW,y*tileH,Math.min(tileW,width-x*tileW),Math.min(tileH,height-y*tileH)];const [bx,by,bw,bh]=box;pages.push({row:y+1,col:x+1,box,svg:svg.replace(match[0],'width="'+bw+'" height="'+bh+'" viewBox="'+box.join(" ")+'"')})}return {pages,paper,orientation,cols,rows,width:w,height:h}
+ const geometry={},svg=diagram(t,{blank,geometry});const match=svg.match(/width="(\d+)" height="(\d+)" viewBox="0 0 \d+ \d+"/);if(!match)throw Error("Diagram dimensions unavailable.");
+ const width=Number(match[1]),height=Number(match[2]);
+ // Find a boundary with a small overlap in an empty gap. If not possible, repeat
+ // at least the full maximum card span so a cut card is complete on another tile.
+ function segments(total,max,intervals){
+  if(layout==="fit"||total<=max)return [[0,total]];
+  const span=Math.max(16,...intervals.map(([a,b])=>b-a)),out=[];let start=0;
+  while(start<total){const nominal=Math.min(total,start+max);if(nominal===total){out.push([start,total]);break;}
+   const candidates=[nominal,...intervals.flatMap(([a,b])=>[a,b+16])].filter(x=>x<=nominal&&x>=start+max*.55).sort((a,b)=>b-a);
+   const safe=candidates.find(x=>intervals.every(([a,b])=>b<=x-16||a>=x));
+   const end=safe??nominal;out.push([start,end]);start=end-(safe===undefined?span+2:16);
+   if(out.length>160)throw Error("Too many pages. Choose a larger paper or match list.");
+  }return out;
+ }
+ const xs=segments(width,Math.floor(w*96/25.4),geometry.cards.map(p=>[p.x,p.x+p.w])),ys=segments(height,Math.floor(h*96/25.4),geometry.cards.map(p=>[p.y,p.y+p.h]));
+ const cols=xs.length,rows=ys.length;if(cols*rows>160)throw Error("Too many pages. Use fit-to-page, A3 or the match list.");
+ const pages=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const [bx,ex]=xs[x],[by,ey]=ys[y],bw=ex-bx,bh=ey-by,box=[bx,by,bw,bh];pages.push({row:y+1,col:x+1,box,svg:svg.replace(match[0],'width="'+bw+'" height="'+bh+'" viewBox="'+box.join(" ")+'"')})}return {pages,paper,orientation,cols,rows,width:w,height:h,cards:geometry.cards}
 }
