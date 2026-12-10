@@ -151,6 +151,35 @@ function restoreSwiss(t,p){
  for(let i=0;i<t.teams.length;i++)if(p.teams[i].withdrawn===true)t.teams[i].withdrawn=true;
  return t;
 }
+function constraints(t,courts,limit,options){
+ const unavailable=options.unavailable??[],travel=options.travel??[],teamIds=new Set(t.teams.map(x=>x.id));
+ const validCourt=c=>Number.isInteger(c)&&c>=1&&c<=courts;
+ if(!Array.isArray(unavailable)||unavailable.length>4096||unavailable.some(b=>!b||!teamIds.has(b.team)||!Number.isSafeInteger(b.start)||!Number.isSafeInteger(b.end)||b.start<0||b.start>=b.end||b.end>limit))throw Error("Invalid participant unavailable window.");
+ if(!Array.isArray(travel)||travel.length>240)throw Error("Invalid travel constraints.");
+ const map=new Map();for(const r of travel){if(!r||!validCourt(r.from)||!validCourt(r.to)||r.from===r.to||!Number.isSafeInteger(r.minutes)||r.minutes<0||r.minutes>1440)throw Error("Invalid court travel constraint.");const key=r.from+"|"+r.to;if(map.has(key))throw Error("Duplicate court travel constraint.");map.set(key,r.minutes);}
+ return {unavailable,travelMinutes:(a,b)=>map.get(a+"|"+b)??0};
+}
+// Validate independently of the greedy scheduler, including imported or manually edited slots.
+function validateSchedule(t,slots,courts=2,duration=30,rest=15,options={}){
+ const referees=options.referees??0,limit=options.limit??10080,windows=options.windows??[{start:0,end:limit}],blackouts=options.blackouts??[],locks=options.locks??[];
+ if(!Number.isInteger(courts)||courts<1||courts>16||!Number.isSafeInteger(duration)||duration<1||duration>1440||!Number.isSafeInteger(rest)||rest<0||rest>1440||!Number.isInteger(referees)||referees<0||referees>32||!Number.isSafeInteger(limit)||limit<duration||limit>525600)throw Error("Invalid scheduling settings.");
+ const validWindow=b=>b&&Number.isSafeInteger(b.start)&&Number.isSafeInteger(b.end)&&b.start>=0&&b.end>b.start&&b.end<=limit;
+ if(!Array.isArray(windows)||!windows.length||windows.length>366||windows.some((w,i)=>!validWindow(w)||i>0&&w.start<windows[i-1].end)||!Array.isArray(blackouts)||blackouts.length>1000||blackouts.some(b=>!validWindow(b)||!Number.isInteger(b.court)||b.court<1||b.court>courts)||!Array.isArray(locks)||locks.length>4096)throw Error("Invalid scheduling constraints.");
+ const {unavailable,travelMinutes}=constraints(t,courts,limit,options),state=resolve(t),matches=new Map(t.matches.map(m=>[m.id,m])),seen=new Map();
+ if(!Array.isArray(slots)||slots.length>4096)throw Error("Invalid schedule slots.");
+ const overlap=(a,b)=>a.start<b.end&&b.start<a.end;
+ for(const s of slots){
+  const p=s&&state.get(s.id),m=s&&matches.get(s.id);
+  if(!p||!["ready","completed"].includes(p.state)||m.result?.kind==="walkover"||seen.has(s.id)||s.a!==p.a||s.b!==p.b)throw Error("Invalid or duplicate scheduled match.");
+  if(!validWindow(s)||s.end-s.start!==duration||!Number.isInteger(s.court)||s.court<1||s.court>courts||!Number.isInteger(s.referee??0)||(s.referee??0)<(referees?1:0)||(s.referee??0)>referees||!windows.some(w=>s.start>=w.start&&s.end<=w.end))throw Error("Match "+s.id+" is outside scheduling settings.");
+  if(blackouts.some(b=>b.court===s.court&&overlap(s,b))||unavailable.some(b=>[s.a,s.b].includes(b.team)&&overlap(s,b)))throw Error("Match "+s.id+" conflicts with unavailable time.");
+  seen.set(s.id,s);
+ }
+ const lockIds=new Set();for(const l of locks){const s=l&&seen.get(l.id);if(!s||lockIds.has(l.id)||["a","b","court","start","end","referee"].some(k=>(s[k]??0)!==(l[k]??0)))throw Error("Locked match moved, duplicated or omitted.");lockIds.add(l.id);}
+ for(let i=0;i<slots.length;i++)for(let j=i+1;j<slots.length;j++){const a=slots[i],b=slots[j];if(overlap(a,b)&&(a.court===b.court||a.referee&&a.referee===b.referee))throw Error("Court or referee conflict: "+a.id+" / "+b.id);if([a.a,a.b].some(id=>id===b.a||id===b.b)){const [first,second]=a.start<=b.start?[a,b]:[b,a];if(second.start<first.end+rest+travelMinutes(first.court,second.court))throw Error("Participant rest or travel conflict: "+first.id+" / "+second.id);}}
+ for(const s of slots){const m=matches.get(s.id);for(const ref of [m.a,m.b]){if(ref&&typeof ref==="object"){const prior=seen.get(ref.id);if(prior&&prior.end>s.start)throw Error("Match "+s.id+" starts before its prerequisite.");}}}
+ return true;
+}
 function schedule(t,courts=2,duration=30,rest=15,options={}){
  if(!Number.isInteger(courts)||courts<1||courts>16||!Number.isSafeInteger(duration)||duration<1||duration>1440||!Number.isSafeInteger(rest)||rest<0||rest>1440)throw Error("Invalid scheduling settings.");
  const referees=options.referees??0,limit=options.limit??10080;
@@ -162,9 +191,14 @@ function schedule(t,courts=2,duration=30,rest=15,options={}){
  const fitsWindow=s=>windows.some(w=>s.start>=w.start&&s.end<=w.end);
  const validCourt=c=>Number.isInteger(c)&&c>=1&&c<=courts;
  for(const b of blackouts)if(!validWindow(b)||!validCourt(b.court))throw Error("Invalid court blackout.");
+ const {unavailable,travelMinutes}=constraints(t,courts,limit,options);
  const overlap=(a,b,gap=0)=>a.start<b.end+gap&&b.start<a.end+gap;
  const shared=(a,b)=>a.a===b.a||a.a===b.b||a.b===b.a||a.b===b.b;
- function blockers(s){return [...blackouts.filter(b=>b.court===s.court&&overlap(s,b)).map(b=>({end:b.end,gap:0})),...out.flatMap(b=>{const same=shared(s,b);return ((same&&overlap(s,b,rest))||((s.court===b.court||s.referee&&s.referee===b.referee)&&overlap(s,b)))?[{end:b.end,gap:same?rest:0}]:[]})]}
+ const refs=id=>[byId.get(id).a,byId.get(id).b].filter(x=>x&&typeof x==="object").map(x=>x.id);
+ function blockers(s){const bad=[...blackouts.filter(b=>b.court===s.court&&overlap(s,b)),...unavailable.filter(b=>[s.a,s.b].includes(b.team)&&overlap(s,b))].map(b=>({end:b.end,gap:0}));for(const b of out){const same=shared(s,b),gap=rest+travelMinutes(b.court,s.court),reverseGap=rest+travelMinutes(s.court,b.court);
+ if((same&&(s.start<=b.start?b.start<s.end+reverseGap:s.start<b.end+gap))||((s.court===b.court||s.referee&&s.referee===b.referee)&&overlap(s,b)))bad.push({end:b.end,gap:same?gap:0});
+ if(refs(s.id).includes(b.id)&&s.start<b.end)bad.push({end:b.end,gap:0});
+ if(refs(b.id).includes(s.id)&&s.end>b.start)bad.push({end:limit,gap:0});}return bad;}
  const seen=new Set();
  for(const l of locks){const p=state.get(l.id);if(!byId.has(l.id)||seen.has(l.id)||l.a!==p.a||l.b!==p.b)throw Error("Locked match "+l.id+" no longer has the same participants. Review or unlock it.");if(!validCourt(l.court)||!validWindow(l)||!fitsWindow(l)||l.end-l.start!==duration||!Number.isInteger(l.referee??0)||(l.referee??0)<(referees?1:0)||(l.referee??0)>referees)throw Error("Locked match "+l.id+" does not fit current settings.");const row={id:l.id,a:p.a,b:p.b,court:l.court,start:l.start,end:l.end,referee:l.referee??0,locked:true};if(blockers(row).length)throw Error("Locked match "+l.id+" conflicts with another lock or blackout.");seen.add(l.id);out.push(row)}
  const omitted=[];
@@ -175,6 +209,7 @@ function schedule(t,courts=2,duration=30,rest=15,options={}){
  if(best)out.push(best);else omitted.push(m.id)
  }
  out.sort((a,b)=>a.start-b.start||a.court-b.court);
+ validateSchedule(t,out,courts,duration,rest,options);
  return {slots:out,unscheduled:t.matches.filter(m=>["pending","conditional"].includes(state.get(m.id).state)).length+omitted.length,omitted}
 }
 function advanceGroups(t,qualifiers=2,format="single-elimination",tieOrders={}){
@@ -197,4 +232,4 @@ function advanceGroups(t,qualifiers=2,format="single-elimination",tieOrders={}){
  for(const m of playoff.matches)t.matches.push({...m,id:matchId(m.id),a:ref(m.a),b:ref(m.b)});
  t.final=matchId(playoff.final);if(playoff.reset)t.reset=matchId(playoff.reset);t.groupLocked=true;t.qualifiers=qualifiers;t.playoffFormat=format;
 }
-export { seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule, advanceGroups, setCanceled, clearLeagueResult, setWithdrawn, recordForfeit, setWithdrawalPolicy, reopenGroups, rePairSwiss, restoreSwiss };
+export { seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule, advanceGroups, setCanceled, clearLeagueResult, setWithdrawn, recordForfeit, setWithdrawalPolicy, reopenGroups, rePairSwiss, restoreSwiss, validateSchedule };
