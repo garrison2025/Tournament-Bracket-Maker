@@ -58,6 +58,7 @@ try{
  assert.equal(await page.locator("#courts").inputValue(),"5");
  // Duplicate name must not overwrite the first project or change the active identity.
  page.once("dialog",dialog=>dialog.accept("Second project"));await page.locator("#new-project").click();await page.waitForFunction(()=>document.querySelector("#error").textContent.includes("already the current project"));assert.equal(await page.locator("#projects").inputValue(),"project:Second project");
+ await page.locator('[data-view="schedule"]').click();
  await page.locator("#courts").fill("6");await page.locator("#courts").press("Tab");page.once("dialog",dialog=>dialog.dismiss());await page.locator("#projects").selectOption("");await page.waitForFunction(()=>document.querySelector("#projects").value==="project:Second project");assert.equal(await page.locator("#courts").inputValue(),"6");assert.match(await page.locator("#project-state").innerText(),/Unsaved changes/);await page.locator("#courts").fill("5");await page.locator("#courts").press("Tab");await page.locator("#quick-save").click();await page.waitForFunction(()=>document.querySelector("#project-state").dataset.state==="saved");
  await page.reload();
  await page.locator("#resume-local").click();
