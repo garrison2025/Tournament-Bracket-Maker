@@ -57,7 +57,30 @@ function nextSwiss(t){
  const found=solve(ids);if(!found)throw Error("No non-repeat pairing found within search budget.");if(bye){t.swissByes=[...(t.swissByes||[]),bye];t.swissByeRounds=[...(t.swissByeRounds||[]),{id:bye,round}];}for(const [a,b] of found)t.matches.push({id:"M"+(t.matches.length+1),a,b,stage:"Swiss",round,result:null,conditional:false});return bye
 }
 
-function schedule(t,courts=2,duration=30,rest=15){if(!Number.isInteger(courts)||courts<1||courts>16||!Number.isFinite(duration)||duration<1||!Number.isFinite(rest)||rest<0)throw Error("Invalid scheduling settings.");const state=resolve(t),free=Array(courts).fill(0),teamFree=new Map(),out=[];for(const m of t.matches){const p=state.get(m.id);if(!["ready","completed"].includes(p.state))continue;const base=Math.max(teamFree.get(p.a)||0,teamFree.get(p.b)||0);let court=0;for(let i=1;i<courts;i++)if(free[i]<free[court])court=i;const start=Math.max(base,free[court]),end=start+duration;out.push({id:m.id,court:court+1,start,end});free[court]=end;teamFree.set(p.a,end+rest);teamFree.set(p.b,end+rest)}return {slots:out,unscheduled:t.matches.filter(m=>["pending","conditional"].includes(state.get(m.id).state)).length}}
+function schedule(t,courts=2,duration=30,rest=15,options={}){
+ if(!Number.isInteger(courts)||courts<1||courts>16||!Number.isSafeInteger(duration)||duration<1||duration>1440||!Number.isSafeInteger(rest)||rest<0||rest>1440)throw Error("Invalid scheduling settings.");
+ const referees=options.referees??0,limit=options.limit??10080;
+ if(!Number.isInteger(referees)||referees<0||referees>32||!Number.isSafeInteger(limit)||limit<duration||limit>525600)throw Error("Invalid referee count or scheduling window.");
+ const state=resolve(t),ready=t.matches.filter(m=>["ready","completed"].includes(state.get(m.id).state)),byId=new Map(ready.map(m=>[m.id,m])),out=[],locks=options.locks??[],blackouts=options.blackouts??[];
+ if(!Array.isArray(locks)||!Array.isArray(blackouts)||blackouts.length>1000)throw Error("Invalid constraints.");
+ const validWindow=s=>Number.isSafeInteger(s.start)&&Number.isSafeInteger(s.end)&&s.start>=0&&s.end>s.start&&s.end<=limit;
+ const validCourt=c=>Number.isInteger(c)&&c>=1&&c<=courts;
+ for(const b of blackouts)if(!validWindow(b)||!validCourt(b.court))throw Error("Invalid court blackout.");
+ const overlap=(a,b,gap=0)=>a.start<b.end+gap&&b.start<a.end+gap;
+ const shared=(a,b)=>a.a===b.a||a.a===b.b||a.b===b.a||a.b===b.b;
+ function blockers(s){return [...blackouts.filter(b=>b.court===s.court&&overlap(s,b)).map(b=>({end:b.end,gap:0})),...out.flatMap(b=>{const same=shared(s,b);return ((same&&overlap(s,b,rest))||((s.court===b.court||s.referee&&s.referee===b.referee)&&overlap(s,b)))?[{end:b.end,gap:same?rest:0}]:[]})]}
+ const seen=new Set();
+ for(const l of locks){const p=state.get(l.id);if(!byId.has(l.id)||seen.has(l.id)||l.a!==p.a||l.b!==p.b)throw Error("Locked match "+l.id+" no longer has the same participants. Review or unlock it.");if(!validCourt(l.court)||!validWindow(l)||l.end-l.start!==duration||!Number.isInteger(l.referee??0)||(l.referee??0)<(referees?1:0)||(l.referee??0)>referees)throw Error("Locked match "+l.id+" does not fit current settings.");const row={id:l.id,a:p.a,b:p.b,court:l.court,start:l.start,end:l.end,referee:l.referee??0,locked:true};if(blockers(row).length)throw Error("Locked match "+l.id+" conflicts with another lock or blackout.");seen.add(l.id);out.push(row)}
+ const omitted=[];
+ for(const m of ready){if(seen.has(m.id))continue;const p=state.get(m.id);let best=null;
+ for(let c=1;c<=courts;c++)for(let r=referees?1:0;r<=referees;r++){let start=0;
+ while(start+duration<=limit){if(best&&start>=best.start)break;const s={id:m.id,a:p.a,b:p.b,court:c,referee:r,start,end:start+duration,locked:false};const bad=blockers(s);if(!bad.length){best=s;break}start=Math.max(start+1,...bad.map(x=>x.end+x.gap))}
+ }
+ if(best)out.push(best);else omitted.push(m.id)
+ }
+ out.sort((a,b)=>a.start-b.start||a.court-b.court);
+ return {slots:out,unscheduled:t.matches.filter(m=>["pending","conditional"].includes(state.get(m.id).state)).length+omitted.length,omitted}
+}
 function advanceGroups(t,qualifiers=2,format="single-elimination",tieOrders={}){
  if(!t.groups||t.groupLocked)throw Error("No unfinished group stage.");
  if(t.matches.some(m=>resolve(t).get(m.id).state!=="completed"))throw Error("Complete all group matches first.");
