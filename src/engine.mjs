@@ -2,6 +2,7 @@ function seedSlots(size){let s=[1,2];while(s.length<size){const z=s.length*2+1;s
 
 function createTournament(names,mode="single-elimination",options={}){
  if(!Array.isArray(names)||names.length<2||names.length>64||names.some(n=>typeof n!=="string"||!n.trim()||n.length>100))throw Error("Use 2–64 nonempty participant names, up to 100 characters each.");
+ if(options.thirdPlace===true&&(mode!=="single-elimination"||names.length<4))throw Error("A third-place match requires single elimination with at least four participants.");
  const bestOf=Number(options.bestOf??1);if(![1,3,5].includes(bestOf))throw Error("Choose best of 1, 3 or 5.");
  for(const key of ["win","draw","loss"]){if(options[key]!==undefined&&(!Number.isSafeInteger(options[key])||Math.abs(options[key])>100))throw Error("Invalid points rule.");}
  const teams=names.map((name,i)=>({id:"T"+(i+1),name:name.trim()}));const matches=[];const t={version:1,mode,teams,matches,options:{win:3,draw:1,loss:0,cycles:1,...options,bestOf}};
@@ -9,7 +10,7 @@ function createTournament(names,mode="single-elimination",options={}){
  const W=id=>({id,out:"winner"}),L=id=>({id,out:"loser"});
  function knockout(ids,double=false){let size=2;while(size<ids.length)size*=2;let slots=seedSlots(size).map(i=>ids[i-1]??null), rounds=[];
  for(let r=1;slots.length>1;r++){let ids2=[];for(let i=0;i<slots.length;i+=2)ids2.push(add(slots[i],slots[i+1],"Winners",r));rounds.push(ids2);slots=ids2.map(W)}
- const upper=slots[0];if(!double)return upper;
+ const upper=slots[0];if(!double){if(mode==="single-elimination"&&options.thirdPlace===true){const semis=rounds.at(-2);t.thirdPlace=add(L(semis[0]),L(semis[1]),"Third place",rounds.length);}return upper;}
  let lower=rounds[0].map(L);
  for(let r=1;r<rounds.length;r++){
    let reduced=[];for(let i=0;i<lower.length;i+=2)reduced.push(W(add(lower[i],lower[i+1],"Losers",r*2-1)));
