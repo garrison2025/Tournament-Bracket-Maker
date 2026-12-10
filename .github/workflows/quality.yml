@@ -39,6 +39,8 @@ jobs:
         if: always()
       - run: node scripts/third-place-smoke.mjs
         if: always()
+      - run: node scripts/withdrawal-smoke.mjs
+        if: always()
       - run: node scripts/motion-smoke.mjs
         if: always()
       - run: node scripts/large-board-smoke.mjs

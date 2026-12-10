@@ -35,3 +35,56 @@ test("semifinal corrections invalidate both the final and bronze without changin
 
 test("calendar scheduling spans dated availability without overnight matches",async()=>{const {parseCalendar,calendarTime}=await import("../src/calendar.mjs");const c=parseCalendar("2027-01-10,09:00,10:00\n2027-01-11,09:00,10:00","America/New_York");assert.deepEqual(c.windows,[{start:0,end:60},{start:1440,end:1500}]);const t=createTournament(names(4),"round-robin"),r=schedule(t,2,30,0,{limit:c.limit,windows:c.windows});assert.equal(r.slots.length,6);assert.ok(r.slots.some(s=>s.start>=1440));for(const s of r.slots)assert.ok(c.windows.some(w=>s.start>=w.start&&s.end<=w.end));assert.match(calendarTime(c,1440),/11\/01\/2027.*09:00/);assert.match(csv(t,r.slots,c),/America\/New_York/);assert.throws(()=>schedule(t,2,30,0,{limit:c.limit,windows:c.windows,locks:[{...r.slots[0],start:60,end:90}]}));});
 test("calendar rejects invalid and ambiguous civil time instead of silently shifting",async()=>{const {parseCalendar}=await import("../src/calendar.mjs");assert.throws(()=>parseCalendar("2027-03-14,02:30,04:00","America/New_York"),/Ambiguous or nonexistent/);assert.throws(()=>parseCalendar("2027-11-07,01:30,03:00","America/New_York"),/Ambiguous or nonexistent/);assert.throws(()=>parseCalendar("2027-02-30,09:00,12:00","UTC"));assert.throws(()=>parseCalendar("2027-01-01,09:00,12:00\n2027-01-01,11:00,13:00","UTC"));assert.equal(parseCalendar("","UTC"),null)});
+
+test("knockout withdrawal keeps played results and advances without fictitious scores",async()=>{
+ const {setWithdrawn}=await import("../src/engine.mjs");
+ const t=createTournament(names(4));record(t,"M1",2,1);const id=resolve(t).get("M2").a;
+ setWithdrawn(t,id);assert.equal(resolve(t).get("M1").state,"completed");
+ assert.equal(resolve(t).get("M2").state,"walkover");assert.equal(t.matches[1].result,null);
+ assert.equal(resolve(t).get("M3").state,"ready");assert.ok(!schedule(t).slots.some(s=>s.id==="M2"));
+ record(t,"M3",3,0);assert.deepEqual(setWithdrawn(t,id,false),["M3"]);assert.equal(resolve(t).get("M2").state,"ready");assert.equal(t.matches[0].result.sa,2);
+});
+test("double elimination withdrawal never sends withdrawn player to a later ready match",async()=>{
+ const {setWithdrawn}=await import("../src/engine.mjs");
+ for(let n=2;n<=16;n++){const t=createTournament(names(n),"double-elimination");setWithdrawn(t,"T1");
+ for(const m of t.matches){const p=resolve(t).get(m.id);if(p.state==="ready"){assert.ok(![p.a,p.b].includes("T1"));record(t,m.id,1,0)}}
+ const state=resolve(t);assert.notEqual(state.get(t.reset).winner,"T1");assert.ok(state.get(t.reset).winner);}
+});
+test("manual match forfeit remains distinct from tournament withdrawal",async()=>{
+ const {recordForfeit}=await import("../src/engine.mjs");const t=createTournament(names(4),"double-elimination");const p=resolve(t).get("M1");recordForfeit(t,"M1",p.b);assert.equal(t.matches[0].result.kind,"walkover");assert.equal(t.matches[0].result.sa,null);assert.equal(resolve(t).get("M1").loser,p.a);assert.ok(!t.teams.some(x=>x.withdrawn));assert.ok(csv(t).includes("forfeit"));
+});
+test("withdrawal from a grand final does not force a reset",async()=>{
+ const {setWithdrawn}=await import("../src/engine.mjs");const t=createTournament(names(2),"double-elimination");record(t,"M1",1,0);const p=resolve(t).get(t.final);setWithdrawn(t,p.a);const s=resolve(t);assert.equal(s.get(t.final).state,"walkover");assert.equal(s.get(t.reset).state,"not needed");assert.equal(s.get(t.reset).winner,p.b);
+});
+
+test("historical replay retains a result involving a withdrawn participant",async()=>{
+ const {setWithdrawn}=await import("../src/engine.mjs");
+ const t=createTournament(names(4));record(t,"M1",2,0);const id=resolve(t).get("M1").winner;setWithdrawn(t,id);
+ const restored=createTournament(names(4));restored.teams.find(x=>x.id===id).withdrawn=true;
+ record(restored,"M1",2,0,undefined,{historical:true});assert.deepEqual([...resolve(restored)],[...resolve(t)]);
+});
+test("manual forfeits are not scheduled as physical matches",async()=>{
+ const {recordForfeit}=await import("../src/engine.mjs");
+ const t=createTournament(names(4));recordForfeit(t,"M1",resolve(t).get("M1").a);assert.ok(!schedule(t).slots.some(s=>s.id==="M1"));
+});
+
+test("round robin withdrawal policies retain original results and restore standings exactly",async()=>{
+ const {setWithdrawn,setWithdrawalPolicy}=await import("../src/engine.mjs");
+ for(const policy of ["keep","void"]){const t=createTournament(names(4),"round-robin");setWithdrawalPolicy(t,policy);record(t,"M1",2,0);const original=structuredClone(t.matches[0].result),id=t.matches[0].a;const prior=standings(t);
+ setWithdrawn(t,id);assert.equal(resolve(t).get("M1").state,policy==="keep"?"completed":"void");assert.deepEqual(t.matches[0].result,original);assert.ok(t.matches.filter(m=>m.id!=="M1"&&(m.a===id||m.b===id)).every(m=>resolve(t).get(m.id).state==="canceled"));assert.equal(standings(t).at(-1).id,id);assert.throws(()=>setWithdrawalPolicy(t,"keep"));
+ setWithdrawn(t,id,false);assert.deepEqual(standings(t),prior);assert.deepEqual(t.matches[0].result,original);}
+});
+test("void historical results survive other score entry and backup replay",async()=>{
+ const {setWithdrawn,setWithdrawalPolicy}=await import("../src/engine.mjs");const t=createTournament(names(4),"round-robin");setWithdrawalPolicy(t,"void");setWithdrawn(t,"T1");const m=t.matches.find(m=>m.a==="T1"||m.b==="T1");record(t,m.id,3,0,undefined,{historical:true});const other=t.matches.find(m=>resolve(t).get(m.id).state==="ready");record(t,other.id,1,0);assert.equal(resolve(t).get(m.id).state,"void");assert.equal(m.result.sa,3);
+});
+test("groups exclude withdrawn qualifiers and require explicit reopening of playoffs",async()=>{
+ const {setWithdrawn,advanceGroups,reopenGroups}=await import("../src/engine.mjs");const t=createTournament(names(8),"group-stage",{groups:2});setWithdrawn(t,"T1");for(const m of t.matches)if(resolve(t).get(m.id).state==="ready")record(t,m.id,Number(m.a.slice(1))<Number(m.b.slice(1))?3:0,Number(m.a.slice(1))<Number(m.b.slice(1))?0:3);
+ advanceGroups(t,2);assert.ok(t.matches.filter(m=>m.stage==="Winners").every(m=>m.a!=="T1"&&m.b!=="T1"));assert.throws(()=>setWithdrawn(t,"T1",false));const removed=reopenGroups(t);assert.equal(removed.length,3);setWithdrawn(t,"T1",false);assert.ok(t.matches.every(m=>m.stage.startsWith("Group ")));
+});
+test("Swiss withdraw and re-pair unplayed round, restore exact backup",async()=>{
+ const {setWithdrawn,rePairSwiss,nextSwiss,restoreSwiss}=await import("../src/engine.mjs");const t=createTournament(names(8),"swiss-system",{rounds:3});setWithdrawn(t,"T1");rePairSwiss(t);assert.ok(t.matches.every(m=>m.a!=="T1"&&m.b!=="T1"));assert.equal(t.swissByeRounds.length,1);
+ for(const m of t.matches)record(t,m.id,2,0);assert.throws(()=>rePairSwiss(t));setWithdrawn(t,"T1",false);nextSwiss(t);assert.ok(t.matches.filter(m=>m.round===2).some(m=>m.a==="T1"||m.b==="T1"));const restored=createTournament(names(8),"swiss-system",{rounds:3});restoreSwiss(restored,structuredClone(t));assert.deepEqual(restored,t);
+});
+test("Swiss canceled round remains sealed when participant returns",async()=>{
+ const {setWithdrawn,nextSwiss,restoreSwiss}=await import("../src/engine.mjs");const t=createTournament(names(8),"swiss-system",{rounds:3});setWithdrawn(t,"T1");const skipped=t.matches.find(m=>m.a==="T1"||m.b==="T1");for(const m of t.matches)if(resolve(t).get(m.id).state==="ready")record(t,m.id,1,0);nextSwiss(t);setWithdrawn(t,"T1",false);assert.equal(resolve(t).get(skipped.id).state,"canceled");assert.equal(skipped.withdrawalClosed,true);const restored=createTournament(names(8),"swiss-system",{rounds:3});restoreSwiss(restored,structuredClone(t));assert.deepEqual(restored,t);
+});
