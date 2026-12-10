@@ -130,3 +130,13 @@ Private V1.4 contract ownership audit: 80 decisions, 57 exact route/primary matc
 57 exact public editorial metadata/H2/link contracts; format-specific instructions, normal match counts and constraints; original PNG generated at build using pinned resvg 2.6.2, static dimensions, preview self canonical, noindex unchanged. Build-time dependency only, no runtime network. Live HTTP, production domain/app-origin isolation, image visual inspection and independent content-intent review remain required.
 
 Added browser HTTP checks for all 57 route presets and 171 image responses; corrected a generated template syntax issue caught by CI. No deployment claims.
+
+## Split-origin candidate
+Explicit public/app builds, noindex default, public static synthetic data and no editor script or entry fields, top-level app link, distinct origin validation and local two-origin browser isolation tests. Existing preview stays unchanged until domain and deployment approval. JSON export/import required to migrate local projects.
+
+## Pre-index trust and HTTP gates
+Added real preview Privacy/About/Terms, conditional contact page (requires approved public email), and read-only two-origin HTTPS artifact/header gate. No contact address or production domain assumed, no index release. Legal/operator-specific review and actual deployed HTTP/browser verification remain open.
+
+Isolation smoke initially failed at the saved-roster assertion, before the cross-origin test. Added an explicit application load/initial sample readiness gate, per-step visibility assertions, exact generated roster and saved IndexedDB readback. Do not claim privacy pass until the updated test completes.
+
+Chromium passed actual roster persistence and two-origin isolation. Firefox stopped at Playwright waitForFunction eval blocked by strict CSP. Replace eval-based polling with native locator readiness assertions; do not relax CSP or set bypassCSP. Await Firefox/WebKit results.
