@@ -54,3 +54,6 @@ Previous 21-route/viewport captures passed; Firefox handoff smoke failed after C
 
 ## Complete-view polish
 Prior CI 48479729930 passed. Fixed actual preview clipping and inconsistent interactive SVG color, removed overlapping selection check and redundant open reconfiguration toolbar; preserved all existing controls behind disclosure. Added viewport containment and interaction regression tests. Latest CI and screenshots pending.
+
+## Purposeful motion polish
+Prior complete CI passed. New motion behavior and reduced-motion support implemented with native browser primitives; new motion evidence tests cover format selection, wizard transitions and score changes. Current CI and visual motion review pending.

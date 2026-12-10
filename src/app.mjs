@@ -5,6 +5,30 @@ import {formatPlan} from "./format-plan.mjs";
 const $=id=>document.getElementById(id), root=document.querySelector("main"), mode=$("mode"), count=$("count"), names=$("names"), cycles=$("cycles");
 let t,undo=[],redo=[],view="bracket",zoom=1,selectedMatch=null,canvasTheme="light",mobileDiagram=false,roundKey="",slots=[],locks=[],revision=0,stored=false,saveTimer=0,saveBusy=false,savePending=false,dirty=false;
 const pageKey=location.pathname;let key=pageKey;
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)"),motionRuns=new WeakMap(),motionCurve="cubic-bezier(.2,.8,.2,1)";
+let previousFrame=null,previousPlan=null;
+function animateUI(node,frames,duration=220,kind="transition",delay=0){
+ if(!node||reducedMotion.matches||typeof node.animate!=="function"||!node.getClientRects().length)return;
+ motionRuns.get(node)?.cancel();
+ try{const a=node.animate(frames,{duration,delay,easing:motionCurve,fill:"none"});motionRuns.set(node,a);node.dataset.motion=kind;const done=()=>{if(motionRuns.get(node)===a){motionRuns.delete(node);delete node.dataset.motion}};a.addEventListener("finish",done,{once:true});a.addEventListener("cancel",done,{once:true})}catch{}
+}
+function enterUI(node,kind="panel",direction=1,duration=220){animateUI(node,[{opacity:.74,transform:"translateY("+(direction*6)+"px)"},{opacity:1,transform:"translateY(0)"}],duration,kind)}
+reducedMotion.addEventListener?.("change",()=>{if(reducedMotion.matches)document.getAnimations?.().forEach(a=>a.cancel())});
+function snapshotFrame(st){return {identity:JSON.stringify([t.mode,t.teams.map(x=>[x.id,x.name]),t.options]),played:t.matches.filter(m=>st.get(m.id).state==="completed").length,items:new Map(t.matches.map(m=>{const p=st.get(m.id);return [m.id,JSON.stringify([p.state,p.a,p.b,p.winner,m.result?.sa,m.result?.sb,m.canceled])]}))}}
+function updateMotion(st){
+ const next=snapshotFrame(st),old=previousFrame;previousFrame=next;
+ if(!old||old.identity!==next.identity||!root.classList.contains("editor-open")||reducedMotion.matches)return;
+ const changed=new Set([...next.items].filter(([id,value])=>old.items.get(id)!==value).map(([id])=>id));
+ if(!changed.size)return;
+ const canvas=$("canvas");
+ for(const g of canvas.querySelectorAll("[data-node-id]"))if(changed.has(g.dataset.nodeId)){
+  const r=g.querySelector("rect");animateUI(r,[{stroke:"#3b9b76",strokeWidth:"3.5px"},{stroke:"#3b9b76",strokeWidth:"2.5px"},{strokeWidth:"1px"}],560,"match-update");
+ }
+ for(const path of canvas.querySelectorAll("[data-edge-to]"))if(changed.has(path.dataset.edgeTo)&&changed.has(path.dataset.edgeFrom))animateUI(path,[{stroke:"#369b72",strokeWidth:"3px",opacity:1},{stroke:"#369b72",strokeWidth:"2.5px",opacity:1},{opacity:1}],560,"advance");
+ for(const row of document.querySelectorAll(".sheet-match[data-node-id],.match[data-match]"))if(changed.has(row.dataset.nodeId||row.dataset.match))animateUI(row,[{backgroundColor:"rgba(57,155,112,.18)"},{backgroundColor:"rgba(57,155,112,0)"}],560,"match-update");
+ if(next.played!==old.played){enterUI($("metric-played"),"score-count",next.played>old.played?1:-1,200);animateUI($("match-progress"),[{opacity:.65},{opacity:1}],250,"progress")}
+}
+
 const msg=s=>$("status").textContent=s,err=s=>{for(const id of ["error","setup-error","score-error"])$(id).textContent=s};
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x};
 function fill(){const n=Number(count.value);if(!Number.isInteger(n)||n<2||n>64)throw Error("Choose 2–64 teams.");names.value=Array.from({length:n},(_,i)=>"Team "+(i+1)).join("\n")}
@@ -27,6 +51,7 @@ function render(){if(!t)return;const st=resolve(t),played=t.matches.filter(m=>st
  if(["round-robin","league-schedule"].includes(t.mode)){const action=el("button",p.state==="canceled"?"Restore match":m.result?"Clear result":"Cancel match");action.className="match-exception";action.onclick=()=>{try{if(p.state==="canceled"){change(c=>setCanceled(c,m.id,false))}else if(m.result){if(confirm("Clear the result for "+m.id+"?"))change(c=>clearLeagueResult(c,m.id))}else if(confirm("Cancel "+m.id+"? It will not count in standings or scheduling."))change(c=>setCanceled(c,m.id,true))}catch(e){err(e.message)}};if(p.state==="canceled"){sa.disabled=sb.disabled=apply.disabled=decision.disabled=true;meta.textContent+=" · Canceled"}row.append(action)}list.append(row)}
  const s=$("standings");s.replaceChildren();const table=el("table"),head=el("tr");["Team","P","W","D","L","GD","Pts"].forEach(v=>head.append(el("th",v)));table.append(head);for(const r of standings(t)){const tr=el("tr");[r.name,r.played,r.wins,r.draws,r.losses,r.diff,r.points].forEach(v=>tr.append(el("td",v)));table.append(tr)}s.append(el("p","Standings for league-style matches. Ties use points, score difference, then wins; equal records are displayed in stable order."),table);
  if(!slots.length)$("schedule-results").replaceChildren(el("p","Generate a schedule for resolved matches. "+locks.length+" locked matches retained for revalidation. Unknown knockout participants are not scheduled."));
+ updateMotion(st);
 }
 function sync(){syncQuick();mode.value=t.mode;count.value=t.teams.length;cycles.value=t.options.cycles||1;$("best-of").value=t.options.bestOf||1;$("points-win").value=t.options.win;$("points-draw").value=t.options.draw;$("points-loss").value=t.options.loss;$("rounds").value=t.options.rounds||3;$("groups").value=t.options.groups||2;names.value=t.teams.map(x=>x.name).join("\n");syncFields()}
 function syncFields(){const m=mode.value;$("cycles-field").hidden=!["round-robin","league-schedule"].includes(m);$("swiss-field").hidden=m!=="swiss-system";$("groups-field").hidden=m!=="group-stage";$("points-field").hidden=!["round-robin","league-schedule","swiss-system","group-stage","3-game-guarantee"].includes(m)}
@@ -34,7 +59,7 @@ mode.value=root.dataset.mode;count.value=root.dataset.count;cycles.value=root.da
 $("fill").onclick=()=>{try{fill();err("")}catch(e){err(e.message)}};
 $("shuffle").onclick=()=>{const a=names.value.split(/\r?\n/).filter(x=>x.trim());for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}names.value=a.join("\n");msg("Names shuffled; generate to apply the order.")};
 $("generate").onclick=()=>{if(generate()){$("setup-dialog").close();setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false)}};$("undo").onclick=()=>{if(!undo.length)return;redo.push(t);t=undo.pop();invalidateSchedule();sync();render();markDirty()};$("redo").onclick=()=>{if(!redo.length)return;undo.push(t);t=redo.pop();invalidateSchedule();sync();render();markDirty()};
-function setView(next){$("view-options").open=false;if($("score-dialog").open)$("score-dialog").close();view=next;document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.view===view)));render()}
+function setView(next){const prior=view;$("view-options").open=false;if($("score-dialog").open)$("score-dialog").close();view=next;document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.view===view)));render();if(prior!==next&&root.classList.contains("editor-open"))enterUI(next==="bracket"?($("round-sheet").getClientRects().length?$("round-sheet"):$("canvas")):$(next==="matches"?"match-list":next),"view",1,190)}
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{selectedMatch=null;setView(b.dataset.view)});
 function openMatch(id){$("view-options").open=false;
  if(!id)return;const m=t.matches.find(x=>x.id===id),p=resolve(t).get(id);if(!m||!p||!["ready","completed"].includes(p.state))return;
@@ -63,9 +88,9 @@ function renderRoundSheet(st){
  const host=$("round-sheet"),groups=new Map();for(const m of t.matches){const k=m.stage+"/"+m.round;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m)}
  if(!groups.has(roundKey))roundKey=groups.keys().next().value||"";
  host.replaceChildren();const tabs=el("div",undefined,"sheet-tabs");tabs.setAttribute("aria-label","Select round");
- for(const [k,ms] of groups){const b=el("button",roundTitle(ms[0]));b.type="button";b.setAttribute("aria-pressed",String(k===roundKey));b.onclick=()=>{roundKey=k;renderRoundSheet(st);[...$("round-sheet").querySelectorAll(".sheet-tabs button")].find(x=>x.getAttribute("aria-pressed")==="true")?.focus()};tabs.append(b)}
+ for(const [k,ms] of groups){const b=el("button",roundTitle(ms[0]));b.type="button";b.setAttribute("aria-pressed",String(k===roundKey));b.onclick=()=>{if(roundKey===k)return;roundKey=k;renderRoundSheet(st);for(const child of host.querySelectorAll(".sheet-heading,.sheet-match"))enterUI(child,"round",1,190);[...$("round-sheet").querySelectorAll(".sheet-tabs button")].find(x=>x.getAttribute("aria-pressed")==="true")?.focus()};tabs.append(b)}
  host.append(tabs);const rows=groups.get(roundKey)||[],head=el("div",undefined,"sheet-heading");head.append(el("span","MATCH SHEET"),el("h3",rows.length?roundTitle(rows[0]):"No matches"));host.append(head);
- for(const m of rows){const p=st.get(m.id),row=el("article",undefined,"sheet-match"),meta=el("div",m.id+" / "+p.state.toUpperCase(),"sheet-meta");row.append(meta);const duel=el("div",undefined,"sheet-duel");for(const [i,id] of [p.a,p.b].entries()){const ref=i?m.b:m.a;const name=id===undefined&&ref&&typeof ref==="object"?(ref.out==="loser"?"Loser ":"Winner ")+ref.id:label(t,id);const cell=el("div",undefined,"sheet-team");cell.append(el("strong",name),el("span",m.result?(i?m.result.sb:m.result.sa)??"—":"—"));if(p.state==="completed"&&p.winner===id&&id)cell.classList.add("sheet-winner");duel.append(cell);if(!i)duel.append(el("small","VS"))}row.append(duel);const b=el("button",p.state==="completed"?"Edit result":p.state==="ready"?"Enter score":"Not ready");b.type="button";b.dataset.sheetMatch=m.id;b.disabled=!["ready","completed"].includes(p.state);b.onclick=()=>openMatch(m.id);row.append(b);host.append(row)}
+ for(const m of rows){const p=st.get(m.id),row=el("article",undefined,"sheet-match"),meta=el("div",m.id+" / "+p.state.toUpperCase(),"sheet-meta");row.dataset.nodeId=m.id;row.append(meta);const duel=el("div",undefined,"sheet-duel");for(const [i,id] of [p.a,p.b].entries()){const ref=i?m.b:m.a;const name=id===undefined&&ref&&typeof ref==="object"?(ref.out==="loser"?"Loser ":"Winner ")+ref.id:label(t,id);const cell=el("div",undefined,"sheet-team");cell.append(el("strong",name),el("span",m.result?(i?m.result.sb:m.result.sa)??"—":"—"));if(p.state==="completed"&&p.winner===id&&id)cell.classList.add("sheet-winner");duel.append(cell);if(!i)duel.append(el("small","VS"))}row.append(duel);const b=el("button",p.state==="completed"?"Edit result":p.state==="ready"?"Enter score":"Not ready");b.type="button";b.dataset.sheetMatch=m.id;b.disabled=!["ready","completed"].includes(p.state);b.onclick=()=>openMatch(m.id);row.append(b);host.append(row)}
 }
 function renderRoundNav(svg){const nav=$("round-nav");nav.replaceChildren();const headings=[...svg.querySelectorAll("[data-round-x]")];if(headings.length<2)return;const lab=el("span","Round");lab.className="round-label";nav.append(lab);for(const h of headings){const duplicate=headings.filter(x=>x.textContent===h.textContent);const side=duplicate.length>1?(duplicate.indexOf(h)===0?" · L":" · R"):"";const b=el("button",h.textContent+side);b.type="button";b.onclick=()=>{$("canvas").scrollTo({left:Math.max(0,Number(h.dataset.roundX)*zoom-12),top:Math.max(0,Number(h.dataset.roundY)*zoom-10),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};nav.append(b)}}
 document.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{$("quick-count").value=b.dataset.size;$("quick-count").focus()});
@@ -120,18 +145,18 @@ async function persist(){if(saveBusy){savePending=true;return}saveBusy=true;clea
 function markDirty(){dirty=true;if(!$("autosave")?.checked)return;clearTimeout(saveTimer);saveTimer=setTimeout(persist,250)}
 async function refreshProjects(){const rows=await storage.list();const picker=$("projects");picker.replaceChildren();const home=el("option","This page");home.value="";picker.append(home);for(const row of rows.filter(x=>x.key.startsWith("project:"))){const opt=el("option",row.key.slice(8));opt.value=row.key;picker.append(opt)}picker.value=key===pageKey?"":key}
 async function loadProject(target,ask=true){if(saveBusy)throw Error("A save is in progress.");if(ask&&dirty&&!confirm("Switch project and discard unsaved changes? Export a backup first."))return false;const x=await storage.load(target);if(!x)throw Error("No saved tournament for this project.");clearTimeout(saveTimer);restore(x.data);key=target;revision=x.revision;stored=true;locks=Array.isArray(x.data.locks)?x.data.locks:[];for(const [id,value] of Object.entries(x.data.settings||{}))if(["courts","duration","rest","referees","schedule-limit","blackouts"].includes(id))$(id).value=value;dirty=false;clearTimeout(saveTimer);await refreshProjects();msg("Local save restored.");return true}
-function showEditor(scroll=true){$("editor-reconfigure").open=false;root.classList.add("editor-open");root.querySelector(".workspace").hidden=false;root.querySelector(".landing").hidden=true;setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false);if(scroll)window.scrollTo({top:0,behavior:"auto"})}
-function setPreviewZoom(expanded){const panel=$("plan-diagram"),b=$("preview-zoom");panel.classList.toggle("preview-expanded",expanded);b.setAttribute("aria-pressed",String(expanded));b.textContent=expanded?"Fit overview ↙":"Expand diagram ↗";panel.scrollTo(0,0)}
+function showEditor(scroll=true){const wasOpen=root.classList.contains("editor-open");$("editor-reconfigure").open=false;root.classList.add("editor-open");root.querySelector(".workspace").hidden=false;root.querySelector(".landing").hidden=true;setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false);if(scroll)window.scrollTo({top:0,behavior:"auto"});if(!wasOpen&&scroll)enterUI(root.querySelector(".results"),"editor",1,280)}
+function setPreviewZoom(expanded){const panel=$("plan-diagram"),b=$("preview-zoom"),changed=panel.classList.contains("preview-expanded")!==expanded;panel.classList.toggle("preview-expanded",expanded);b.setAttribute("aria-pressed",String(expanded));b.textContent=expanded?"Fit overview ↙":"Expand diagram ↗";panel.scrollTo(0,0);if(changed)enterUI(panel.querySelector("svg"),"preview-zoom",1,180)}
 $("preview-zoom").onclick=()=>setPreviewZoom($("preview-zoom").getAttribute("aria-pressed")!=="true");
 function showPlan(format,roster,options={}){
  const panel=$("plan-diagram");try{
- const p=formatPlan(roster.length,format,options);const title=[...mode.options].find(x=>x.value===format)?.text||format;
+ const p=formatPlan(roster.length,format,options),planKey=JSON.stringify([format,roster.length,options.cycles,options.rounds,options.bestOf]),formatChanged=previousPlan?.format!==format,planChanged=previousPlan&&previousPlan.key!==planKey;const title=[...mode.options].find(x=>x.value===format)?.text||format;
  $("plan-title").textContent=title;$("plan-size").textContent=roster.length+" entrants";
  const metrics=$("plan-metrics");metrics.replaceChildren();for(const [label,value] of [["Planned games",p.games],["Rounds / stages",p.rounds],["Min. games",p.minimum]]){const cell=el("div");cell.append(el("strong",value),el("span",label));metrics.append(cell)}
  $("plan-note").textContent=p.note;
  // Cap preview geometry, not the actual competition. Labels clearly disclose sample size.
  const knockout=["single-elimination","double-elimination"].includes(format);
- panel.classList.toggle("fixture-preview",!knockout);$("preview-toolbar").hidden=!knockout;setPreviewZoom(false);
+ panel.classList.toggle("fixture-preview",!knockout);$("preview-toolbar").hidden=!knockout;if(!previousPlan||planChanged)setPreviewZoom(false);
  if(knockout){
   const sampleNames=roster.slice(0,8),sample=createTournament(sampleNames,format,options);
   panel.innerHTML=diagram(sample,{interactive:true,theme:"light",layout:"standard"});
@@ -146,6 +171,11 @@ function showPlan(format,roster,options={}){
   if(fixtures.length>visible.length)panel.append(el("p","+"+(fixtures.length-visible.length)+" more opening fixtures","fixture-more"));
   if(!visible.length)panel.append(el("p","Opening matches will appear when participants are ready."));
  }
+ if(planChanged){
+  for(const [i,cell] of [...metrics.querySelectorAll("strong")].entries())if(previousPlan.values[i]!==cell.textContent)enterUI(cell,"metric",1,180);
+  if(formatChanged)enterUI(panel,"format",1,230);
+ }
+ previousPlan={format,key:planKey,values:[...metrics.querySelectorAll("strong")].map(x=>x.textContent)};
  }catch(e){$("preview-toolbar").hidden=true;panel.replaceChildren(el("p","Enter a valid roster to preview the format."));$("plan-title").textContent="Tournament preview";$("plan-size").textContent="";$("plan-metrics").replaceChildren();$("plan-note").textContent=e.message}
 }
 if($("explorer-count")){
@@ -160,7 +190,7 @@ if($("explorer-count")){
  $("open-example").onclick=()=>{const size=n();mode.value=chosen;count.value=size;names.value=Array.from({length:size},(_,i)=>"Team "+(i+1)).join("\n");cycles.value=1;syncFields();if(generate())showEditor()};
 }else $("open-example").onclick=()=>showEditor();
 $("resume-local").onclick=async()=>{try{const previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey;await loadProject(previous,false);showEditor()}catch(e){const node=$("wizard-error");if(node)node.textContent=e.message;else $("resume-local").textContent=e.message}};
-$("back-setup").onclick=()=>{root.classList.remove("editor-open");root.querySelector(".workspace").hidden=true;root.querySelector(".landing").hidden=false;window.scrollTo(0,0)};
+$("back-setup").onclick=()=>{root.classList.remove("editor-open");root.querySelector(".workspace").hidden=true;root.querySelector(".landing").hidden=false;window.scrollTo(0,0);enterUI(root.querySelector(".landing-inner"),"setup-return",-1,200)};
 if($("wizard-next")){
  let step=0,players=false;const wn=$("wizard-names"),list=()=>wn.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),updateCount=()=>{$("wizard-count").textContent=list().length+" participants";showPlan(routeMode,list(),{cycles:Number($("wizard-cycles").value),rounds:Number($("wizard-rounds").value),bestOf:Number($("wizard-best").value)})};
  $("wizard-cycles").value=root.dataset.cycles;const routeMode=root.dataset.mode;
@@ -169,10 +199,10 @@ if($("wizard-next")){
  function useSample(){wn.value=Array.from({length:initialCount},(_,i)=>(players?"Player ":"Team ")+(i+1)).join("\n");updateCount()}
  function setType(on){players=on;$("wizard-players").setAttribute("aria-pressed",String(on));$("wizard-teams").setAttribute("aria-pressed",String(!on));$("wizard-names-label").textContent=on?"Player names":"Team names";if(!wn.value||list().every(s=>/^(Team|Player) \d+$/.test(s)))useSample()}
  $("wizard-players").onclick=()=>setType(true);$("wizard-teams").onclick=()=>setType(false);$("wizard-fill").onclick=useSample;wn.oninput=updateCount;for(const id of ["wizard-cycles","wizard-rounds","wizard-best"])$(id).addEventListener("change",updateCount);useSample();
- function updateStep(){document.querySelectorAll("[data-wizard-step]").forEach(e=>e.hidden=Number(e.dataset.wizardStep)!==step);document.querySelectorAll("[data-step-indicator]").forEach(e=>{e.classList.toggle("current",Number(e.dataset.stepIndicator)===step);e.classList.toggle("done",Number(e.dataset.stepIndicator)<step);if(Number(e.dataset.stepIndicator)===step)e.setAttribute("aria-current","step");else e.removeAttribute("aria-current")});$("wizard-back").hidden=step===0;$("wizard-next").textContent=step===3?"Create tournament":"Next ›";$("wizard-error").textContent="";if(step===3)$("wizard-review").textContent=list().length+" participants · "+[...mode.options].find(o=>o.value===routeMode)?.text+" · "+$("wizard-courts").value+" courts"}
- $("wizard-back").onclick=()=>{step=Math.max(0,step-1);updateStep()};
+ function updateStep(direction=0){document.querySelectorAll("[data-wizard-step]").forEach(e=>e.hidden=Number(e.dataset.wizardStep)!==step);document.querySelectorAll("[data-step-indicator]").forEach(e=>{e.classList.toggle("current",Number(e.dataset.stepIndicator)===step);e.classList.toggle("done",Number(e.dataset.stepIndicator)<step);if(Number(e.dataset.stepIndicator)===step)e.setAttribute("aria-current","step");else e.removeAttribute("aria-current")});$("wizard-back").hidden=step===0;$("wizard-next").textContent=step===3?"Create tournament":"Next ›";$("wizard-error").textContent="";if(step===3)$("wizard-review").textContent=list().length+" participants · "+[...mode.options].find(o=>o.value===routeMode)?.text+" · "+$("wizard-courts").value+" courts";if(direction){const current=document.querySelector('[data-wizard-step="'+step+'"]');animateUI(current,[{opacity:.70,transform:"translateX("+(direction*10)+"px)"},{opacity:1,transform:"translateX(0)"}],230,"wizard");current?.querySelector("h2")?.focus({preventScroll:true})}}
+ $("wizard-back").onclick=()=>{step=Math.max(0,step-1);updateStep(-1)};
  $("wizard-next").onclick=()=>{try{const roster=list(),min=routeMode==="3-game-guarantee"?4:2;if(roster.length<min||roster.length>64)throw Error("Enter "+min+"–64 participant names.");if(step===1||step===2){const section=document.querySelector('[data-wizard-step="'+step+'"]');for(const input of section.querySelectorAll("input")){if(input.closest("[hidden]"))continue;if(input.value===""||!input.checkValidity())throw Error("Check the highlighted numeric settings.");}}
- if(step<3){step++;updateStep();return}
+ if(step<3){step++;updateStep(1);return}
  const shuffled=roster.slice();if($("wizard-seed").value==="random")for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
  mode.value=routeMode;count.value=shuffled.length;names.value=shuffled.join("\n");cycles.value=$("wizard-cycles").value;$("best-of").value=$("wizard-best").value;$("rounds").value=$("wizard-rounds").value;for(const key of ["win","draw","loss"])$("points-"+key).value=$("wizard-"+key).value;
  if(generate()){t.name=$("wizard-name").value.trim().slice(0,100);for(const id of ["courts","duration","rest"])$(id).value=$("wizard-"+id).value;markDirty();showEditor()}else $("wizard-error").textContent=$("error").textContent;
