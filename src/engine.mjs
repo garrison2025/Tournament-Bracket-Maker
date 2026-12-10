@@ -53,7 +53,7 @@ function record(t,id,sa,sb,winnerOverride,{historical=false,kind}={}){
  let winner;if(winnerOverride!==undefined){if(![p.a,p.b].includes(winnerOverride))throw Error("Invalid winner");winner=winnerOverride;sa=null;sb=null}else{if(!Number.isFinite(sa)||!Number.isFinite(sb)||sa<0||sb<0)throw Error("Enter valid nonnegative scores.");if(sa===sb&&!league)throw Error("Elimination matches require a winner.");if(t.options.bestOf>1){const need=(t.options.bestOf+1)/2;if(!Number.isInteger(sa)||!Number.isInteger(sb)||Math.max(sa,sb)!==need||Math.min(sa,sb)>=need)throw Error("A best-of-"+t.options.bestOf+" series must end when one side reaches "+need+" game wins.");}winner=sa===sb?null:sa>sb?p.a:p.b}
  const old=m.result; m.result={a:p.a,b:p.b,sa,sb,winner,...(kind?{kind}:{})};let cleared=[];
  if(old&&JSON.stringify(old)!==JSON.stringify(m.result)){
-   if(m.stage.startsWith("Group ")&&t.groupLocked){const removed=t.matches.filter(q=>!q.stage.startsWith("Group "));cleared.push(...removed.map(q=>q.id));t.matches=t.matches.filter(q=>q.stage.startsWith("Group "));delete t.groupLocked;delete t.final;delete t.reset;delete t.tieOrders;delete t.playoffSeedOrder;delete t.avoidSameGroup;for(const team of t.teams)delete team.stageWithdrawn;}
+   if(m.stage.startsWith("Group ")&&t.groupLocked)cleared.push(...reconcilePlayoff(t));
    if(t.mode==="swiss-system"){const removed=t.matches.filter(q=>q.round>m.round);cleared.push(...removed.map(q=>q.id));t.matches=t.matches.filter(q=>q.round<=m.round);t.swissByeRounds=(t.swissByeRounds||[]).filter(x=>x.round<=m.round);t.swissByes=t.swissByeRounds.map(x=>x.id);t.swissRounds=(t.swissRounds||[]).filter(x=>x.round<=m.round);if(t.swissRounds.length)delete t.swissRounds.at(-1).closedWithdrawnIds;for(const q of t.matches)if(q.round===m.round)delete q.withdrawalClosed;}
  }
  const after=resolve(t);for(const q of t.matches){if(q.id===id||!q.result)continue;const v=after.get(q.id);if(!validRecorded(v)){q.result=null;cleared.push(q.id)}}return cleared
@@ -313,6 +313,33 @@ function advanceGroups(t,qualifiers=2,format="single-elimination",tieOrders={},c
  for(const m of playoff.matches)t.matches.push({...m,id:matchId(m.id),a:ref(m.a),b:ref(m.b)});
  t.tieOrders=structuredClone(tieOrders);t.playoffSeedOrder=ids.slice();t.avoidSameGroup=config.avoidSameGroup===true;
  t.final=matchId(playoff.final);if(playoff.reset)t.reset=matchId(playoff.reset);t.groupLocked=true;t.qualifiers=qualifiers;t.playoffFormat=format;
+}
+// Rebuild only from corrected pool scores and the previously confirmed advancement policy.
+// Retain a recorded result only if its stable match slot and resolved ordered participants still agree.
+function reconcilePlayoff(t){
+ const old=t.matches.filter(m=>!m.stage.startsWith("Group ")),oldBy=new Map(old.map(m=>[m.id,m]));
+ const prior={qualifiers:t.qualifiers??2,format:t.playoffFormat??"single-elimination",orders:structuredClone(t.tieOrders??{}),avoid:t.avoidSameGroup===true};
+ const withdrawn=t.teams.filter(q=>q.stageWithdrawn).map(q=>q.id),next=structuredClone(t);
+ reopenGroups(next);
+ try{advanceGroups(next,prior.qualifiers,prior.format,prior.orders,{avoidSameGroup:prior.avoid});}
+ catch(error){
+  if(!/^(Resolve tied teams explicitly:|Cannot avoid all first-round|Invalid number of qualifiers|No eligible cross-group placement pairing)/.test(error.message))throw error;
+  reopenGroups(t);return old.map(m=>m.id);
+ }
+ const stage=next.matches.filter(m=>!m.stage.startsWith("Group ")),affected=new Set();
+ const by=new Map(stage.map(m=>[m.id,m]));
+ for(const q of next.teams)if(withdrawn.includes(q.id)&&stage.some(m=>m.a===q.id||m.b===q.id))q.stageWithdrawn=true;
+ for(const m of stage){const previous=oldBy.get(m.id);
+  if(!previous||previous.stage!==m.stage||previous.round!==m.round||previous.conditional!==m.conditional||JSON.stringify([previous.a,previous.b])!==JSON.stringify([m.a,m.b]))affected.add(m.id);
+  if(!previous?.result)continue;
+  const p=resolve(next).get(m.id);
+  if(previous.stage!==m.stage||previous.round!==m.round||previous.conditional!==m.conditional||p.a!==previous.result.a||p.b!==previous.result.b||!["ready","walkover","canceled"].includes(p.state)){affected.add(m.id);continue;}
+  m.result=structuredClone(previous.result);
+  if(resolve(next).get(m.id).state!=="completed"){m.result=null;affected.add(m.id);}
+ }
+ const formerState=resolve(t),newState=resolve(next);
+ for(const m of old){const p=formerState.get(m.id),q=newState.get(m.id);if(!by.has(m.id)||!q||p.a!==q.a||p.b!==q.b||p.state!==q.state||p.winner!==q.winner||m.result&&!by.get(m.id)?.result)affected.add(m.id);}
+ Object.assign(t,next);return [...affected];
 }
 function canFinalize(t){
  if(!t||!Array.isArray(t.matches)||!t.matches.length||t.groups&&!t.groupLocked)return false;
