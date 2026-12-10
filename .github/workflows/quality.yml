@@ -20,6 +20,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: node scripts/audit.mjs
+      - run: node scripts/build-isolation.mjs
 
   browser:
     runs-on: ubuntu-22.04
@@ -48,6 +49,9 @@ jobs:
       - run: node scripts/large-board-smoke.mjs
         if: always()
       - run: node scripts/final-ui-audit.mjs
+        if: always()
+      - run: node scripts/build-isolation.mjs
+      - run: node scripts/isolation-smoke.mjs
         if: always()
       - run: node scripts/seo-route-smoke.mjs
         if: always()
