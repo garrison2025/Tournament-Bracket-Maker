@@ -49,6 +49,8 @@ jobs:
         if: always()
       - run: node scripts/final-ui-audit.mjs
         if: always()
+      - run: node scripts/draw-smoke.mjs
+        if: always()
       - run: node scripts/seo-route-smoke.mjs
         if: always()
       - run: node scripts/ui-variants.mjs
