@@ -11,3 +11,5 @@ Added configurable BO1/BO3/BO5 series, league points, explicit group tie order, 
 
 ## Scheduling and local project update
 Added finite scheduling windows, court blackout intervals, referee assignment, explicit match locks with participant validation, and partial replanning of unlocked matches. Added named local projects and opt-in autosave with revision checks and JSON backup of scheduling constraints. Browser installation failed on the preceding ubuntu-latest workflow; changed to ubuntu-22.04 and split dependency/browser installation for diagnosis. Browser results remain pending until CI confirms. No automatic production indexing. Known gaps: scheduling is heuristic (not an optimal solver), unresolved bracket matches are not scheduled, and no worker yet. Project deletion, advanced withdrawals, print tiling, full SEO reconciliation and visual acceptance remain open.
+
+Schedule execution now uses a same-origin Web Worker, with cancellation and a 15-second search budget. Added lock/replan and opt-in reload restoration browser smoke assertions. No promise of optimal schedule or production-ready UI.
