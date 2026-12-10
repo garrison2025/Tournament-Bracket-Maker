@@ -168,7 +168,7 @@ function showPlan(format,roster,options={}){
  panel.classList.toggle("fixture-preview",!knockout);$("preview-toolbar").hidden=!knockout;if(!previousPlan||planChanged)setPreviewZoom(false);
  if(knockout){
   const sampleNames=roster.slice(0,8),sample=createTournament(sampleNames,format,options);
-  panel.innerHTML=diagram(sample,{interactive:true,theme:"light",layout:"standard"});
+  panel.innerHTML=diagram(sample,{interactive:true,theme:"light",layout:"preview"});
   const svg=panel.querySelector("svg");svg.setAttribute("role","img");svg.setAttribute("aria-label","Illustrative "+sampleNames.length+"-participant "+title+" diagram");svg.querySelectorAll("[data-match]").forEach(g=>{for(const key of ["data-match","tabindex","role","aria-label"])g.removeAttribute(key)});
   const w=Number(svg.getAttribute("width")),h=Number(svg.getAttribute("height"));svg.style.setProperty("--diagram-width",w+"px");svg.style.setProperty("--diagram-height",h+"px");
   if(roster.length>8)$("plan-note").textContent+=" Diagram illustrates 8 entrants; figures use all "+roster.length+".";

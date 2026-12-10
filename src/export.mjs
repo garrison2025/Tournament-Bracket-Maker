@@ -4,7 +4,7 @@ export const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 export function label(t,id){return id===null?"BYE":id===undefined?"TBD":t.teams.find(x=>x.id===id)?.name||"TBD"}
 export function diagram(t,{blank=false,interactive=false,theme="light",layout="standard"}={}){
  const dark=interactive&&!blank&&theme==="dark",color=dark?{bg:P.darkBg,card:P.darkCard,border:P.darkLine,ink:P.darkInk,muted:P.darkMuted,line:P.darkConnector,ready:P.darkReady,confirmed:P.darkSuccess,win:P.darkWin,winInk:P.darkWinInk,seed:P.darkSeed,header:P.darkMuted}:{bg:P.canvas,card:P.surface,border:P.line,ink:P.ink,muted:P.muted,line:P.connector,ready:P.accent,confirmed:P.success,win:P.successSoft,winInk:P.success,seed:P.subtle,header:P.secondary};
- const state=resolve(t),nodes=new Map(),groups=new Map(),headers=[];const compact=interactive&&layout==="standard",W=compact?190:208,H=compact?62:interactive?88:66,C=compact?242:256,G=compact?102:interactive?126:100,pad=compact?24:32,band=compact?0:interactive?22:0;
+ const state=resolve(t),nodes=new Map(),groups=new Map(),headers=[];const preview=interactive&&layout==="preview",compact=interactive&&(layout==="standard"||preview),W=preview?174:compact?190:208,H=compact?62:interactive?88:66,C=preview?210:compact?242:256,G=preview?82:compact?102:interactive?126:100,pad=preview?16:compact?24:32,band=compact?0:interactive?22:0;
  for(const m of t.matches){const k=m.stage+" / "+m.round;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m)}
  const winnerGroups=[...groups].filter(([k])=>k.startsWith("Winners / "));
  const lowerGroups=[...groups].filter(([k])=>k.startsWith("Losers / "));
@@ -17,13 +17,13 @@ export function diagram(t,{blank=false,interactive=false,theme="light",layout="s
   winnerGroups.forEach(([k,ms],i)=>{const title=i===levels-1?"Championship":i===levels-2?"Semifinals":i===levels-3?"Quarterfinals":"Round "+(i+1);if(i===levels-1){headers.push({x:centerX,y:32,title});nodes.set(ms[0].id,{x:centerX,y:Math.round(height/2-H/2)});return}const half=ms.length/2,left=ms.slice(0,half),right=ms.slice(half);for(const [side,arr] of [[0,left],[1,right]]){const x=side?pad+(2*levels-2-i)*C:pad+i*C;headers.push({x,y:32,title});arr.forEach((m,j)=>nodes.set(m.id,{x,y:Math.round(65+(height-110)*(j+.5)/arr.length-H/2)}))}});
  }else if(pure){
   const upperHeight=Math.max(120,winnerGroups[0][1].length*G),lowerHeight=lowerGroups.length?Math.max(120,lowerGroups[0][1].length*G):0;
-  const upperTop=compact&&lowerGroups.length?63:30,lowerTop=upperTop+upperHeight+82;
+  const upperTop=compact&&lowerGroups.length?63:preview?22:30,lowerTop=upperTop+upperHeight+(preview?68:82);
   if(compact&&lowerGroups.length){sections.push({title:"Winners bracket",y:25},{title:"Losers bracket",y:lowerTop-38})}winnerGroups.forEach(([k,ms],i)=>column(ms,pad+i*C,upperTop,upperHeight,winnerGroups.length>1&&i===winnerGroups.length-1?"Final":"Round "+(i+1)));
   lowerGroups.forEach(([k,ms],i)=>column(ms,pad+i*C,lowerTop,lowerHeight,"Losers · Round "+(i+1)));
   const finalsX=Math.max(winnerGroups.length,lowerGroups.length);
   finals.forEach(([k,ms],i)=>column(ms,pad+(finalsX+i)*C,upperTop,Math.max(120,upperHeight+(lowerHeight?lowerHeight+52:0)),i===0?"Grand final":"Reset if required"));
   width=Math.max(350,pad*2+Math.max(winnerGroups.length,lowerGroups.length,finalsX+finals.length)*C-C+W);
-  height=lowerHeight?lowerTop+lowerHeight+64:upperTop+upperHeight+64;
+  height=lowerHeight?lowerTop+lowerHeight+(preview?46:64):upperTop+upperHeight+(preview?46:64);
  }else{
   const list=[...groups];const max=Math.max(1,...list.map(([,ms])=>ms.length));
   list.forEach(([k,ms],i)=>column(ms,pad+i*C,30,Math.max(120,max*G),k.replace(" / "," · ")));
@@ -43,8 +43,8 @@ export function diagram(t,{blank=false,interactive=false,theme="light",layout="s
  [p.a,p.b].forEach((id,i)=>{const yy=y+band+i*(compact?31:33),win=!blank&&p.state==="completed"&&p.winner===id&&id!=null,score=blank||!m.result?"":i?m.result.sb:m.result.sa;
  if(win)boxes+='<rect x="'+(x+1)+'" y="'+(yy+1)+'" width="'+(W-2)+'" height="31" rx="5" fill="'+color.win+'"/><rect x="'+(x+1)+'" y="'+(yy+3)+'" width="3" height="27" rx="1.5" fill="'+color.confirmed+'"/>';
  const seed=blank||compact?"":id==null?"–":id.replace(/^T/,"");if(seed)boxes+='<rect x="'+(x+9)+'" y="'+(yy+7)+'" width="20" height="19" rx="4" fill="'+color.seed+'"/><text x="'+(x+19)+'" y="'+(yy+20)+'" font-size="10" font-weight="700" text-anchor="middle" fill="'+color.muted+'">'+esc(seed)+'</text>';
- boxes+='<text x="'+(x+(blank||compact?10:37))+'" y="'+(yy+21)+'" font-size="13" font-weight="'+(win?"700":"500")+'" fill="'+(win?color.winInk:id==null&&!blank?color.muted:color.ink)+'">'+esc(Array.from(nm(id,i?m.b:m.a)).slice(0,compact?18:18).join(""))+'</text>';
- if(compact){const scoreBg=dark?P.darkSeed:P.subtle;boxes+='<rect x="'+(x+W-33)+'" y="'+(yy+1)+'" width="32" height="30" rx="3" fill="'+(win?color.win:scoreBg)+'"/><text x="'+(x+W-17)+'" y="'+(yy+20)+'" font-size="13" font-weight="700" text-anchor="middle" fill="'+color.ink+'">'+esc(score===null||score===undefined||score===""?"–":score)+'</text>'}else if(score!==null&&score!==undefined&&score!=="")boxes+='<text x="'+(x+W-11)+'" y="'+(yy+21)+'" text-anchor="end" font-size="13" font-weight="700" fill="'+color.ink+'">'+esc(score)+'</text>'});
+ boxes+='<text x="'+(x+(blank||compact?10:37))+'" y="'+(yy+21)+'" font-size="'+(preview?14:13)+'" font-weight="'+(win?"700":"500")+'" fill="'+(win?color.winInk:id==null&&!blank?color.muted:color.ink)+'">'+esc(Array.from(nm(id,i?m.b:m.a)).slice(0,compact?18:18).join(""))+'</text>';
+ if(compact&&!preview){const scoreBg=dark?P.darkSeed:P.subtle;boxes+='<rect x="'+(x+W-33)+'" y="'+(yy+1)+'" width="32" height="30" rx="3" fill="'+(win?color.win:scoreBg)+'"/><text x="'+(x+W-17)+'" y="'+(yy+20)+'" font-size="13" font-weight="700" text-anchor="middle" fill="'+color.ink+'">'+esc(score===null||score===undefined||score===""?"–":score)+'</text>'}else if(score!==null&&score!==undefined&&score!=="")boxes+='<text x="'+(x+W-11)+'" y="'+(yy+21)+'" text-anchor="end" font-size="13" font-weight="700" fill="'+color.ink+'">'+esc(score)+'</text>'});
  boxes+='<path d="M'+(x+1)+' '+(y+band+(compact?31:33))+'h'+(W-2)+'" stroke="'+color.border+'" opacity=".7"/>'+(interactive?"":'<text x="'+x+'" y="'+(y-6)+'" font-size="10" font-weight="700" fill="'+(live?color.ready:color.muted)+'">'+esc(m.id+(status?" · "+status:""))+'</text>')+'</g>';
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="'+color.bg+'"/>'+lines+boxes+'</svg>'

@@ -66,3 +66,6 @@ Unified CSS, SVG, icons and motion colors via shared palette. Added contrast and
 
 ## Copper & Clay promotion
 Promoted reviewed candidate B to production theme; no functional or SEO changes. Comparative render job passed. New revision full CI and production deployment verification pending.
+
+## Copper & Clay refinements
+Previous browser job passed; obsolete fixed-color unit test failed. Corrected assertion against semantic palette and introduced preview-only compact geometry plus aligned creator workspace. New full CI and deployment review pending.
