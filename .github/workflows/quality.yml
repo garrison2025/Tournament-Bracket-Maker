@@ -51,6 +51,7 @@ jobs:
       - run: node scripts/final-ui-audit.mjs
         if: always()
       - run: node scripts/build-isolation.mjs
+        if: always()
       - run: node scripts/isolation-smoke.mjs
         if: always()
       - run: node scripts/event-lock-smoke.mjs
