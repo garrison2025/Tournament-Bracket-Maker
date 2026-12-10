@@ -53,6 +53,8 @@ jobs:
       - run: node scripts/build-isolation.mjs
       - run: node scripts/isolation-smoke.mjs
         if: always()
+      - run: node scripts/event-lock-smoke.mjs
+        if: always()
       - run: node scripts/draw-smoke.mjs
         if: always()
       - run: node scripts/seo-route-smoke.mjs

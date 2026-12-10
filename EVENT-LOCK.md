@@ -1,0 +1,3 @@
+# Completion lock
+
+Explicit complete-and-lock only when required matches and stages are terminal, including configured Swiss rounds. Locked event remains viewable/exportable; edits require explicit reopen. Reopen first writes an independent named local snapshot (including match results, settings, locks, history and schedule) using IndexedDB revision=0; failure keeps event locked. The archived project is a separate local copy, not tamper-proof or a remote audit ledger. Backups preserve completion timestamp and revalidate completion when imported. No automatic deletion; user may export important versions. Local storage clearing can remove both copies. UI state guard, not access-control/security boundary.
