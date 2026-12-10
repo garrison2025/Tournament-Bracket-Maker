@@ -57,3 +57,6 @@ Prior CI 48479729930 passed. Fixed actual preview clipping and inconsistent inte
 
 ## Purposeful motion polish
 Prior complete CI passed. New motion behavior and reduced-motion support implemented with native browser primitives; new motion evidence tests cover format selection, wizard transitions and score changes. Current CI and visual motion review pending.
+
+## Motion refinement
+Previous full CI and four motion scenarios passed. Added persistent confirmed advancement, real-slot-only path pulse, undo/redo checks, and desktop first-screen preview containment. Latest full CI pending.

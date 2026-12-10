@@ -43,3 +43,18 @@ body{background:var(--bg)}header{background:#fff;border-color:var(--line)}.heade
 @keyframes menu-enter{from{opacity:.55;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:dialog-enter 210ms var(--motion-ease) both}dialog[open]::backdrop{animation:shade-enter 160ms var(--motion-ease) both}.view-options[open]>.canvas-tools,.desktop-nav details[open]>div,.mobile-menu[open]>div{animation:menu-enter 170ms var(--motion-ease) both}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Keep the entire desktop overview inside a stable first-screen composition. */
+@media(min-width:701px){
+ .landing{padding-top:27px}.is-home .landing-trust{margin-bottom:17px}
+ .is-home .plan-diagram:not(.fixture-preview){height:320px;min-height:320px;max-height:320px;flex:0 0 320px}
+ .is-home .plan-diagram.preview-expanded:not(.fixture-preview){overflow:auto}
+ .is-home .plan-preview{min-height:0}.is-home .plan-preview .plan-note{margin-top:auto}
+ .is-home .landing-panel{align-self:start}.is-home .plan-preview{align-self:stretch}
+}
+@media(min-width:1100px){
+ .is-home h1{font-size:45px}.is-home .landing-description{max-width:950px}
+ .is-home .format-choices button{min-height:82px}
+ .is-home .landing-panel{padding:16px}.is-home .plan-diagram:not(.fixture-preview){height:340px;min-height:340px;max-height:340px;flex-basis:340px}
+}
+@media(max-width:700px){.is-home .landing-trust{gap:8px}.is-home .format-choices button{min-height:73px}}
