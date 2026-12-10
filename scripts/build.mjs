@@ -1,20 +1,22 @@
-import {mkdir,writeFile,cp,rm} from "node:fs/promises";
+import {mkdir,writeFile,cp,rm,readFile} from "node:fs/promises";
+import {themeCSS} from "../src/theme.mjs";
 import {routes,formats,related,rule,primary,faq} from "../src/routes.mjs";
 import {createTournament,resolve} from "../src/engine.mjs";
 import {diagram,esc,label} from "../src/export.mjs";
 await rm("dist",{recursive:true,force:true});await mkdir("dist/assets/brackets",{recursive:true});
-for(const name of ["engine.mjs","export.mjs","app.mjs","style.css","routes.mjs","storage.mjs","schedule-worker.mjs","format-plan.mjs"])await cp("src/"+name,"dist/assets/"+name);
+for(const name of ["engine.mjs","export.mjs","app.mjs","routes.mjs","storage.mjs","schedule-worker.mjs","format-plan.mjs","theme.mjs"])await cp("src/"+name,"dist/assets/"+name);
+await writeFile("dist/assets/style.css",themeCSS+await readFile("src/style.css","utf8"));
 const slug=p=>p==="/"?"home":p.replace(/^\/|\/$/g,"").replaceAll("/","-");
 const opt=formats.map(([id,n])=>'<option value="'+id+'">'+n+'</option>').join("");
 const formatIcon=id=>{
  const paths={
  "single-elimination":'<path d="M3 7h9v8h10m-19 8h9v-8m10 0h6v8h9m-34 10h9v-8h10m-19 16h9v-16m10 0h6v-2" />',
  "double-elimination":'<path d="M3 6h9v7h10m-19 7h9v-7m10 0h7v9h9M3 30h9v7h10m0 0h7V22" /><path d="M3 25h12v12" stroke-dasharray="2 3"/>',
- "round-robin":'<circle cx="20" cy="21" r="15"/><path d="M20 6 34 16 29 33 11 33 6 16 20 6M6 16l23 17M34 16 11 33M20 6v30M6 16h28M11 33l23-17"/><g fill="#5447cf" stroke="none"><circle cx="20" cy="6" r="3"/><circle cx="34" cy="16" r="3"/><circle cx="29" cy="33" r="3"/><circle cx="11" cy="33" r="3"/><circle cx="6" cy="16" r="3"/></g>',
- "3-game-guarantee":'<path d="M5 21h7l7-12h16M12 21h23M12 21l7 12h16"/><circle cx="5" cy="21" r="4" fill="#5447cf"/><path d="M28 6h7v6h-7zm0 12h7v6h-7zm0 12h7v6h-7z" fill="#b5bdfb"/>',
- "swiss-system":'<path d="M5 9h10l10 12h10M5 21h10L25 9h10M5 33h10l10-12M15 21l10 12h10"/><path d="M2 5h7v7H2zm0 12h7v7H2zm0 12h7v7H2zM31 5h7v7h-7zm0 12h7v7h-7zm0 12h7v7h-7z" fill="#aeb8f7"/>',
+ "round-robin":'<circle cx="20" cy="21" r="15"/><path d="M20 6 34 16 29 33 11 33 6 16 20 6M6 16l23 17M34 16 11 33M20 6v30M6 16h28M11 33l23-17"/><g fill="currentColor" stroke="none"><circle cx="20" cy="6" r="3"/><circle cx="34" cy="16" r="3"/><circle cx="29" cy="33" r="3"/><circle cx="11" cy="33" r="3"/><circle cx="6" cy="16" r="3"/></g>',
+ "3-game-guarantee":'<path d="M5 21h7l7-12h16M12 21h23M12 21l7 12h16"/><circle cx="5" cy="21" r="4" fill="currentColor"/><path d="M28 6h7v6h-7zm0 12h7v6h-7zm0 12h7v6h-7z" fill="currentColor" fill-opacity=".25"/>',
+ "swiss-system":'<path d="M5 9h10l10 12h10M5 21h10L25 9h10M5 33h10l10-12M15 21l10 12h10"/><path d="M2 5h7v7H2zm0 12h7v7H2zm0 12h7v7H2zM31 5h7v7h-7zm0 12h7v7h-7zm0 12h7v7h-7z" fill="currentColor" fill-opacity=".25"/>',
  "league-schedule":'<rect x="4" y="7" width="32" height="30" rx="3"/><path d="M4 16h32M12 4v7M28 4v7M12 22h3m5 0h3m5 0h3m-19 6h3m5 0h3m5 0h3m-19 6h3m5 0h3m5 0h3"/>'
- };return '<svg viewBox="0 0 40 44" fill="none" stroke="#6862d9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[id]||paths["single-elimination"])+'</svg>'};
+ };return '<svg viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[id]||paths["single-elimination"])+'</svg>'};
 const menuLinks=formats.map(([id,title])=>'<a href="/'+id+'/">'+esc(title)+'</a>').join("");
 const nav='<div class="header-inner"><a class="brand" href="/" aria-label="BracketLab home"><span class="mark" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path d="M3 5h6v6h5m-11 7h6v-7m5 0v4h5m-5 0v7h5m0-7h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-word">Bracket<span>Lab</span></span></a><a class="create-link" href="/">+ Create</a><nav class="desktop-nav" aria-label="Main navigation"><details><summary>Tournaments <span aria-hidden="true">⌄</span></summary><div>'+formats.filter(([id])=>id!=="league-schedule").map(([id,title])=>'<a href="/'+id+'/">'+esc(title)+'</a>').join("")+'</div></details><a href="/league-schedule/">Leagues</a></nav><span class="local-indicator"><span></span> Local workspace</span><details class="mobile-menu"><summary>Menu ☰</summary><div>'+menuLinks+'</div></details></div>';
 function shell(title,desc,body){return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><meta name="description" content="'+esc(desc)+'"><meta name="referrer" content="no-referrer"><title>'+esc(title)+'</title><link rel="stylesheet" href="/assets/style.css"></head><body><header>'+nav+'</header>'+body+'<footer><strong>BracketLab</strong> · Browser-local tournament tools <a href="/privacy/">Privacy</a> <a href="/about/">About</a></footer></body></html>'}

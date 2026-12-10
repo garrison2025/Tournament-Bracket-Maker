@@ -60,3 +60,6 @@ Prior complete CI passed. New motion behavior and reduced-motion support impleme
 
 ## Motion refinement
 Previous full CI and four motion scenarios passed. Added persistent confirmed advancement, real-slot-only path pulse, undo/redo checks, and desktop first-screen preview containment. Latest full CI pending.
+
+## Semantic color consolidation
+Unified CSS, SVG, icons and motion colors via shared palette. Added contrast and progression-color tests. Visual and deployment verification pending.

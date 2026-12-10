@@ -2,6 +2,7 @@ import {createTournament,resolve,record,standings,nextSwiss,schedule,advanceGrou
 import {diagram,csv,label,printTiles} from "./export.mjs";
 import * as storage from "./storage.mjs";
 import {formatPlan} from "./format-plan.mjs";
+import {palette as P} from "./theme.mjs";
 const $=id=>document.getElementById(id), root=document.querySelector("main"), mode=$("mode"), count=$("count"), names=$("names"), cycles=$("cycles");
 let t,undo=[],redo=[],view="bracket",zoom=1,selectedMatch=null,canvasTheme="light",mobileDiagram=false,roundKey="",slots=[],locks=[],revision=0,stored=false,saveTimer=0,saveBusy=false,savePending=false,dirty=false;
 const pageKey=location.pathname;let key=pageKey;
@@ -22,15 +23,15 @@ function updateMotion(st){
  if(!changed.size)return;
  const canvas=$("canvas");
  for(const g of canvas.querySelectorAll("[data-node-id]"))if(changed.has(g.dataset.nodeId)){
-  const r=g.querySelector("rect");animateUI(r,[{stroke:"#3b9b76",strokeWidth:"3.5px"},{stroke:"#3b9b76",strokeWidth:"2.5px"},{strokeWidth:"1px"}],560,"match-update");
+  const r=g.querySelector("rect");animateUI(r,[{stroke:P.successPulse,strokeWidth:"3.5px"},{stroke:P.successPulse,strokeWidth:"2.5px"},{strokeWidth:"1px"}],560,"match-update");
  }
  for(const path of canvas.querySelectorAll('[data-edge-confirmed="true"]')){
   const from=path.dataset.edgeFrom,to=path.dataset.edgeTo;if(!changed.has(to)||!changed.has(from)||!path.getClientRects().length)continue;
   // Only draw a traveling pulse when a real resolved participant newly enters a dependent match.
   const before=JSON.parse(old.items.get(to)||"[]"),after=JSON.parse(next.items.get(to)||"[]");
   if(before[1]===after[1]&&before[2]===after[2])continue;
-  animateUI(path,[{stroke:"#42b88b",strokeWidth:"3.5px",opacity:1},{stroke:"#369b72",strokeWidth:"2.5px",opacity:1},{strokeWidth:"2px",opacity:1}],620,"advance");
-  const pulse=path.cloneNode(false);for(const k of [...pulse.attributes].map(x=>x.name))if(k.startsWith("data-"))pulse.removeAttribute(k);pulse.setAttribute("pathLength","1");pulse.setAttribute("stroke","#8bd8aa");pulse.setAttribute("stroke-width","4");pulse.setAttribute("stroke-linecap","round");pulse.setAttribute("stroke-dasharray",".20 1");pulse.setAttribute("pointer-events","none");pulse.setAttribute("aria-hidden","true");path.after(pulse);
+  animateUI(path,[{stroke:P.successPulse,strokeWidth:"3.5px",opacity:1},{stroke:P.success,strokeWidth:"2.5px",opacity:1},{strokeWidth:"2px",opacity:1}],620,"advance");
+  const pulse=path.cloneNode(false);for(const k of [...pulse.attributes].map(x=>x.name))if(k.startsWith("data-"))pulse.removeAttribute(k);pulse.setAttribute("pathLength","1");pulse.setAttribute("stroke",P.successPulse);pulse.setAttribute("stroke-width","4");pulse.setAttribute("stroke-linecap","round");pulse.setAttribute("stroke-dasharray",".20 1");pulse.setAttribute("pointer-events","none");pulse.setAttribute("aria-hidden","true");path.after(pulse);
   try{const anim=pulse.animate([{strokeDashoffset:".20",opacity:0},{strokeDashoffset:"-.08",opacity:1,offset:.22},{strokeDashoffset:"-1",opacity:0}],{duration:620,easing:"linear",fill:"none"});anim.onfinish=anim.oncancel=()=>pulse.remove()}catch{pulse.remove()}
  }
  for(const row of document.querySelectorAll(".sheet-match[data-node-id],.match[data-match]"))if(changed.has(row.dataset.nodeId||row.dataset.match))animateUI(row,[{backgroundColor:"rgba(57,155,112,.18)"},{backgroundColor:"rgba(57,155,112,0)"}],560,"match-update");
