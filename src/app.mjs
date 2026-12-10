@@ -128,17 +128,30 @@ function showPlan(format,roster,options={}){
  const metrics=$("plan-metrics");metrics.replaceChildren();for(const [label,value] of [["Planned games",p.games],["Rounds / stages",p.rounds],["Min. games",p.minimum]]){const cell=el("div");cell.append(el("strong",value),el("span",label));metrics.append(cell)}
  $("plan-note").textContent=p.note;
  // Cap preview geometry, not the actual competition. Labels clearly disclose sample size.
- const sampleNames=roster.slice(0,8);const sample=createTournament(sampleNames,format,options);
- panel.innerHTML=diagram(sample,{interactive:false});const svg=panel.querySelector("svg");svg.removeAttribute("width");svg.removeAttribute("height");svg.setAttribute("role","img");svg.setAttribute("aria-label","Illustrative "+sampleNames.length+"-participant "+title+" diagram");
- if(roster.length>8)$("plan-note").textContent+=" Diagram illustrates 8 entrants; figures use all "+roster.length+".";
+ const knockout=["single-elimination","double-elimination"].includes(format);
+ panel.classList.toggle("fixture-preview",!knockout);
+ if(knockout){
+  const sampleNames=roster.slice(0,8),sample=createTournament(sampleNames,format,options);
+  panel.innerHTML=diagram(sample,{interactive:true,theme:"light",layout:"standard"});
+  const svg=panel.querySelector("svg");svg.setAttribute("role","img");svg.setAttribute("aria-label","Illustrative "+sampleNames.length+"-participant "+title+" diagram");svg.querySelectorAll("[data-match]").forEach(g=>{for(const key of ["data-match","tabindex","role","aria-label"])g.removeAttribute(key)});
+  const w=Number(svg.getAttribute("width"));svg.style.width=Math.max(440,Math.min(w,format==="double-elimination"?950:720))+"px";svg.style.height="auto";svg.removeAttribute("height");
+  if(roster.length>8)$("plan-note").textContent+=" Diagram illustrates 8 entrants; figures use all "+roster.length+".";
+ }else{
+  const sample=createTournament(roster,format,options),state=resolve(sample);
+  panel.replaceChildren();const heading=el("div",undefined,"fixture-heading");heading.append(el("strong","Opening fixtures"),el("span","ROUND 1 / EXAMPLE"));panel.append(heading);
+  const fixtures=sample.matches.filter(m=>m.round===1&&state.get(m.id).state==="ready"),visible=fixtures.slice(0,4);
+  for(const m of visible){const st=state.get(m.id),row=el("div",undefined,"fixture-row");row.append(el("span",m.stage==="League"?"M"+m.id.replace(/^M/,""):m.stage,"fixture-stage"),el("strong",label(sample,st.a)),el("span","vs","fixture-vs"),el("strong",label(sample,st.b)));panel.append(row)}
+  if(fixtures.length>visible.length)panel.append(el("p","+"+(fixtures.length-visible.length)+" more opening fixtures","fixture-more"));
+  if(!visible.length)panel.append(el("p","Opening matches will appear when participants are ready."));
+ }
  }catch(e){panel.replaceChildren(el("p","Enter a valid roster to preview the format."));$("plan-title").textContent="Tournament preview";$("plan-size").textContent="";$("plan-metrics").replaceChildren();$("plan-note").textContent=e.message}
 }
 if($("explorer-count")){
  let chosen=root.dataset.mode;const input=$("explorer-count"),buttons=[...document.querySelectorAll("[data-format]")];
- const n=()=>Math.min(64,Math.max(chosen==="3-game-guarantee"?4:2,Number(input.value)||2));
+ const n=()=>Math.min(64,Math.max(chosen==="3-game-guarantee"?4:2,Math.round(Number(input.value)||2)));
  const refresh=()=>{const size=n();const roster=Array.from({length:size},(_,i)=>"Team "+(i+1));showPlan(chosen,roster,{rounds:3,cycles:1});
  for(const b of buttons){const format=b.dataset.format;const count=b.querySelector(".format-matches");b.setAttribute("aria-pressed",String(format===chosen));try{count.textContent=formatPlan(size,format,{rounds:3,cycles:1}).games+" games"}catch{count.textContent="4+ entrants"}}
- $("explorer-start").href="/"+chosen+"/?teams="+size;
+ $("explorer-start").href="/"+chosen+"/?teams="+size;const p=formatPlan(size,chosen,{rounds:3,cycles:1});$("selected-summary").textContent=p.games+" games · "+size+" entrants";
  };
  input.oninput=refresh;input.onchange=()=>{input.value=n();refresh()};$("explorer-minus").onclick=()=>{input.value=Math.max(chosen==="3-game-guarantee"?4:2,n()-1);refresh()};$("explorer-plus").onclick=()=>{input.value=Math.min(64,n()+1);refresh()};
  for(const b of buttons)b.onclick=()=>{chosen=b.dataset.format;input.value=n();refresh()};refresh();

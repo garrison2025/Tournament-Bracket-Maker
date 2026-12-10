@@ -48,3 +48,6 @@ Retrieved live competitor screenshots (reference artifact 16369311394). Implemen
 
 ## Differentiated UI
 Added interactive format explorer and live plan preview, participant handoff and wizard preview. Changed reference-derived palette and layout into original light/teal format comparison. Fixed inherited score dialog JS syntax. No changes to route ownership or indexing. Actual visual acceptance pending.
+
+## Explorer visual refinement
+Previous 21-route/viewport captures passed; Firefox handoff smoke failed after Chromium desktop and mobile passed. Improved format selector density, preview readability, fixture tables, metric hierarchy and creator typography. Added node syntax check and mobile action-position geometry gate. Latest CI not yet verified.

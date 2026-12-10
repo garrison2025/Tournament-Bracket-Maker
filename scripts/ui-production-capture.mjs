@@ -13,10 +13,10 @@ try{
   const errors=[];page.on("pageerror",e=>errors.push(e.message));
   try{
    await page.goto(base+route);await page.locator("#canvas svg").waitFor({state:"attached"});await page.evaluate(()=>document.fonts.ready);
-   await page.screenshot({path:dest+"/"+name+"-landing.png"});const landingVisible=await page.locator(".landing-panel").isVisible();await page.locator("#open-example").click();await page.screenshot({path:dest+"/"+name+".png"});
+   await page.locator("#plan-metrics strong").first().waitFor({state:"visible"});const landingGeometry=await page.evaluate(()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;const b=e.getBoundingClientRect();return {top:Math.round(b.top),bottom:Math.round(b.bottom),width:Math.round(b.width),height:Math.round(b.height)}};return {title:r(".landing h1"),preview:r("#live-preview"),primary:r("#explorer-start")||r("#wizard-next"),horizontalOverflow:document.documentElement.scrollWidth>innerWidth+2}});await page.screenshot({path:dest+"/"+name+"-landing.png"});const landingVisible=await page.locator(".landing-panel").isVisible();await page.locator("#open-example").click();await page.screenshot({path:dest+"/"+name+".png"});
    const m=await page.evaluate(()=>{const rect=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return null;const b=e.getBoundingClientRect();return {top:Math.round(b.top),width:Math.round(b.width),height:Math.round(b.height)}};return {header:rect("header"),title:rect("h1"),setup:rect(".quick-create"),canvas:rect("#canvas"),firstMatch:rect("#round-sheet .sheet-match"),horizontalOverflow:document.documentElement.scrollWidth>innerWidth+2}});
-   const gate=landingVisible&&(route!=="/"||width===768||(width===1440?m.canvas?.top<430:m.firstMatch?.top<700));const pass=Boolean(gate&&!m.horizontalOverflow&&!errors.length);if(!pass)failures++;
-   results.push({route,width,...m,errors,pass});console.log(name,JSON.stringify(m),"pass",pass);
+   const gate=landingVisible&&!landingGeometry.horizontalOverflow&&(!(route==="/"&&width===390)||landingGeometry.primary?.bottom<850)&&(route!=="/"||width===768||(width===1440?m.canvas?.top<430:m.firstMatch?.top<700));const pass=Boolean(gate&&!m.horizontalOverflow&&!errors.length);if(!pass)failures++;
+   results.push({route,width,landingGeometry,...m,errors,pass});console.log(name,JSON.stringify(m),"pass",pass);
   }catch(e){failures++;results.push({route,width,pass:false,error:e.message});await page.screenshot({path:dest+"/"+name+"-error.png"}).catch(()=>{})}finally{await page.close()}
  }
 }finally{if(browser)await browser.close();server.kill();await writeFile(dest+"/geometry.json",JSON.stringify({results,failures},null,2))}
