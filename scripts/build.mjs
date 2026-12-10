@@ -4,7 +4,7 @@ import {routes,formats,related,rule,primary,faq} from "../src/routes.mjs";
 import {createTournament,resolve} from "../src/engine.mjs";
 import {diagram,esc,label} from "../src/export.mjs";
 await rm("dist",{recursive:true,force:true});await mkdir("dist/assets/brackets",{recursive:true});
-for(const name of ["engine.mjs","export.mjs","app.mjs","routes.mjs","storage.mjs","schedule-worker.mjs","format-plan.mjs","theme.mjs","calendar.mjs"])await cp("src/"+name,"dist/assets/"+name);
+for(const name of ["engine.mjs","export.mjs","app.mjs","routes.mjs","storage.mjs","schedule-worker.mjs","format-plan.mjs","theme.mjs","calendar.mjs","history.mjs"])await cp("src/"+name,"dist/assets/"+name);
 await writeFile("dist/assets/style.css",themeCSS+await readFile("src/style.css","utf8"));
 const slug=p=>p==="/"?"home":p.replace(/^\/|\/$/g,"").replaceAll("/","-");
 const opt=formats.map(([id,n])=>'<option value="'+id+'">'+n+'</option>').join("");

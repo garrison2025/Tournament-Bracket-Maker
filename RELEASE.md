@@ -112,3 +112,16 @@ Added Chromium desktop/mobile regression scenarios for pool policy selection, vo
 Added participant unavailable windows, directional court travel plus minimum rest, resolved prerequisite ordering, independent validator, manual editing of unlocked matches, and validated schedule slot restoration in JSON and IndexedDB. Unknown participants remain unscheduled. No global optimality or production readiness claim. Graphical calendar editor and full browser acceptance remain outstanding.
 
 Added desktop/mobile Chromium acceptance for participant blackout and directional travel input, rejected invalid manual edit, valid manual edit, locked slot and exact schedule restoration after reload. Test results must be read from the latest workflow.
+
+## Final-stage and guarantee withdrawal candidate
+Independent final-stage withdrawal/restoration preserves locked group results and seeding. Earlier eligibility changes still require reopening. Three-game-guarantee pool withdrawals cancel remaining matches and may reduce placement pairs; planned minimum is not guaranteed after withdrawals. Participant counts distinguish recorded play, voided physical results, explicit forfeits and automatic walkovers. Scoreless decisions without explicit forfeits are treated as played. Requires full CI; no production claim.
+
+## Print and long-name candidate
+SVG labels use width-aware abbreviation and bounded SVG text lengths, with original names in accessible titles. Long names get full participant key pages in nonblank diagram prints; match tables wrap names and use shorter page batches. Tiled output selects gaps where possible and adds enough overlap to retain a whole match card on at least one page. Added 64-participant geometry tests and a real browser-generated Letter PDF long-roster scenario. Browser PDF output is not a direct PDF download. Physical printer validation remains outstanding.
+
+Print audit reproduced 64-team Letter landscape overflow: 40 planned / 68 PDF pages; three smaller scenarios passed. This correction assigns explicit physical width and height to SVG drawings with an extra 10mm reserve for page headings, prevents intra-sheet splitting and records sheet dimensions. Verification remains required.
+
+## Local event history candidate
+Tournament commands record time, sequence, affected IDs, and up to 24 before/after entity state tuples; local backup retains up to 200 entries, 100 IDs per entry. Standings displays the latest 50 commands and exports full retained history as JSON. Undo/redo actions are logged but undo stacks remain session-only. Import starts a fresh undo boundary and uses validated imported history. Schedule actions have command/ID summaries, not before/after slot data. Not a tamper-proof audit trail; no network storage or external dependencies.
+
+Private V1.4 contract ownership audit: 80 decisions, 57 exact route/primary matches, 23 merged, 689 unique keyword dispositions, zero invalid target references, zero missing source-line numbers. Aggregate evidence in SEO-CONTRACT-AUDIT.md. No claim of secondary-intent content parity or live indexing readiness. Added withdrawal history browser restore and undo/redo checks.

@@ -108,3 +108,29 @@ test("independent validator rejects manual conflicts and moved locks",async()=>{
 test("resolved knockout prerequisite schedule order",async()=>{
  const {validateSchedule}=await import("../src/engine.mjs");const t=createTournament(names(4));record(t,"M1",2,0);record(t,"M2",2,0);const r=schedule(t,2,30,0);assert.ok(validateSchedule(t,r.slots,2,30,0));const f=r.slots.find(s=>s.id===t.final);assert.ok(f.start>=30);assert.throws(()=>validateSchedule(t,r.slots.map(s=>s.id===t.final?{...s,start:0,end:30}:s),2,30,0));
 });
+
+test("playoff withdrawals preserve locked pool standings and support restoration",async()=>{
+ const {setStageWithdrawn,advanceGroups,participantGames}=await import("../src/engine.mjs");const t=createTournament(names(8),"group-stage",{groups:2});for(const m of t.matches)record(t,m.id,Number(m.a.slice(1))<Number(m.b.slice(1))?3:0,Number(m.a.slice(1))<Number(m.b.slice(1))?0:3);advanceGroups(t,2);
+ const pool=structuredClone(t.matches.filter(m=>m.stage.startsWith("Group "))),rank=standings(t),m=t.matches.find(m=>m.stage==="Winners"),id=m.a;
+ setStageWithdrawn(t,id);assert.equal(resolve(t).get(m.id).state,"walkover");assert.deepEqual(standings(t),rank);assert.deepEqual(t.matches.slice(0,pool.length),pool);assert.equal(participantGames(t).get(id).walkovers,1);
+ setStageWithdrawn(t,id,false);assert.equal(resolve(t).get(m.id).state,"ready");assert.deepEqual(standings(t),rank);
+});
+test("three-game guarantee withdrawal reduces actual field without fabricating games",async()=>{
+ const {setWithdrawn,advanceGroups,participantGames}=await import("../src/engine.mjs");const t=createTournament(names(6),"3-game-guarantee");setWithdrawn(t,"T1");
+ for(const m of t.matches)if(resolve(t).get(m.id).state==="ready")record(t,m.id,Number(m.a.slice(1))<Number(m.b.slice(1))?3:0,Number(m.a.slice(1))<Number(m.b.slice(1))?0:3);advanceGroups(t);assert.equal(t.matches.filter(m=>m.stage.startsWith("Placement ")).length,2);assert.ok(t.matches.filter(m=>m.stage.startsWith("Placement ")).every(m=>m.a!=="T1"&&m.b!=="T1"));assert.equal(participantGames(t).get("T1").played,0);
+ const league=createTournament(names(5),"3-game-guarantee");setWithdrawn(league,"T1");assert.equal(league.matches.filter(m=>resolve(league).get(m.id).state==="canceled").length,4);
+});
+test("physical game counts distinguish forfeits and void results",async()=>{
+ const {recordForfeit,participantGames,setWithdrawn,setWithdrawalPolicy}=await import("../src/engine.mjs");const t=createTournament(names(4),"round-robin");setWithdrawalPolicy(t,"void");record(t,"M1",2,0);const id=t.matches[0].a;const m=t.matches.find(m=>m.id!=="M1"&&m.a!==id&&m.b!==id);recordForfeit(t,m.id,m.a);setWithdrawn(t,id);const stats=participantGames(t);assert.equal(stats.get(id).played,1);assert.equal(stats.get(id).voidPlayed,1);assert.equal(stats.get(m.a).forfeits,1);
+});
+
+test("long names fit SVG cells and preserve full accessible text; tiles cover every complete card",async()=>{
+ const {diagram,printTiles,needsNameKey}=await import("../src/export.mjs");
+ const t=createTournament(Array.from({length:64},(_,i)=>"Participant "+(i+1)+" — WWWWWWWWWW 非常に長いチーム名 🏆 "+ "x".repeat(44)),"double-elimination");
+ assert.ok(needsNameKey(t));const svg=diagram(t);assert.ok(svg.includes("…"));assert.ok(svg.includes("lengthAdjust=\"spacingAndGlyphs\""));assert.ok(svg.includes("x".repeat(44)));assert.ok(!diagram(t,{blank:true}).includes("Participant 1"));
+ for(const paper of ["A4","Letter","A3"])for(const orientation of ["portrait","landscape"]){const r=printTiles(t,{paper,orientation});assert.ok(r.pages.length>1);assert.equal(r.pages.length,r.cols*r.rows);for(const c of r.cards)assert.ok(r.pages.some(p=>{const [x,y,w,h]=p.box;return x<=c.x&&y<=c.y&&x+w>=c.x+c.w&&y+h>=c.y+c.h}),"A match card is not fully covered");}
+});
+
+test("event history retains score changes, restoration and undo boundaries",async()=>{
+ const {appendEvent,readHistory}=await import("../src/history.mjs"),t=createTournament(names(4));let h=[];const n=structuredClone(t);record(n,"M1",2,0);h=appendEvent(h,"result",t,n,["M1"]);assert.equal(h[0].kind,"result");assert.ok(h[0].details.some(d=>d.id==="M1"&&d.after[4]===2));h=appendEvent(h,"undo",n,t);assert.ok(h[1].details.some(d=>d.id==="M1"&&d.after[0]==="ready"));assert.deepEqual(readHistory(JSON.parse(JSON.stringify(h))),h);for(let i=0;i<250;i++)h=appendEvent(h,"settings",null,null);assert.equal(h.length,200);assert.equal(h.at(-1).seq,252);assert.throws(()=>readHistory([{...h[0],kind:"unknown"}]));
+});
