@@ -295,4 +295,15 @@ function advanceGroups(t,qualifiers=2,format="single-elimination",tieOrders={}){
  for(const m of playoff.matches)t.matches.push({...m,id:matchId(m.id),a:ref(m.a),b:ref(m.b)});
  t.final=matchId(playoff.final);if(playoff.reset)t.reset=matchId(playoff.reset);t.groupLocked=true;t.qualifiers=qualifiers;t.playoffFormat=format;
 }
-export { tieBreakRules, seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule, advanceGroups, setCanceled, clearLeagueResult, setWithdrawn, recordForfeit, setWithdrawalPolicy, reopenGroups, rePairSwiss, restoreSwiss, validateSchedule, setStageWithdrawn, participantGames };
+function canFinalize(t){
+ if(!t||!Array.isArray(t.matches)||!t.matches.length||t.groups&&!t.groupLocked)return false;
+ if(t.mode==="swiss-system"&&Math.max(0,...t.matches.map(m=>m.round),...(t.swissByeRounds||[]).map(b=>b.round))!==t.options.rounds)return false;
+ const states=resolve(t);return t.matches.every(m=>terminal(states.get(m.id)));
+}
+function finalizeEvent(t,at=new Date().toISOString()){
+ if(t.finalizedAt)throw Error("Tournament is already locked.");
+ if(!canFinalize(t))throw Error("Finish all required matches and stages before locking.");
+ if(typeof at!=="string"||!Number.isFinite(Date.parse(at))||new Date(at).toISOString()!==at)throw Error("Invalid completion timestamp.");
+ t.finalizedAt=at;return t;
+}
+export { canFinalize,finalizeEvent,tieBreakRules, seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule, advanceGroups, setCanceled, clearLeagueResult, setWithdrawn, recordForfeit, setWithdrawalPolicy, reopenGroups, rePairSwiss, restoreSwiss, validateSchedule, setStageWithdrawn, participantGames };

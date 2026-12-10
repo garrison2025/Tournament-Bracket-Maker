@@ -1,4 +1,4 @@
-import {createTournament,resolve,record,standings,nextSwiss,schedule,advanceGroups,setCanceled,clearLeagueResult,setWithdrawn,recordForfeit,setWithdrawalPolicy,reopenGroups,rePairSwiss,restoreSwiss,validateSchedule,setStageWithdrawn,participantGames,tieBreakRules} from "./engine.mjs";
+import {createTournament,resolve,record,standings,nextSwiss,schedule,advanceGroups,setCanceled,clearLeagueResult,setWithdrawn,recordForfeit,setWithdrawalPolicy,reopenGroups,rePairSwiss,restoreSwiss,validateSchedule,setStageWithdrawn,participantGames,canFinalize,finalizeEvent,tieBreakRules} from "./engine.mjs";
 import {diagram,csv,label,printTiles,needsNameKey} from "./export.mjs";
 import * as storage from "./storage.mjs";
 import {drawRoster,validateDraw,parseDrawSeed} from "./draw.mjs";
@@ -51,7 +51,10 @@ let scheduleWorker=null,scheduleTimeout=0,lastSchedule=null;
 function stopSchedule(){if(scheduleWorker)scheduleWorker.terminate();scheduleWorker=null;clearTimeout(scheduleTimeout);$("make-schedule").disabled=false;$("cancel-schedule").disabled=true;$("schedule-feedback").textContent="";$("schedule-results").removeAttribute("aria-busy");}
 function invalidateSchedule(){stopSchedule();const preview=document.getElementById("print-output");if(preview)preview.hidden=true;slots=[];lastSchedule=null;scheduleFilter={team:"",court:"",round:""};if(locks.length)msg("Schedule changed. Locked matches will be revalidated when replanning.");}
 function logEvent(kind,before=null,after=null,ids=[]){eventHistory=appendEvent(eventHistory,kind,before,after,ids);}
+function requireEditable(){if(t?.finalizedAt||archiveBusy)throw Error("Tournament is locked. Explicitly reopen it before editing.");}
+let archiveBusy=false;
 function applyTournament(next,kind="change",ids=[]){
+ requireEditable();
  logEvent(kind,t,next,ids);
  if(t){undo.push(t);if(undo.length>50)undo.shift()}
  t=next;redo=[];invalidateSchedule();render();markDirty();
@@ -67,7 +70,7 @@ function saveResult(id,sa,sb,winner,forfeit=false){
  return true;
 }
 function parseTieRules(value){return String(value).split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)}
-function generate(initial=false,keepName=false,draw=null){err("");try{const list=names.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!initial&&t?.matches.some(m=>m.result)&&!confirm("Generate a new tournament? Existing scores will be cleared; undo is available."))return false;const next=createTournament(list,mode.value,{cycles:Number(cycles.value),rounds:Number($("rounds").value),groups:Number($("groups").value),bestOf:Number($("best-of").value),thirdPlace:mode.value==="single-elimination"&&$("third-place").checked,win:Number($("points-win").value),draw:Number($("points-draw").value),loss:Number($("points-loss").value),...(["round-robin","league-schedule","swiss-system","group-stage","3-game-guarantee"].includes(mode.value)?{tieBreaks:parseTieRules($("tie-rules").value)}:{})});const candidate=draw??pendingDraw;if(candidate){try{next.draw=validateDraw(candidate,list)}catch(e){if(draw)throw e}}else if(keepName&&t?.draw&&JSON.stringify(list)===JSON.stringify(t.teams.map(x=>x.name)))next.draw=t.draw;pendingDraw=null;if(keepName&&t?.name)next.name=t.name;if(!initial)logEvent("generate",t,next);if(t){undo.push(t);if(undo.length>50)undo.shift()}t=next;count.value=list.length;resetMatchSelection();syncQuick();redo=[];locks=[];invalidateSchedule();render();if(!initial)markDirty();msg("Tournament generated.");return true}catch(e){err(e.message);return false}}
+function generate(initial=false,keepName=false,draw=null){err("");try{if(!initial)requireEditable();const list=names.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!initial&&t?.matches.some(m=>m.result)&&!confirm("Generate a new tournament? Existing scores will be cleared; undo is available."))return false;const next=createTournament(list,mode.value,{cycles:Number(cycles.value),rounds:Number($("rounds").value),groups:Number($("groups").value),bestOf:Number($("best-of").value),thirdPlace:mode.value==="single-elimination"&&$("third-place").checked,win:Number($("points-win").value),draw:Number($("points-draw").value),loss:Number($("points-loss").value),...(["round-robin","league-schedule","swiss-system","group-stage","3-game-guarantee"].includes(mode.value)?{tieBreaks:parseTieRules($("tie-rules").value)}:{})});const candidate=draw??pendingDraw;if(candidate){try{next.draw=validateDraw(candidate,list)}catch(e){if(draw)throw e}}else if(keepName&&t?.draw&&JSON.stringify(list)===JSON.stringify(t.teams.map(x=>x.name)))next.draw=t.draw;pendingDraw=null;if(keepName&&t?.name)next.name=t.name;if(!initial)logEvent("generate",t,next);if(t){undo.push(t);if(undo.length>50)undo.shift()}t=next;count.value=list.length;resetMatchSelection();syncQuick();redo=[];locks=[];invalidateSchedule();render();if(!initial)markDirty();msg("Tournament generated.");return true}catch(e){err(e.message);return false}}
 function download(content,name,type){const u=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function syncQuick(){if(!t)return;$("quick-mode").value=t.mode;$("quick-count").value=t.teams.length;document.querySelectorAll("[data-size]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.size)===t.teams.length)))}
 function render(){if(!t)return;const st=resolve(t),played=t.matches.filter(m=>st.get(m.id).state==="completed").length,ready=t.matches.filter(m=>st.get(m.id).state==="ready").length;
@@ -82,6 +85,7 @@ function render(){if(!t)return;const st=resolve(t),played=t.matches.filter(m=>st
  renderStandings(st);
  if(lastSchedule)showSchedule(lastSchedule);else $("schedule-results").replaceChildren(el("p","Generate a schedule for resolved matches. "+locks.length+" locked matches retained for revalidation. Unknown knockout participants are not scheduled."));
  updateMotion(st);
+ renderEventLock();
 }
 function renderMatches(st=resolve(t)){
  const query=$("search").value.trim().toLowerCase(), filter=$("match-filter").value;
@@ -189,11 +193,11 @@ $("fill").onclick=()=>{try{fill();err("")}catch(e){err(e.message)}};
 function randomSeed(){return crypto.getRandomValues(new Uint32Array(1))[0]}
 $("shuffle").onclick=()=>{try{const roster=names.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),entered=prompt("Enter an unsigned 32-bit draw seed (0–4294967295). Use the same original roster order and seed to reproduce.",String(randomSeed()));if(entered===null)return;const result=drawRoster(roster,parseDrawSeed(entered));pendingDraw=result.draw;names.value=result.names.join("\n");msg("Draw seed "+result.draw.seed+" · "+result.draw.version+". Generate to apply; editing the roster clears draw provenance.")}catch(e){err(e.message)}};
 names.addEventListener("input",()=>{pendingDraw=null});
-$("generate").onclick=()=>{if(generate(false,true)){$("setup-dialog").close();setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false)}};$("undo").onclick=()=>{if(!undo.length)return;redo.push(t);const prior=t;t=undo.pop();logEvent("undo",prior,t);invalidateSchedule();sync();render();markDirty()};$("redo").onclick=()=>{if(!redo.length)return;undo.push(t);const prior=t;t=redo.pop();logEvent("redo",prior,t);invalidateSchedule();sync();render();markDirty()};
+$("generate").onclick=()=>{if(generate(false,true)){$("setup-dialog").close();setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false)}};$("undo").onclick=()=>{if(t?.finalizedAt||archiveBusy||!undo.length)return;redo.push(t);const prior=t;t=undo.pop();logEvent("undo",prior,t);invalidateSchedule();sync();render();markDirty()};$("redo").onclick=()=>{if(t?.finalizedAt||archiveBusy||!redo.length)return;undo.push(t);const prior=t;t=redo.pop();logEvent("redo",prior,t);invalidateSchedule();sync();render();markDirty()};
 function setView(next){const prior=view;$("view-options").open=false;if($("score-dialog").open)$("score-dialog").close();view=next;document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.view===view)));render();if(prior!==next&&root.classList.contains("editor-open"))enterUI(next==="bracket"?($("round-sheet").getClientRects().length?$("round-sheet"):$("canvas")):$(next==="matches"?"match-list":next),"view",1,190)}
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{selectedMatch=null;setView(b.dataset.view)});
 let scoreReturn=null;
-function openMatch(id){$("view-options").open=false;const dialog=$("score-dialog");
+function openMatch(id){if(t?.finalizedAt){msg("Results locked. Reopen tournament to edit.");return;}$("view-options").open=false;const dialog=$("score-dialog");
  if(!id)return;const resolveState=resolve(t),m=t.matches.find(x=>x.id===id),p=resolveState.get(id);if(!m||!p||!["ready","completed"].includes(p.state))return;
  if(!dialog.open)scoreReturn={element:document.activeElement,id};selectedMatch=id;err("");$("score-context").textContent=m.id+" / "+m.stage+" "+m.round;$("score-title").textContent=m.result?"Update result":"Record result";
  const content=$("score-content");content.replaceChildren();const form=el("form",undefined,"score-form");const scores=[];
@@ -332,7 +336,7 @@ function scheduleSettings(){const calendar=currentCalendar(),anchor=calendarKey(
  const unavailable=rows("participant-unavailable",p=>({team:p[0],start:Number(p[1]),end:Number(p[2])})),travel=rows("court-travel",p=>({from:Number(p[0]),to:Number(p[1]),minutes:Number(p[2])}));
  return {referees:Number($("referees").value),limit:calendar?.limit??Number($("schedule-limit").value),windows:calendar?.windows,blackouts,unavailable,travel,locks}}
 function checkSchedule(rows){return validateSchedule(t,rows,Number($("courts").value),Number($("duration").value),Number($("rest").value),scheduleSettings())}
-function moveScheduledMatch(id){try{
+function moveScheduledMatch(id){try{requireEditable();
  if(!lastSchedule||locks.some(l=>l.id===id))throw Error("Unlock this match before editing.");
  const row=slots.find(s=>s.id===id);if(!row)throw Error("Unknown scheduled match.");
  const answer=prompt("Edit "+id+": court,start minute,referee. Use minutes from event opening; 0 means no referee.",[row.court,row.start,row.referee||0].join(","));if(answer===null)return;
@@ -343,10 +347,10 @@ function moveScheduledMatch(id){try{
 
 function filteredSlots(result,filter=scheduleFilter){const by=new Map(t.matches.map(m=>[m.id,m]));return result.slots.filter(s=>{const m=by.get(s.id);return (!filter.team||[s.a,s.b].includes(filter.team))&&(!filter.court||String(s.court)===filter.court)&&(!filter.round||m&&m.stage+" / "+m.round===filter.round)}).sort((a,b)=>a.start-b.start||a.court-b.court||a.id.localeCompare(b.id,undefined,{numeric:true}));}
 function scheduleFilterLabel(blank=false){return [scheduleFilter.team?(blank?scheduleFilter.team:label(t,scheduleFilter.team)):"All participants",scheduleFilter.court?"Court "+scheduleFilter.court:"All courts",scheduleFilter.round||"All rounds"].join(" · ")}
-function showSchedule(result){const div=$("schedule-results");div.replaceChildren();const metrics=el("div",undefined,"schedule-metrics");for(const [title,value] of [["Scheduled",result.slots.length],["Unscheduled",result.unscheduled],["Not placed",result.omitted?.length||0]]){const cell=el("div");cell.append(el("strong",String(value)),el("span",title));metrics.append(cell)}div.append(metrics);$("schedule-feedback").textContent="Schedule planned.";const filters=el("div",undefined,"schedule-filter-bar"),rounds=[...new Set(t.matches.map(m=>m.stage+" / "+m.round))];for(const [key,title,options] of [["team","Participant",t.teams.map(q=>[q.id,q.name+" ("+q.id+")"])],["court","Court",Array.from({length:Number($("courts").value)},(_,i)=>[String(i+1),"Court "+(i+1)])],["round","Stage / round",rounds.map(q=>[q,q])]]){const field=el("label",title),select=el("select");select.id="schedule-filter-"+key;select.append(new Option("All "+title.toLowerCase(),""));for(const [id,name] of options)select.append(new Option(name,id));select.value=scheduleFilter[key];if(select.value!==scheduleFilter[key])scheduleFilter[key]="";select.onchange=()=>{scheduleFilter[key]=select.value;showSchedule(result);$("schedule-filter-"+key).focus({preventScroll:true})};field.append(select);filters.append(field);}const reset=el("button","Reset filters");reset.type="button";reset.onclick=()=>{scheduleFilter={team:"",court:"",round:""};showSchedule(result);$("schedule-filter-team").focus({preventScroll:true})};filters.append(reset);div.append(filters);const visible=filteredSlots(result),filterStatus=el("p",visible.length+" of "+result.slots.length+" scheduled matches");filterStatus.id="schedule-filter-count";filterStatus.setAttribute("role","status");div.append(filterStatus);const printFiltered=el("button","Print filtered schedule");printFiltered.type="button";printFiltered.disabled=!visible.length;printFiltered.onclick=()=>{$("print-layout").value="schedule";$("print-dialog").showModal();refreshPrint()};div.append(printFiltered);const scroll=el("div",undefined,"data-scroll");scroll.tabIndex=0;scroll.setAttribute("role","region");scroll.setAttribute("aria-label","Scheduled matches table");const calendar=currentCalendar(),table=el("table"),head=el("tr");["Match","Court","Referee",calendar?"Start ("+calendar.zone+")":"Start minute",calendar?"End ("+calendar.zone+")":"End minute","Participant A","Participant B","Stage / round","Locked","Edit"].forEach(x=>head.append(el("th",x)));table.append(head);for(const s of visible){const tr=el("tr"),m=t.matches.find(x=>x.id===s.id);[s.id,s.court,s.referee||"—",calendar?calendarTime(calendar,s.start):s.start,calendar?calendarTime(calendar,s.end):s.end,label(t,s.a),label(t,s.b),m.stage+" / "+m.round].forEach(x=>tr.append(el("td",x)));const td=el("td"),check=el("input");check.type="checkbox";check.checked=locks.some(l=>l.id===s.id);check.setAttribute("aria-label","Lock "+s.id);check.onchange=()=>{locks=locks.filter(l=>l.id!==s.id);if(check.checked)locks.push({...s,locked:true,calendarKey:calendarKey(calendar)});logEvent(check.checked?"lock":"unlock",null,null,[s.id]);markDirty()};td.append(check);const editCell=el("td"),edit=el("button","Edit");edit.type="button";edit.setAttribute("aria-label","Edit schedule "+s.id);edit.disabled=check.checked;edit.onclick=()=>moveScheduledMatch(s.id);check.addEventListener("change",()=>edit.disabled=check.checked);editCell.append(edit);tr.append(td,editCell);table.append(tr)}scroll.append(table);div.append(scroll)}
-$("make-schedule").onclick=()=>{try{stopSchedule();const payload={t,courts:Number($("courts").value),duration:Number($("duration").value),rest:Number($("rest").value),options:scheduleSettings()};const worker=new Worker("/assets/schedule-worker.mjs",{type:"module"});scheduleWorker=worker;$("make-schedule").disabled=true;$("cancel-schedule").disabled=false;$("schedule-feedback").textContent="Planning locally…";$("schedule-results").setAttribute("aria-busy","true");msg("Planning schedule in the background on this device…");worker.onmessage=e=>{if(scheduleWorker!==worker)return;stopSchedule();if(e.data.error){err(e.data.error);$("schedule-feedback").textContent="Planning failed. Existing schedule unchanged.";msg("Schedule not changed.");return}const result=e.data.result;try{checkSchedule(result.slots)}catch(error){err(error.message);return}slots=result.slots;lastSchedule=result;showSchedule(result);logEvent("schedule",null,null,slots.map(s=>s.id));err("");markDirty();msg("Schedule planned.")};worker.onerror=()=>{if(scheduleWorker!==worker)return;stopSchedule();err("Schedule worker failed. Existing schedule unchanged.");$("schedule-feedback").textContent="Planning failed. Existing schedule unchanged."};scheduleTimeout=setTimeout(()=>{if(scheduleWorker!==worker)return;stopSchedule();err("Search reached its 15-second budget. Reduce the event size, courts or time window.");$("schedule-feedback").textContent="Search time limit reached. Existing schedule unchanged.";msg("Schedule not changed.")},15000);worker.postMessage(payload)}catch(e){stopSchedule();err(e.message)}};
+function showSchedule(result){const div=$("schedule-results");div.replaceChildren();const metrics=el("div",undefined,"schedule-metrics");for(const [title,value] of [["Scheduled",result.slots.length],["Unscheduled",result.unscheduled],["Not placed",result.omitted?.length||0]]){const cell=el("div");cell.append(el("strong",String(value)),el("span",title));metrics.append(cell)}div.append(metrics);$("schedule-feedback").textContent="Schedule planned.";const filters=el("div",undefined,"schedule-filter-bar"),rounds=[...new Set(t.matches.map(m=>m.stage+" / "+m.round))];for(const [key,title,options] of [["team","Participant",t.teams.map(q=>[q.id,q.name+" ("+q.id+")"])],["court","Court",Array.from({length:Number($("courts").value)},(_,i)=>[String(i+1),"Court "+(i+1)])],["round","Stage / round",rounds.map(q=>[q,q])]]){const field=el("label",title),select=el("select");select.id="schedule-filter-"+key;select.append(new Option("All "+title.toLowerCase(),""));for(const [id,name] of options)select.append(new Option(name,id));select.value=scheduleFilter[key];if(select.value!==scheduleFilter[key])scheduleFilter[key]="";select.onchange=()=>{scheduleFilter[key]=select.value;showSchedule(result);$("schedule-filter-"+key).focus({preventScroll:true})};field.append(select);filters.append(field);}const reset=el("button","Reset filters");reset.type="button";reset.onclick=()=>{scheduleFilter={team:"",court:"",round:""};showSchedule(result);$("schedule-filter-team").focus({preventScroll:true})};filters.append(reset);div.append(filters);const visible=filteredSlots(result),filterStatus=el("p",visible.length+" of "+result.slots.length+" scheduled matches");filterStatus.id="schedule-filter-count";filterStatus.setAttribute("role","status");div.append(filterStatus);const printFiltered=el("button","Print filtered schedule");printFiltered.type="button";printFiltered.disabled=!visible.length;printFiltered.onclick=()=>{$("print-layout").value="schedule";$("print-dialog").showModal();refreshPrint()};div.append(printFiltered);const scroll=el("div",undefined,"data-scroll");scroll.tabIndex=0;scroll.setAttribute("role","region");scroll.setAttribute("aria-label","Scheduled matches table");const calendar=currentCalendar(),table=el("table"),head=el("tr");["Match","Court","Referee",calendar?"Start ("+calendar.zone+")":"Start minute",calendar?"End ("+calendar.zone+")":"End minute","Participant A","Participant B","Stage / round","Locked","Edit"].forEach(x=>head.append(el("th",x)));table.append(head);for(const s of visible){const tr=el("tr"),m=t.matches.find(x=>x.id===s.id);[s.id,s.court,s.referee||"—",calendar?calendarTime(calendar,s.start):s.start,calendar?calendarTime(calendar,s.end):s.end,label(t,s.a),label(t,s.b),m.stage+" / "+m.round].forEach(x=>tr.append(el("td",x)));const td=el("td"),check=el("input");check.type="checkbox";check.checked=locks.some(l=>l.id===s.id);check.setAttribute("aria-label","Lock "+s.id);check.onchange=()=>{if(t.finalizedAt||archiveBusy){check.checked=locks.some(l=>l.id===s.id);return;}locks=locks.filter(l=>l.id!==s.id);if(check.checked)locks.push({...s,locked:true,calendarKey:calendarKey(calendar)});logEvent(check.checked?"lock":"unlock",null,null,[s.id]);markDirty()};td.append(check);const editCell=el("td"),edit=el("button","Edit");edit.type="button";edit.setAttribute("aria-label","Edit schedule "+s.id);edit.disabled=check.checked||!!t.finalizedAt;check.disabled=!!t.finalizedAt;edit.onclick=()=>moveScheduledMatch(s.id);check.addEventListener("change",()=>edit.disabled=check.checked);editCell.append(edit);tr.append(td,editCell);table.append(tr)}scroll.append(table);div.append(scroll)}
+$("make-schedule").onclick=()=>{try{requireEditable();stopSchedule();const payload={t,courts:Number($("courts").value),duration:Number($("duration").value),rest:Number($("rest").value),options:scheduleSettings()};const worker=new Worker("/assets/schedule-worker.mjs",{type:"module"});scheduleWorker=worker;$("make-schedule").disabled=true;$("cancel-schedule").disabled=false;$("schedule-feedback").textContent="Planning locally…";$("schedule-results").setAttribute("aria-busy","true");msg("Planning schedule in the background on this device…");worker.onmessage=e=>{if(scheduleWorker!==worker)return;stopSchedule();if(e.data.error){err(e.data.error);$("schedule-feedback").textContent="Planning failed. Existing schedule unchanged.";msg("Schedule not changed.");return}const result=e.data.result;try{checkSchedule(result.slots)}catch(error){err(error.message);return}slots=result.slots;lastSchedule=result;showSchedule(result);logEvent("schedule",null,null,slots.map(s=>s.id));err("");markDirty();msg("Schedule planned.")};worker.onerror=()=>{if(scheduleWorker!==worker)return;stopSchedule();err("Schedule worker failed. Existing schedule unchanged.");$("schedule-feedback").textContent="Planning failed. Existing schedule unchanged."};scheduleTimeout=setTimeout(()=>{if(scheduleWorker!==worker)return;stopSchedule();err("Search reached its 15-second budget. Reduce the event size, courts or time window.");$("schedule-feedback").textContent="Search time limit reached. Existing schedule unchanged.";msg("Schedule not changed.")},15000);worker.postMessage(payload)}catch(e){stopSchedule();err(e.message)}};
 $("cancel-schedule").onclick=()=>{stopSchedule();$("schedule-feedback").textContent="Planning canceled. Existing schedule unchanged.";msg("Scheduling canceled. Existing schedule unchanged.")};
-$("unlock-all").onclick=()=>{stopSchedule();logEvent("unlock-all",null,null,locks.map(l=>l.id));locks=[];slots=[];lastSchedule=null;render();markDirty();msg("All schedule locks released.")};
+$("unlock-all").onclick=()=>{if(t?.finalizedAt||archiveBusy)return;stopSchedule();logEvent("unlock-all",null,null,locks.map(l=>l.id));locks=[];slots=[];lastSchedule=null;render();markDirty();msg("All schedule locks released.")};
 $("svg").onclick=()=>{try{download(diagram(t),"bracket.svg","image/svg+xml")}catch(e){err(e.message)}};
 $("png").onclick=()=>{let url;try{url=URL.createObjectURL(new Blob([diagram(t)],{type:"image/svg+xml"}));const im=new Image();im.onload=()=>{try{if(im.width*im.height>16000000)throw Error("Use SVG for large diagrams.");const c=document.createElement("canvas");c.width=im.width;c.height=im.height;c.getContext("2d").drawImage(im,0,0);c.toBlob(b=>b?download(b,"bracket.png","image/png"):err("PNG unavailable."),"image/png")}catch(e){err(e.message)}finally{URL.revokeObjectURL(url)}};im.onerror=()=>{URL.revokeObjectURL(url);err("PNG rendering failed.")};im.src=url}catch(e){err(e.message)}};
 $("csv").onclick=()=>{try{download(csv(t,slots,slots.length?currentCalendar():null),"matches.csv","text/csv;charset=utf-8")}catch(e){err(e.message)}};$("json").onclick=()=>download(JSON.stringify(snapshot()),"tournament.json","application/json");const printRoot=el("div");printRoot.id="print-output";printRoot.hidden=true;document.body.append(printRoot);const printToolbar=el("div",undefined,"print-toolbar");const backPrint=el("button","Close preview"),printAgain=el("button","Print / Save PDF");printToolbar.append(el("strong","Print preview"),backPrint,printAgain);backPrint.onclick=()=>{printRoot.hidden=true;$("print").focus({preventScroll:true});$("print").scrollIntoView({block:"center",behavior:"auto"})};printAgain.onclick=()=>$("print-now").click();
@@ -370,11 +374,11 @@ function readBackup(raw){if(!raw||raw.version!==1||!raw.project||!Array.isArray(
  if(p.teams.some(x=>x.withdrawn!==undefined&&typeof x.withdrawn!=="boolean"))throw Error("Invalid participant status.");
  if(p.teams.some(x=>x.withdrawn)&&!["single-elimination","double-elimination","round-robin","league-schedule","group-stage","swiss-system","3-game-guarantee"].includes(p.mode))throw Error("Unsupported withdrawal data.");
  if(p.withdrawalPolicyLocked===true)next.withdrawalPolicyLocked=true;
- if(p.mode==="swiss-system"){restoreSwiss(next,p);if(typeof p.name==="string")next.name=p.name.slice(0,100);return next;}
+ if(p.mode==="swiss-system"){restoreSwiss(next,p);if(typeof p.name==="string")next.name=p.name.slice(0,100);if(p.finalizedAt!==undefined)finalizeEvent(next,p.finalizedAt);return next;}
  if(p.teams.some(x=>x.stageWithdrawn!==undefined&&typeof x.stageWithdrawn!=="boolean"||x.stageWithdrawn&&(!p.groupLocked||!["group-stage","3-game-guarantee"].includes(p.mode)||x.withdrawn)))throw Error("Invalid final-stage withdrawal.");
  p.teams.forEach((team,i)=>{if(team.withdrawn===true)next.teams[i].withdrawn=true;if(team.stageWithdrawn===true)next.teams[i].stageWithdrawn=true});
  for(const m of p.matches){if(m.canceled){if(m.result)throw Error("Canceled match cannot have a result.");setCanceled(next,m.id,true);continue}if(!m.result)continue;if(p.mode==="swiss-system"&&!next.matches.find(x=>x.id===m.id))nextSwiss(next);if(next.groups&&!next.matches.find(x=>x.id===m.id))advanceGroups(next,p.qualifiers||2,p.playoffFormat||"single-elimination",p.tieOrders||{});const q=next.matches.find(x=>x.id===m.id);if(!q)throw Error("Invalid match reference.");const s=resolve(next).get(q.id);if(m.result.a!==s.a||m.result.b!==s.b)throw Error("Inconsistent participants.");if(m.result.sa===null&&m.result.sb===null)record(next,q.id,0,0,m.result.winner,{historical:true,kind:m.result.kind});else record(next,q.id,m.result.sa,m.result.sb,undefined,{historical:true,kind:m.result.kind})}
- if(next.groups&&p.groupLocked&&!next.groupLocked)advanceGroups(next,p.qualifiers||2,p.playoffFormat||"single-elimination",p.tieOrders||{});if(p.mode==="swiss-system"&&next.matches.length<p.matches.length)nextSwiss(next);if(typeof p.name==="string")next.name=p.name.slice(0,100);return next;
+ if(next.groups&&p.groupLocked&&!next.groupLocked)advanceGroups(next,p.qualifiers||2,p.playoffFormat||"single-elimination",p.tieOrders||{});if(p.mode==="swiss-system"&&next.matches.length<p.matches.length)nextSwiss(next);if(typeof p.name==="string")next.name=p.name.slice(0,100);if(p.finalizedAt!==undefined)finalizeEvent(next,p.finalizedAt);return next;
 }
 function restoreSchedule(raw){
  locks=Array.isArray(raw.locks)?raw.locks:[];
@@ -398,7 +402,7 @@ function resetMatchSelection(){
  $("match-filter").value="";
 }
 $("import").onchange=async()=>{
- try{
+ try{requireEditable();
   const f=$("import").files[0];
   if(!f)return;
   if(f.size>3000000)throw Error("Backup exceeds 3 MB.");
@@ -416,9 +420,33 @@ $("import").onchange=async()=>{
 function snapshot(){
  return {version:1,project:t,history:eventHistory,locks,schedule:lastSchedule?{slots,calendarKey:calendarKey(currentCalendar())}:null,settings:Object.fromEntries(scheduleFields.map(id=>[id,$(id).value]))};
 }
+function renderEventLock(){
+ const locked=!!t.finalizedAt,blocked=locked||archiveBusy;
+ $("event-lock-panel").hidden=!locked&&!canFinalize(t);$("finalize-event").hidden=locked;$("finalize-event").disabled=blocked||!canFinalize(t);$("reopen-event").hidden=!locked;$("reopen-event").disabled=archiveBusy;
+ $("event-lock-state").textContent=locked?"Results locked · "+t.finalizedAt:"Lock results when all required stages and matches are complete.";
+ for(const id of ["undo","redo","back-setup","toggle-settings","quick-generate","quick-mode","quick-count","generate","score-next","next-round","stage-next","advance-groups","stage-advance","make-schedule","unlock-all","import",...scheduleFields]){const node=$(id);if(blocked)node.disabled=true;else if(["back-setup","toggle-settings","quick-generate","quick-mode","quick-count","generate","next-round","stage-next","advance-groups","stage-advance","unlock-all","import",...scheduleFields].includes(id))node.disabled=false;}
+ for(const node of document.querySelectorAll("#standings button,#standings select,#schedule-results input[type=checkbox]"))if(blocked&&!/history|export|download/i.test(node.textContent))node.disabled=true;
+ if(!blocked&&!scheduleWorker)$("make-schedule").disabled=false;
+}
+$("finalize-event").onclick=()=>{try{
+ requireEditable();if(!canFinalize(t))throw Error("Finish all required matches first.");if(!confirm("Lock this completed tournament? Results and schedule settings become read-only until explicit reopen."))return;
+ stopSchedule();if($("score-dialog").open)$("score-dialog").close();if($("setup-dialog").open)$("setup-dialog").close();
+ finalizeEvent(t);undo=[];redo=[];logEvent("finalize");markDirty();render();msg("Tournament locked. Save locally or export a backup.");
+}catch(e){err(e.message)}};
+$("reopen-event").onclick=async()=>{try{
+ if(!t?.finalizedAt||archiveBusy||saveBusy||projectLoading)return;
+ if(!confirm("Reopen this tournament? A separate locked copy of the completed event will be saved first. If saving fails, the event stays locked."))return;
+ archiveBusy=true;renderEventLock();showSaveState();
+ const data=structuredClone(snapshot()),archiveKey="project:Completed "+t.finalizedAt+" "+crypto.getRandomValues(new Uint32Array(1))[0].toString(16);
+ await storage.save(archiveKey,data,0);
+ delete t.finalizedAt;undo=[];redo=[];logEvent("reopen-event");markDirty();msg("Tournament reopened. The completed version is available in Local projects.");
+ await refreshProjects().catch(()=>{});
+ }catch(e){err("Could not archive completed version: "+e.message);}
+ finally{archiveBusy=false;render();showSaveState();flushPendingSave();}
+};
 function showSaveState(){
  const status=$("project-state");
- const busy=saveBusy||projectLoading;for(const id of ["save","quick-save","load","new-project","projects","resume-local"])$(id).disabled=busy;
+ const busy=saveBusy||projectLoading||archiveBusy;for(const id of ["save","quick-save","load","new-project","projects","resume-local"])$(id).disabled=busy;
  const state=saveBusy?"Saving…":dirty?"Unsaved changes":revision?"Saved locally":"Local workspace";
  status.dataset.state=saveBusy?"saving":dirty?"dirty":revision?"saved":"local";
  status.textContent=key.startsWith("project:")?key.slice(8)+" · "+state:state;
@@ -442,7 +470,7 @@ function flushPendingSave(){
  if(dirty&&$("autosave").checked)scheduleSave();
 }
 async function persist(target=key){
- if(saveBusy||projectLoading){savePending=true;return}
+ if(saveBusy||projectLoading||archiveBusy){savePending=true;return}
  clearTimeout(saveTimer);
  saveBusy=true;
  showSaveState();
@@ -483,7 +511,7 @@ function markDirty(){
  if($("autosave").checked)scheduleSave();
 }
 async function loadProject(target,ask=true){
- if(saveBusy||projectLoading)throw Error("A local project operation is in progress.");
+ if(saveBusy||projectLoading||archiveBusy)throw Error("A local project operation is in progress.");
  projectLoading=true;
  showSaveState();
  try{
@@ -561,7 +589,7 @@ if($("explorer-count")){
  $("open-example").onclick=()=>{const size=n();mode.value=chosen;count.value=size;names.value=Array.from({length:size},(_,i)=>"Team "+(i+1)).join("\n");cycles.value=1;syncFields();if(generate())showEditor()};
 }else $("open-example").onclick=()=>showEditor();
 $("resume-local").onclick=async()=>{try{const previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey;if(await loadProject(previous))showEditor()}catch(e){const node=$("wizard-error");if(node)node.textContent=e.message;else $("resume-local").textContent=e.message}};
-$("back-setup").onclick=()=>{root.classList.remove("editor-open");root.querySelector(".workspace").hidden=true;root.querySelector(".landing").hidden=false;window.scrollTo(0,0);enterUI(root.querySelector(".landing-inner"),"setup-return",-1,200)};
+$("back-setup").onclick=()=>{if(t?.finalizedAt||archiveBusy)return;root.classList.remove("editor-open");root.querySelector(".workspace").hidden=true;root.querySelector(".landing").hidden=false;window.scrollTo(0,0);enterUI(root.querySelector(".landing-inner"),"setup-return",-1,200)};
 if($("wizard-next")){
  let step=0,players=false;const wn=$("wizard-names"),list=()=>wn.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),updateCount=()=>{$("wizard-count").textContent=list().length+" participants";showPlan(routeMode,list(),{cycles:Number($("wizard-cycles").value),rounds:Number($("wizard-rounds").value),bestOf:Number($("wizard-best").value),thirdPlace:routeMode==="single-elimination"&&$("wizard-third-place").checked})};
  $("wizard-cycles").value=root.dataset.cycles;const routeMode=root.dataset.mode;const syncDrawField=()=>{$("wizard-draw-field").hidden=$("wizard-seed").value!=="random"};$("wizard-seed").addEventListener("change",syncDrawField);syncDrawField();
@@ -581,7 +609,7 @@ if($("wizard-next")){
  updateStep()
 }
 $("save").onclick=$("quick-save").onclick=()=>persist();
-for(const id of scheduleFields)$(id).addEventListener("change",()=>{
+for(const id of scheduleFields)$(id).addEventListener("change",()=>{if(t?.finalizedAt||archiveBusy)return;
  logEvent("settings");invalidateSchedule();
   if(view==="schedule")render();
  markDirty();
