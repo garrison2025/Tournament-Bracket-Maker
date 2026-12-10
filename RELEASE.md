@@ -51,3 +51,6 @@ Added interactive format explorer and live plan preview, participant handoff and
 
 ## Explorer visual refinement
 Previous 21-route/viewport captures passed; Firefox handoff smoke failed after Chromium desktop and mobile passed. Improved format selector density, preview readability, fixture tables, metric hierarchy and creator typography. Added node syntax check and mobile action-position geometry gate. Latest CI not yet verified.
+
+## Complete-view polish
+Prior CI 48479729930 passed. Fixed actual preview clipping and inconsistent interactive SVG color, removed overlapping selection check and redundant open reconfiguration toolbar; preserved all existing controls behind disclosure. Added viewport containment and interaction regression tests. Latest CI and screenshots pending.

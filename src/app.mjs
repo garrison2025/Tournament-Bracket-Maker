@@ -49,7 +49,7 @@ $("close-score").onclick=()=>$("score-dialog").close();$("score-dialog").addEven
 
 $("canvas").addEventListener("click",e=>openMatch(e.target.closest("[data-match]")?.dataset.match));
 $("canvas").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const node=e.target.closest("[data-match]");if(node){e.preventDefault();openMatch(node.dataset.match)}}});
-function fitCanvas(){if(view!=="bracket")setView("bracket");if(window.innerWidth<=700)setMobileDiagram(true);const svg=$("canvas").querySelector("svg");if(svg){zoom=Math.max(.3,Math.min(1.25,($("canvas").clientWidth-32)/Number(svg.getAttribute("width"))));render();$("canvas").scrollTo(0,0)}}
+function fitCanvas(){if(view!=="bracket")setView("bracket");if(window.innerWidth<=700)setMobileDiagram(true);const svg=$("canvas").querySelector("svg");if(svg){zoom=Math.max(.3,Math.min(1,($("canvas").clientWidth-24)/Number(svg.getAttribute("width"))));render();$("canvas").scrollTo(0,0)}}
 $("fit-canvas").onclick=()=>{fitCanvas();$("view-options").open=false};
 document.addEventListener("pointerdown",e=>{const menu=$("view-options");if(menu.open&&!menu.contains(e.target))menu.open=false});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("view-options").open){$("view-options").open=false;$("view-options").querySelector("summary").focus()}});
@@ -80,7 +80,7 @@ $("quick-generate").onclick=()=>{
  const old={mode:mode.value,count:count.value,names:names.value,cycles:cycles.value};
  mode.value=nextMode;count.value=n;names.value=Array.from({length:n},(_,i)=>current[i]??"Team "+(i+1)).join("\n");
  if(nextMode!==t.mode)cycles.value="1";syncFields();
- if(generate()){setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false)}else{mode.value=old.mode;count.value=old.count;names.value=old.names;cycles.value=old.cycles;syncFields()}
+ if(generate()){$("editor-reconfigure").open=false;setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false)}else{mode.value=old.mode;count.value=old.count;names.value=old.names;cycles.value=old.cycles;syncFields()}
 };
 
 $("setup-dialog").addEventListener("close",()=>$("toggle-settings").setAttribute("aria-expanded","false"));
@@ -120,7 +120,9 @@ async function persist(){if(saveBusy){savePending=true;return}saveBusy=true;clea
 function markDirty(){dirty=true;if(!$("autosave")?.checked)return;clearTimeout(saveTimer);saveTimer=setTimeout(persist,250)}
 async function refreshProjects(){const rows=await storage.list();const picker=$("projects");picker.replaceChildren();const home=el("option","This page");home.value="";picker.append(home);for(const row of rows.filter(x=>x.key.startsWith("project:"))){const opt=el("option",row.key.slice(8));opt.value=row.key;picker.append(opt)}picker.value=key===pageKey?"":key}
 async function loadProject(target,ask=true){if(saveBusy)throw Error("A save is in progress.");if(ask&&dirty&&!confirm("Switch project and discard unsaved changes? Export a backup first."))return false;const x=await storage.load(target);if(!x)throw Error("No saved tournament for this project.");clearTimeout(saveTimer);restore(x.data);key=target;revision=x.revision;stored=true;locks=Array.isArray(x.data.locks)?x.data.locks:[];for(const [id,value] of Object.entries(x.data.settings||{}))if(["courts","duration","rest","referees","schedule-limit","blackouts"].includes(id))$(id).value=value;dirty=false;clearTimeout(saveTimer);await refreshProjects();msg("Local save restored.");return true}
-function showEditor(scroll=true){root.classList.add("editor-open");root.querySelector(".workspace").hidden=false;root.querySelector(".landing").hidden=true;setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false);if(scroll)window.scrollTo({top:0,behavior:"auto"})}
+function showEditor(scroll=true){$("editor-reconfigure").open=false;root.classList.add("editor-open");root.querySelector(".workspace").hidden=false;root.querySelector(".landing").hidden=true;setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false);if(scroll)window.scrollTo({top:0,behavior:"auto"})}
+function setPreviewZoom(expanded){const panel=$("plan-diagram"),b=$("preview-zoom");panel.classList.toggle("preview-expanded",expanded);b.setAttribute("aria-pressed",String(expanded));b.textContent=expanded?"Fit overview ↙":"Expand diagram ↗";panel.scrollTo(0,0)}
+$("preview-zoom").onclick=()=>setPreviewZoom($("preview-zoom").getAttribute("aria-pressed")!=="true");
 function showPlan(format,roster,options={}){
  const panel=$("plan-diagram");try{
  const p=formatPlan(roster.length,format,options);const title=[...mode.options].find(x=>x.value===format)?.text||format;
@@ -129,12 +131,12 @@ function showPlan(format,roster,options={}){
  $("plan-note").textContent=p.note;
  // Cap preview geometry, not the actual competition. Labels clearly disclose sample size.
  const knockout=["single-elimination","double-elimination"].includes(format);
- panel.classList.toggle("fixture-preview",!knockout);
+ panel.classList.toggle("fixture-preview",!knockout);$("preview-toolbar").hidden=!knockout;setPreviewZoom(false);
  if(knockout){
   const sampleNames=roster.slice(0,8),sample=createTournament(sampleNames,format,options);
   panel.innerHTML=diagram(sample,{interactive:true,theme:"light",layout:"standard"});
   const svg=panel.querySelector("svg");svg.setAttribute("role","img");svg.setAttribute("aria-label","Illustrative "+sampleNames.length+"-participant "+title+" diagram");svg.querySelectorAll("[data-match]").forEach(g=>{for(const key of ["data-match","tabindex","role","aria-label"])g.removeAttribute(key)});
-  const w=Number(svg.getAttribute("width"));svg.style.width=Math.max(440,Math.min(w,format==="double-elimination"?950:720))+"px";svg.style.height="auto";svg.removeAttribute("height");
+  const w=Number(svg.getAttribute("width")),h=Number(svg.getAttribute("height"));svg.style.setProperty("--diagram-width",w+"px");svg.style.setProperty("--diagram-height",h+"px");
   if(roster.length>8)$("plan-note").textContent+=" Diagram illustrates 8 entrants; figures use all "+roster.length+".";
  }else{
   const sample=createTournament(roster,format,options),state=resolve(sample);
@@ -144,7 +146,7 @@ function showPlan(format,roster,options={}){
   if(fixtures.length>visible.length)panel.append(el("p","+"+(fixtures.length-visible.length)+" more opening fixtures","fixture-more"));
   if(!visible.length)panel.append(el("p","Opening matches will appear when participants are ready."));
  }
- }catch(e){panel.replaceChildren(el("p","Enter a valid roster to preview the format."));$("plan-title").textContent="Tournament preview";$("plan-size").textContent="";$("plan-metrics").replaceChildren();$("plan-note").textContent=e.message}
+ }catch(e){$("preview-toolbar").hidden=true;panel.replaceChildren(el("p","Enter a valid roster to preview the format."));$("plan-title").textContent="Tournament preview";$("plan-size").textContent="";$("plan-metrics").replaceChildren();$("plan-note").textContent=e.message}
 }
 if($("explorer-count")){
  let chosen=root.dataset.mode;const input=$("explorer-count"),buttons=[...document.querySelectorAll("[data-format]")];
