@@ -34,3 +34,6 @@ Editorial task ticket and actual match-board navigation; fixed quick-count input
 
 ## Approved design integration
 Applied Broadcast/Scorebook/Matchflow hybrid using the real engine. Mirroring is scoped to single elimination, not an artificial graph for double elimination. Mobile sheet exposes each stage/round and the full bracket switch. Desktop contextual inspector preserves canvas, mobile score dialog stays modal. Updated smoke tests and layout regression coverage. Prior commit a872d2d passed complete CI (48473697200); latest results not yet known.
+
+## UI proportion correction
+Previous complete CI passed; actual production-code screenshots were retrieved and reviewed, showing excessive vertical chrome. Corrected hierarchy, responsive density and visual consistency; added measured first-screen geometry assertions. Current revision not yet visually approved. Noindex unchanged.
