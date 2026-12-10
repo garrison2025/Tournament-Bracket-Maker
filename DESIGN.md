@@ -60,3 +60,6 @@ Following the owner’s acceptance of the recommended B direction, promoted the 
 
 ## Approved Copper & Clay layout polish
 Run 48485258555 browser job passed (21 route/width captures, three browsers and four motion cases); test job failed solely on obsolete hard-coded light canvas color assertion. Reviewed home and creator screenshots from artifact 16372426170. Retain approved palette; align desktop creator with home split-workspace layout (left configuration, right preview), compact preview-only geometry removes empty score columns, reduces inter-round and match spacing while preserving all nodes. Simplify home lead, reduce redundant selection shadow and tighten typography. Replace stale test literal with shared palette and add preview geometry regression. Latest screenshots and complete CI pending.
+
+## Tournament management polish
+The Copper & Clay palette remains fixed. Added a live next-match command based on resolved engine state (not a guessed match), action opens the real score dialog and aligns the mobile round sheet, champion state when the engine supplies a winner, per-round completion counters, clearer mobile score blocks and larger numeric score fields. Existing motion and undo/redo preserved. Updated motion test to exercise next-match workflow and verify next opponent pair changes. Latest browser regression pending.

@@ -69,3 +69,6 @@ Promoted reviewed candidate B to production theme; no functional or SEO changes.
 
 ## Copper & Clay refinements
 Previous browser job passed; obsolete fixed-color unit test failed. Corrected assertion against semantic palette and introduced preview-only compact geometry plus aligned creator workspace. New full CI and deployment review pending.
+
+## Management UI refinement
+Added live next-match action and mobile round progress; improved scoring controls without changing engine or theme. Latest CI and production verification pending.
