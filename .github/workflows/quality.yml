@@ -38,6 +38,8 @@ jobs:
       - run: node scripts/browser-smoke.mjs
         if: always()
 
+      - run: node scripts/schedule-retention-smoke.mjs
+        if: always()
       - run: node scripts/calendar-smoke.mjs
         if: always()
       - run: node scripts/third-place-smoke.mjs
