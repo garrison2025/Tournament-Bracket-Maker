@@ -19,3 +19,6 @@ Added A4/Letter/A3 portrait and landscape print planning, fit-to-page and tiled 
 
 ## SEO content and first-screen polish
 Compared the V1.4 private manifest's 57 candidate paths against route arrays; same paths and counts. Implemented 57 public primary intent labels (no private metrics), route-specific FAQ, contextual links by same count and adjacent count, HTML examples and original named/blank SVG assets at the planned asset paths. FAQ and link ordering are programmatic and not a claim of byte-for-byte V1.4 manifest equality; full 689-keyword reconciliation and static PNG remain open. Added compact workbench and format-specific controls, not a completed three-prototype visual acceptance. Previous print/cancel commit 49509ed passed both CI jobs (48469843008). Preview remains noindex.
+
+## Major UI redesign candidate
+Replaced shared layout CSS, added compact metrics and progress, task-specific tabs, advanced rule disclosure, new bracket artwork with winner states and keyboard/click scoring navigation, fit and zoom, grouped export/project actions. The route and keyword config remain untouched. CI-only three-layout comparison and final-route screenshot artifact added. Reference screenshots, actual visual reviewer approval, approved baseline, full accessibility/performance evidence remain NOT RUN. Noindex remains unchanged.

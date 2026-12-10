@@ -31,3 +31,11 @@ jobs:
       - run: npx playwright install-deps chromium firefox webkit
       - run: npx playwright install chromium firefox webkit
       - run: node scripts/browser-smoke.mjs
+
+      - run: node scripts/ui-variants.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-visual-candidates
+          path: release-evidence/ui/
+          retention-days: 14
