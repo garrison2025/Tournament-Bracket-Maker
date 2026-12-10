@@ -26,7 +26,7 @@ try{
   })));
   throw error;
  }
- assert.match(await page.locator("#summary").innerText(),/1 completed/);
+ assert.match(await page.locator("#summary").innerText(),/1 completed/);assert.equal(await page.locator("#autosave").isChecked(),true);assert.equal(await page.evaluate(()=>localStorage.getItem("bracket-autosave")),"true");assert.equal(await page.locator("#projects").inputValue(),"");
  await page.locator("#print").click();await page.locator("#paper").selectOption("Letter");await page.locator("#print-blank").check();await page.locator("#print-preview").click();assert.ok(await page.locator("#print-output .print-sheet").count());assert.ok(!(await page.locator("#print-output").innerText()).includes("Team 1"));await page.getByRole("button",{name:"Close preview"}).click();assert.ok(!(await page.locator("#print-output").isVisible()));assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),true);await page.locator("#autosave").uncheck();
  await page.locator("#score-next").click();
  const previousMatch=await page.locator("#score-context").innerText();
@@ -56,6 +56,9 @@ try{
  await page.locator("#projects").selectOption("project:Second project");
  await page.waitForFunction(()=>document.querySelector("#project-state").textContent.includes("Second project · Saved locally"));
  assert.equal(await page.locator("#courts").inputValue(),"5");
+ // Duplicate name must not overwrite the first project or change the active identity.
+ page.once("dialog",dialog=>dialog.accept("Second project"));await page.locator("#new-project").click();await page.waitForFunction(()=>document.querySelector("#error").textContent.includes("already the current project"));assert.equal(await page.locator("#projects").inputValue(),"project:Second project");
+ await page.locator("#courts").fill("6");await page.locator("#courts").press("Tab");page.once("dialog",dialog=>dialog.dismiss());await page.locator("#projects").selectOption("");await page.waitForFunction(()=>document.querySelector("#projects").value==="project:Second project");assert.equal(await page.locator("#courts").inputValue(),"6");assert.match(await page.locator("#project-state").innerText(),/Unsaved changes/);await page.locator("#courts").fill("5");await page.locator("#courts").press("Tab");await page.locator("#quick-save").click();await page.waitForFunction(()=>document.querySelector("#project-state").dataset.state==="saved");
  await page.reload();
  await page.locator("#resume-local").click();
  await page.waitForFunction(()=>document.querySelector("#project-state").textContent.includes("Second project · Saved locally"));

@@ -355,9 +355,20 @@ function snapshot(){
 }
 function showSaveState(){
  const status=$("project-state");
+ const busy=saveBusy||projectLoading;for(const id of ["save","quick-save","load","new-project","projects","resume-local"])$(id).disabled=busy;
  const state=saveBusy?"Saving…":dirty?"Unsaved changes":revision?"Saved locally":"Local workspace";
  status.dataset.state=saveBusy?"saving":dirty?"dirty":revision?"saved":"local";
  status.textContent=key.startsWith("project:")?key.slice(8)+" · "+state:state;
+}
+async function refreshProjects(){
+ const rows=await storage.list(),picker=$("projects");
+ const home=el("option","This page");home.value="";
+ const named=rows.filter(row=>typeof row.key==="string"&&row.key.startsWith("project:")).sort((a,b)=>a.key.localeCompare(b.key));
+ picker.replaceChildren(home);
+ for(const row of named){const option=el("option",row.key.slice(8));option.value=row.key;picker.append(option)}
+ // Do not accidentally select or overwrite another project if enumeration is stale.
+ if(key!==pageKey&&!named.some(row=>row.key===key)){const option=el("option",key.slice(8));option.value=key;picker.append(option)}
+ picker.value=key===pageKey?"":key;
 }
 function rememberProject(){
  try{localStorage.setItem("bracket-project:"+pageKey,key)}catch{}
@@ -372,8 +383,9 @@ async function persist(target=key){
  clearTimeout(saveTimer);
  saveBusy=true;
  showSaveState();
- const data=structuredClone(snapshot()), version=editVersion, expected=target===key?revision:0;
+ const version=editVersion, expected=target===key?revision:0;
  try{
+  const data=structuredClone(snapshot());
   const next=await storage.save(target,data,expected);
   key=target;
   revision=next;
@@ -381,17 +393,17 @@ async function persist(target=key){
   rememberProject();
   err("");
   msg("Saved locally on this browser.");
-  await refreshProjects().catch(()=>{});
  }catch(e){
   if(target===key){
    $("autosave").checked=false;
    try{localStorage.setItem("bracket-autosave","false")}catch{}
    err(e.message+" Auto-save paused. Export JSON to keep a copy.");
   }else{
-   savePending=true;
    err(e.message);
   }
  }finally{
+  // List rendering must never reinterpret a committed IndexedDB transaction as a save failure.
+  try{await refreshProjects()}catch(e){console.warn("Could not refresh project list:",e.message)}
   saveBusy=false;
   showSaveState();
   flushPendingSave();
@@ -410,6 +422,7 @@ function markDirty(){
 async function loadProject(target,ask=true){
  if(saveBusy||projectLoading)throw Error("A local project operation is in progress.");
  projectLoading=true;
+ showSaveState();
  try{
   const x=await storage.load(target);
   if(!x)throw Error("No saved tournament for this project.");
@@ -435,6 +448,7 @@ async function loadProject(target,ask=true){
   return true;
  }finally{
   projectLoading=false;
+  showSaveState();
   flushPendingSave();
  }
 }
@@ -519,8 +533,18 @@ $("new-project").onclick=async()=>{
   await persist(target);
  }catch(e){err(e.message)}
 };
-$("projects").onchange=async()=>{try{await loadProject($("projects").value||pageKey)}catch(e){err(e.message)}finally{await refreshProjects().catch(()=>{})}};
+$("projects").onchange=async()=>{const target=$("projects").value||pageKey;try{await loadProject(target)}catch(e){err(e.message)}finally{$("projects").value=key===pageKey?"":key;await refreshProjects().catch(()=>{})}};
 $("autosave").onchange=()=>{try{localStorage.setItem("bracket-autosave",String($("autosave").checked))}catch{}if($("autosave").checked)markDirty();else clearTimeout(saveTimer)};
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
-(async()=>{try{await refreshProjects();const auto=localStorage.getItem("bracket-autosave")==="true";if(auto){const previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey;$("autosave").checked=true;await loadProject(previous,false).catch(e=>{if(e.message!=="No saved tournament for this project.")throw e;});}}catch(e){err("Could not restore the local tournament: "+e.message)}})();
+(async()=>{
+ try{
+  // Restore the preference before any asynchronous list request. A list failure cannot block restoration.
+  const auto=localStorage.getItem("bracket-autosave")==="true";
+  $("autosave").checked=auto;
+  if(auto){const previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey;
+   await loadProject(previous,false).catch(e=>{if(e.message!=="No saved tournament for this project.")throw e;});
+  }
+ }catch(e){err("Could not restore the local tournament: "+e.message)}
+ finally{await refreshProjects().catch(e=>console.warn("Could not list saved projects:",e.message));showSaveState()}
+})();
 
