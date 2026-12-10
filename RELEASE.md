@@ -45,3 +45,6 @@ Owner explicitly requested reference UI instead of Broadcast. Removed legacy sty
 
 ## Exact source correction
 Retrieved live competitor screenshots (reference artifact 16369311394). Implemented source-grounded homepage and creation flow, with actual four-step wizard connected to the existing engine, distinct editor state, local resume and unchanged SEO routes. The latest visual and functional tests remain pending.
+
+## Differentiated UI
+Added interactive format explorer and live plan preview, participant handoff and wizard preview. Changed reference-derived palette and layout into original light/teal format comparison. Fixed inherited score dialog JS syntax. No changes to route ownership or indexing. Actual visual acceptance pending.

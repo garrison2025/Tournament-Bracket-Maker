@@ -1,6 +1,7 @@
 import {createTournament,resolve,record,standings,nextSwiss,schedule,advanceGroups,setCanceled,clearLeagueResult} from "./engine.mjs";
 import {diagram,csv,label,printTiles} from "./export.mjs";
 import * as storage from "./storage.mjs";
+import {formatPlan} from "./format-plan.mjs";
 const $=id=>document.getElementById(id), root=document.querySelector("main"), mode=$("mode"), count=$("count"), names=$("names"), cycles=$("cycles");
 let t,undo=[],redo=[],view="bracket",zoom=1,selectedMatch=null,canvasTheme="light",mobileDiagram=false,roundKey="",slots=[],locks=[],revision=0,stored=false,saveTimer=0,saveBusy=false,savePending=false,dirty=false;
 const pageKey=location.pathname;let key=pageKey;
@@ -42,7 +43,7 @@ function openMatch(id){$("view-options").open=false;
  for(const [i,team] of [p.a,p.b].entries()){const field=el("label",undefined,"score-field"),name=el("span",label(t,team)),input=el("input");input.type="number";input.min="0";input.step="any";input.required=true;input.setAttribute("aria-label","Score "+label(t,team));input.value=(i?m.result?.sb:m.result?.sa)??"";field.append(name,input);form.append(field);scores.push(input)}
  const commit=(winner)=>{try{const copy=structuredClone(t);if(winner===undefined&&scores.some(x=>x.value===""))throw Error("Enter both scores.");const cleared=winner===undefined?record(copy,id,Number(scores[0].value),Number(scores[1].value)):record(copy,id,0,0,winner);if(cleared.length&&!confirm("Clear "+cleared.length+" dependent results?"))return;undo.push(t);t=copy;redo=[];invalidateSchedule();$("score-dialog").close();render();markDirty();msg("Result recorded.");err("")}catch(e){err(e.message)}};
  form.onsubmit=e=>{e.preventDefault();commit()};const submit=el("button","Save result","primary");submit.type="submit";form.append(submit);
- const other=el("details"),summary=el("summary","Decide winner without score");other.append(summary);for(const team of [p.a,p.b]){const button=el("button",label(t,team)+" wins");button.type="button";button.onclick=()=>commit(team);other.append(button)}form.append(other);content.append(form);if($("score-dialog").open)$("score-dialog").close();$("score-dialog").classList.remove("inspector-open");$("score-dialog").showModal()scores[0].focus();
+ const other=el("details"),summary=el("summary","Decide winner without score");other.append(summary);for(const team of [p.a,p.b]){const button=el("button",label(t,team)+" wins");button.type="button";button.onclick=()=>commit(team);other.append(button)}form.append(other);content.append(form);if($("score-dialog").open)$("score-dialog").close();$("score-dialog").classList.remove("inspector-open");$("score-dialog").showModal();scores[0].focus();
 }
 $("close-score").onclick=()=>$("score-dialog").close();$("score-dialog").addEventListener("close",()=>$("score-dialog").classList.remove("inspector-open"));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("score-dialog").open)$("score-dialog").close()});
 
@@ -120,16 +121,39 @@ function markDirty(){dirty=true;if(!$("autosave")?.checked)return;clearTimeout(s
 async function refreshProjects(){const rows=await storage.list();const picker=$("projects");picker.replaceChildren();const home=el("option","This page");home.value="";picker.append(home);for(const row of rows.filter(x=>x.key.startsWith("project:"))){const opt=el("option",row.key.slice(8));opt.value=row.key;picker.append(opt)}picker.value=key===pageKey?"":key}
 async function loadProject(target,ask=true){if(saveBusy)throw Error("A save is in progress.");if(ask&&dirty&&!confirm("Switch project and discard unsaved changes? Export a backup first."))return false;const x=await storage.load(target);if(!x)throw Error("No saved tournament for this project.");clearTimeout(saveTimer);restore(x.data);key=target;revision=x.revision;stored=true;locks=Array.isArray(x.data.locks)?x.data.locks:[];for(const [id,value] of Object.entries(x.data.settings||{}))if(["courts","duration","rest","referees","schedule-limit","blackouts"].includes(id))$(id).value=value;dirty=false;clearTimeout(saveTimer);await refreshProjects();msg("Local save restored.");return true}
 function showEditor(scroll=true){root.classList.add("editor-open");root.querySelector(".workspace").hidden=false;root.querySelector(".landing").hidden=true;setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false);if(scroll)window.scrollTo({top:0,behavior:"auto"})}
-$("open-example").onclick=()=>showEditor();
+function showPlan(format,roster,options={}){
+ const panel=$("plan-diagram");try{
+ const p=formatPlan(roster.length,format,options);const title=[...mode.options].find(x=>x.value===format)?.text||format;
+ $("plan-title").textContent=title;$("plan-size").textContent=roster.length+" entrants";
+ const metrics=$("plan-metrics");metrics.replaceChildren();for(const [label,value] of [["Planned games",p.games],["Rounds / stages",p.rounds],["Min. games",p.minimum]]){const cell=el("div");cell.append(el("strong",value),el("span",label));metrics.append(cell)}
+ $("plan-note").textContent=p.note;
+ // Cap preview geometry, not the actual competition. Labels clearly disclose sample size.
+ const sampleNames=roster.slice(0,8);const sample=createTournament(sampleNames,format,options);
+ panel.innerHTML=diagram(sample,{interactive:false});const svg=panel.querySelector("svg");svg.removeAttribute("width");svg.removeAttribute("height");svg.setAttribute("role","img");svg.setAttribute("aria-label","Illustrative "+sampleNames.length+"-participant "+title+" diagram");
+ if(roster.length>8)$("plan-note").textContent+=" Diagram illustrates 8 entrants; figures use all "+roster.length+".";
+ }catch(e){panel.replaceChildren(el("p","Enter a valid roster to preview the format."));$("plan-title").textContent="Tournament preview";$("plan-size").textContent="";$("plan-metrics").replaceChildren();$("plan-note").textContent=e.message}
+}
+if($("explorer-count")){
+ let chosen=root.dataset.mode;const input=$("explorer-count"),buttons=[...document.querySelectorAll("[data-format]")];
+ const n=()=>Math.min(64,Math.max(chosen==="3-game-guarantee"?4:2,Number(input.value)||2));
+ const refresh=()=>{const size=n();const roster=Array.from({length:size},(_,i)=>"Team "+(i+1));showPlan(chosen,roster,{rounds:3,cycles:1});
+ for(const b of buttons){const format=b.dataset.format;const count=b.querySelector(".format-matches");b.setAttribute("aria-pressed",String(format===chosen));try{count.textContent=formatPlan(size,format,{rounds:3,cycles:1}).games+" games"}catch{count.textContent="4+ entrants"}}
+ $("explorer-start").href="/"+chosen+"/?teams="+size;
+ };
+ input.oninput=refresh;input.onchange=()=>{input.value=n();refresh()};$("explorer-minus").onclick=()=>{input.value=Math.max(chosen==="3-game-guarantee"?4:2,n()-1);refresh()};$("explorer-plus").onclick=()=>{input.value=Math.min(64,n()+1);refresh()};
+ for(const b of buttons)b.onclick=()=>{chosen=b.dataset.format;input.value=n();refresh()};refresh();
+ $("open-example").onclick=()=>{const size=n();mode.value=chosen;count.value=size;names.value=Array.from({length:size},(_,i)=>"Team "+(i+1)).join("\n");cycles.value=1;syncFields();if(generate())showEditor()};
+}else $("open-example").onclick=()=>showEditor();
 $("resume-local").onclick=async()=>{try{const previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey;await loadProject(previous,false);showEditor()}catch(e){const node=$("wizard-error");if(node)node.textContent=e.message;else $("resume-local").textContent=e.message}};
 $("back-setup").onclick=()=>{root.classList.remove("editor-open");root.querySelector(".workspace").hidden=true;root.querySelector(".landing").hidden=false;window.scrollTo(0,0)};
 if($("wizard-next")){
- let step=0,players=false;const wn=$("wizard-names"),list=()=>wn.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),updateCount=()=>{$("wizard-count").textContent=list().length+" participants"};
+ let step=0,players=false;const wn=$("wizard-names"),list=()=>wn.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),updateCount=()=>{$("wizard-count").textContent=list().length+" participants";showPlan(routeMode,list(),{cycles:Number($("wizard-cycles").value),rounds:Number($("wizard-rounds").value),bestOf:Number($("wizard-best").value)})};
  $("wizard-cycles").value=root.dataset.cycles;const routeMode=root.dataset.mode;
  $("wizard-cycles-field").hidden=!["round-robin","league-schedule"].includes(routeMode);$("wizard-rounds-field").hidden=routeMode!=="swiss-system";$("wizard-points-field").hidden=!["round-robin","league-schedule","swiss-system","3-game-guarantee"].includes(routeMode);
- function useSample(){wn.value=Array.from({length:Number(root.dataset.count)},(_,i)=>(players?"Player ":"Team ")+(i+1)).join("\n");updateCount()}
+ const queryCount=Number(new URLSearchParams(location.search).get("teams"));const initialCount=Number.isInteger(queryCount)&&queryCount>=(routeMode==="3-game-guarantee"?4:2)&&queryCount<=64?queryCount:Number(root.dataset.count);
+ function useSample(){wn.value=Array.from({length:initialCount},(_,i)=>(players?"Player ":"Team ")+(i+1)).join("\n");updateCount()}
  function setType(on){players=on;$("wizard-players").setAttribute("aria-pressed",String(on));$("wizard-teams").setAttribute("aria-pressed",String(!on));$("wizard-names-label").textContent=on?"Player names":"Team names";if(!wn.value||list().every(s=>/^(Team|Player) \d+$/.test(s)))useSample()}
- $("wizard-players").onclick=()=>setType(true);$("wizard-teams").onclick=()=>setType(false);$("wizard-fill").onclick=useSample;wn.oninput=updateCount;useSample();
+ $("wizard-players").onclick=()=>setType(true);$("wizard-teams").onclick=()=>setType(false);$("wizard-fill").onclick=useSample;wn.oninput=updateCount;for(const id of ["wizard-cycles","wizard-rounds","wizard-best"])$(id).addEventListener("change",updateCount);useSample();
  function updateStep(){document.querySelectorAll("[data-wizard-step]").forEach(e=>e.hidden=Number(e.dataset.wizardStep)!==step);document.querySelectorAll("[data-step-indicator]").forEach(e=>{e.classList.toggle("current",Number(e.dataset.stepIndicator)===step);e.classList.toggle("done",Number(e.dataset.stepIndicator)<step);if(Number(e.dataset.stepIndicator)===step)e.setAttribute("aria-current","step");else e.removeAttribute("aria-current")});$("wizard-back").hidden=step===0;$("wizard-next").textContent=step===3?"Create tournament":"Next ›";$("wizard-error").textContent="";if(step===3)$("wizard-review").textContent=list().length+" participants · "+[...mode.options].find(o=>o.value===routeMode)?.text+" · "+$("wizard-courts").value+" courts"}
  $("wizard-back").onclick=()=>{step=Math.max(0,step-1);updateStep()};
  $("wizard-next").onclick=()=>{try{const roster=list(),min=routeMode==="3-game-guarantee"?4:2;if(roster.length<min||roster.length>64)throw Error("Enter "+min+"–64 participant names.");if(step===1||step===2){const section=document.querySelector('[data-wizard-step="'+step+'"]');for(const input of section.querySelectorAll("input")){if(input.closest("[hidden]"))continue;if(input.value===""||!input.checkValidity())throw Error("Check the highlighted numeric settings.");}}
