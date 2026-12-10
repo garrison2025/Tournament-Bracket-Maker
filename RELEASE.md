@@ -37,3 +37,5 @@ Applied Broadcast/Scorebook/Matchflow hybrid using the real engine. Mirroring is
 
 ## UI proportion correction
 Previous complete CI passed; actual production-code screenshots were retrieved and reviewed, showing excessive vertical chrome. Corrected hierarchy, responsive density and visual consistency; added measured first-screen geometry assertions. Current revision not yet visually approved. Noindex unchanged.
+
+The previous compact layout CI failed because the open view menu intercepted a match-score button. Fixed dismissal when changing view, selecting a match, toggling the theme, clicking outside, and pressing Escape. Updated browser tests to verify dismissal rather than force clicks. Visual capture runs even when a smoke test fails. New run pending; no claim of verified aesthetics.

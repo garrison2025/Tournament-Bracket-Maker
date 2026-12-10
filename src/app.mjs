@@ -33,9 +33,9 @@ mode.value=root.dataset.mode;count.value=root.dataset.count;cycles.value=root.da
 $("fill").onclick=()=>{try{fill();err("")}catch(e){err(e.message)}};
 $("shuffle").onclick=()=>{const a=names.value.split(/\r?\n/).filter(x=>x.trim());for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}names.value=a.join("\n");msg("Names shuffled; generate to apply the order.")};
 $("generate").onclick=()=>{if(generate()){$("setup-dialog").close();setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false)}};$("undo").onclick=()=>{if(!undo.length)return;redo.push(t);t=undo.pop();invalidateSchedule();sync();render();markDirty()};$("redo").onclick=()=>{if(!redo.length)return;undo.push(t);t=redo.pop();invalidateSchedule();sync();render();markDirty()};
-function setView(next){if($("score-dialog").open)$("score-dialog").close();view=next;document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.view===view)));render()}
+function setView(next){$("view-options").open=false;if($("score-dialog").open)$("score-dialog").close();view=next;document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.view===view)));render()}
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{selectedMatch=null;setView(b.dataset.view)});
-function openMatch(id){
+function openMatch(id){$("view-options").open=false;
  if(!id)return;const m=t.matches.find(x=>x.id===id),p=resolve(t).get(id);if(!m||!p||!["ready","completed"].includes(p.state))return;
  selectedMatch=id;err("");$("score-context").textContent=m.id+" / "+m.stage+" "+m.round;$("score-title").textContent=m.result?"Update result":"Record result";
  const content=$("score-content");content.replaceChildren();const form=el("form",undefined,"score-form");const scores=[];
@@ -50,6 +50,9 @@ $("canvas").addEventListener("click",e=>openMatch(e.target.closest("[data-match]
 $("canvas").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const node=e.target.closest("[data-match]");if(node){e.preventDefault();openMatch(node.dataset.match)}}});
 function fitCanvas(){if(view!=="bracket")setView("bracket");if(window.innerWidth<=700)setMobileDiagram(true);const svg=$("canvas").querySelector("svg");if(svg){zoom=Math.max(.3,Math.min(1.25,($("canvas").clientWidth-32)/Number(svg.getAttribute("width"))));render();$("canvas").scrollTo(0,0)}}
 $("fit-canvas").onclick=()=>{fitCanvas();$("view-options").open=false};
+document.addEventListener("pointerdown",e=>{const menu=$("view-options");if(menu.open&&!menu.contains(e.target))menu.open=false});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("view-options").open){$("view-options").open=false;$("view-options").querySelector("summary").focus()}});
+
 $("toggle-settings").onclick=()=>{err("");$("setup-dialog").showModal();$("toggle-settings").setAttribute("aria-expanded","true")};
 $("close-setup").onclick=()=>$("setup-dialog").close();
 function setMobileDiagram(on){mobileDiagram=on;document.body.classList.toggle("mobile-diagram",on);$("mobile-round-mode").setAttribute("aria-pressed",String(!on));$("mobile-diagram-mode").setAttribute("aria-pressed",String(on))}
@@ -80,7 +83,7 @@ $("quick-generate").onclick=()=>{
 };
 
 $("setup-dialog").addEventListener("close",()=>$("toggle-settings").setAttribute("aria-expanded","false"));
-$("theme-toggle").onclick=()=>{canvasTheme=canvasTheme==="dark"?"light":"dark";$("theme-toggle").textContent=canvasTheme==="dark"?"Light canvas":"Dark canvas";$("theme-toggle").setAttribute("aria-pressed",String(canvasTheme==="dark"));$("canvas").dataset.theme=canvasTheme;render()};
+$("theme-toggle").onclick=()=>{canvasTheme=canvasTheme==="dark"?"light":"dark";$("theme-toggle").textContent=canvasTheme==="dark"?"Light canvas":"Dark canvas";$("theme-toggle").setAttribute("aria-pressed",String(canvasTheme==="dark"));$("canvas").dataset.theme=canvasTheme;render();$("view-options").open=false};
 count.addEventListener("change",()=>{const lines=names.value.split(/\r?\n/).filter(s=>s.trim());if(lines.every((s,i)=>s==="Team "+(i+1)))try{fill()}catch(e){err(e.message)}});
 requestAnimationFrame(()=>{if(window.innerWidth>=1000)fitCanvas()});
 
