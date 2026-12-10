@@ -13,7 +13,54 @@ try{
  const dl=page.waitForEvent("download");await page.locator("#json").click();assert.equal((await dl).suggestedFilename(),"tournament.json");
  await page.reload();await page.locator("#resume-local").click();await page.waitForFunction(()=>document.querySelector("#status").textContent.includes("restored"));assert.match(await page.locator("#summary").innerText(),/1 completed/);
  await page.locator('[data-view="standings"]').click();assert.match(await page.locator("#standings").innerText(),/Knockout tournament/);await page.locator('[data-view="schedule"]').click();await page.locator("#make-schedule").click();await page.locator("#schedule-results table").waitFor();assert.ok(await page.locator("#schedule-results table").count());assert.equal(await page.locator(".schedule-metrics>div").count(),3);const locked=page.locator("#schedule-results input[type=checkbox]").first();await locked.check();await page.locator("#make-schedule").click();await page.waitForFunction(()=>document.querySelector("#status").textContent==="Schedule planned.");assert.ok(await page.locator("#schedule-results input[type=checkbox]:checked").count());await page.locator("#autosave").check();await page.waitForFunction(()=>document.querySelector("#status").textContent.includes("Saved locally"));await page.reload();await page.waitForFunction(()=>document.querySelector("#status").textContent.includes("restored"));assert.match(await page.locator("#summary").innerText(),/1 completed/);
- await page.locator("#print").click();await page.locator("#paper").selectOption("Letter");await page.locator("#print-blank").check();await page.locator("#print-preview").click();assert.ok(await page.locator("#print-output .print-sheet").count());assert.ok(!(await page.locator("#print-output").innerText()).includes("Team 1"));await page.getByRole("button",{name:"Close preview"}).click();assert.ok(!(await page.locator("#print-output").isVisible()));assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),true);assert.deepEqual(errors,[]);console.log(type.name(),width,"passed");
+ await page.locator("#print").click();await page.locator("#paper").selectOption("Letter");await page.locator("#print-blank").check();await page.locator("#print-preview").click();assert.ok(await page.locator("#print-output .print-sheet").count());assert.ok(!(await page.locator("#print-output").innerText()).includes("Team 1"));await page.getByRole("button",{name:"Close preview"}).click();assert.ok(!(await page.locator("#print-output").isVisible()));assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),true);await page.locator("#autosave").uncheck();
+ await page.locator("#score-next").click();
+ const previousMatch=await page.locator("#score-context").innerText();
+ await page.locator("#score-content input").nth(0).fill("2");
+ await page.locator("#score-content input").nth(1).fill("0");
+ await page.getByRole("button",{name:"Save & next",exact:true}).click();
+ assert.ok(await page.locator("#score-dialog").isVisible());
+ assert.notEqual(await page.locator("#score-context").innerText(),previousMatch);
+ assert.equal(await page.locator("#score-content input").nth(0).inputValue(),"");
+ assert.match(await page.locator("#summary").innerText(),/2 completed/);
+ await page.locator("#close-score").click();
+ assert.match(await page.locator("#project-state").innerText(),/Unsaved changes/);
+ await page.locator("#quick-save").click();
+ await page.waitForFunction(()=>document.querySelector("#project-state").dataset.state==="saved");
+ page.once("dialog",dialog=>dialog.accept("Second project"));
+ await page.locator("#new-project").click();
+ await page.waitForFunction(()=>document.querySelector("#project-state").textContent.includes("Second project · Saved locally"));
+ await page.locator('[data-view="schedule"]').click();
+ await page.locator("#courts").fill("5");
+ await page.locator("#courts").press("Tab");
+ await page.locator("#quick-save").click();
+ await page.waitForFunction(()=>document.querySelector("#project-state").dataset.state==="saved");
+ await page.locator("#projects").selectOption("");
+ await page.waitForFunction(()=>document.querySelector("#project-state").textContent==="Saved locally");
+ assert.equal(await page.locator("#courts").inputValue(),"2");
+ assert.ok(await page.locator("#undo").isDisabled());
+ await page.locator("#projects").selectOption("project:Second project");
+ await page.waitForFunction(()=>document.querySelector("#project-state").textContent.includes("Second project · Saved locally"));
+ assert.equal(await page.locator("#courts").inputValue(),"5");
+ await page.reload();
+ await page.locator("#resume-local").click();
+ await page.waitForFunction(()=>document.querySelector("#project-state").textContent.includes("Second project · Saved locally"));
+ assert.equal(await page.locator("#courts").inputValue(),"5");
+ if(width===1440){
+  await page.goto(base+"/");
+  await page.locator("#explorer-count").fill("24");
+  await page.locator('[data-format="round-robin"]').click();
+  await page.locator("#open-example").click();
+  await page.locator('[data-view="matches"]').click();
+  assert.match(await page.locator("#match-range").innerText(),/1–24 of 276/);
+  await page.locator("#match-next").click();
+  assert.match(await page.locator("#match-range").innerText(),/25–48 of 276/);
+  await page.locator("#search").fill("M276");
+  assert.equal(await page.locator("#match-rows [data-match]").getAttribute("data-match"),"M276");
+  await page.locator("#match-filter").selectOption("completed");
+  assert.match(await page.locator("#match-rows").innerText(),/No matches match these filters/);
+ }
+ assert.deepEqual(errors,[]);console.log(type.name(),width,"passed");
  }finally{await context.close()}}
  }finally{await browser.close()}}
 }finally{server.kill()}

@@ -4,7 +4,10 @@ import * as storage from "./storage.mjs";
 import {formatPlan} from "./format-plan.mjs";
 import {palette as P} from "./theme.mjs";
 const $=id=>document.getElementById(id), root=document.querySelector("main"), mode=$("mode"), count=$("count"), names=$("names"), cycles=$("cycles");
-let t,undo=[],redo=[],view="bracket",zoom=1,selectedMatch=null,canvasTheme="light",mobileDiagram=false,roundKey="",slots=[],locks=[],revision=0,stored=false,saveTimer=0,saveBusy=false,savePending=false,dirty=false;
+let t,undo=[],redo=[],view="bracket",zoom=1,selectedMatch=null,canvasTheme="light",mobileDiagram=false,roundKey="",slots=[],locks=[],revision=0,saveTimer=0,saveBusy=false,projectLoading=false,savePending=false,dirty=false;
+const pageSize=24;
+let matchPage=0, editVersion=0;
+const scheduleFields=["courts","duration","rest","referees","schedule-limit","blackouts"];
 const pageKey=location.pathname;let key=pageKey;
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)"),motionRuns=new WeakMap(),motionCurve="cubic-bezier(.2,.8,.2,1)";
 let previousFrame=null,previousPlan=null;
@@ -44,8 +47,21 @@ function fill(){const n=Number(count.value);if(!Number.isInteger(n)||n<2||n>64)t
 let scheduleWorker=null,scheduleTimeout=0;
 function stopSchedule(){if(scheduleWorker)scheduleWorker.terminate();scheduleWorker=null;clearTimeout(scheduleTimeout);$("make-schedule").disabled=false;$("cancel-schedule").disabled=true;$("schedule-feedback").textContent="";$("schedule-results").removeAttribute("aria-busy");}
 function invalidateSchedule(){stopSchedule();const preview=document.getElementById("print-output");if(preview)preview.hidden=true;slots=[];if(locks.length)msg("Schedule changed. Locked matches will be revalidated when replanning.");}
-function change(fn){const copy=structuredClone(t);fn(copy);if(t){undo.push(t);if(undo.length>50)undo.shift()}t=copy;redo=[];invalidateSchedule();render();markDirty()}
-function generate(initial=false){err("");try{const list=names.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!initial&&t?.matches.some(m=>m.result)&&!confirm("Generate a new tournament? Existing scores will be cleared; undo is available."))return false;const next=createTournament(list,mode.value,{cycles:Number(cycles.value),rounds:Number($("rounds").value),groups:Number($("groups").value),bestOf:Number($("best-of").value),win:Number($("points-win").value),draw:Number($("points-draw").value),loss:Number($("points-loss").value)});if(t)undo.push(t);t=next;count.value=list.length;roundKey="";syncQuick();redo=[];locks=[];invalidateSchedule();render();if(!initial)markDirty();msg("Tournament generated.");return true}catch(e){err(e.message);return false}}
+function applyTournament(next){
+ if(t){undo.push(t);if(undo.length>50)undo.shift()}
+ t=next;redo=[];invalidateSchedule();render();markDirty();
+}
+function change(fn){const copy=structuredClone(t);fn(copy);applyTournament(copy)}
+function saveResult(id,sa,sb,winner){
+ const next=structuredClone(t);
+ const cleared=record(next,id,sa,sb,winner);
+ if(cleared.length&&!confirm("Changing this result clears "+cleared.length+" dependent matches or results. Continue?"))return false;
+ applyTournament(next);
+ msg("Result recorded.");
+ err("");
+ return true;
+}
+function generate(initial=false,keepName=false){err("");try{const list=names.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!initial&&t?.matches.some(m=>m.result)&&!confirm("Generate a new tournament? Existing scores will be cleared; undo is available."))return false;const next=createTournament(list,mode.value,{cycles:Number(cycles.value),rounds:Number($("rounds").value),groups:Number($("groups").value),bestOf:Number($("best-of").value),win:Number($("points-win").value),draw:Number($("points-draw").value),loss:Number($("points-loss").value)});if(keepName&&t?.name)next.name=t.name;if(t){undo.push(t);if(undo.length>50)undo.shift()}t=next;count.value=list.length;resetMatchSelection();syncQuick();redo=[];locks=[];invalidateSchedule();render();if(!initial)markDirty();msg("Tournament generated.");return true}catch(e){err(e.message);return false}}
 function download(content,name,type){const u=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function syncQuick(){if(!t)return;$("quick-mode").value=t.mode;$("quick-count").value=t.teams.length;document.querySelectorAll("[data-size]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.size)===t.teams.length)))}
 function render(){if(!t)return;const st=resolve(t),played=t.matches.filter(m=>st.get(m.id).state==="completed").length,ready=t.matches.filter(m=>st.get(m.id).state==="ready").length;
@@ -55,12 +71,70 @@ function render(){if(!t)return;const st=resolve(t),played=t.matches.filter(m=>st
  updateCommand(st,played,ready,champion);$("undo").disabled=!undo.length;$("redo").disabled=!redo.length;$("next-round").hidden=t.mode!=="swiss-system";$("advance-groups").hidden=!t.groups||!!t.groupLocked;$("stage-next").hidden=$("next-round").hidden;$("stage-advance").hidden=$("advance-groups").hidden;
  $("diagram-controls").hidden=view!=="bracket";$("canvas").hidden=view!=="bracket";$("round-sheet").hidden=view!=="bracket";$("mobile-board-controls").hidden=view!=="bracket";$("canvas-caption").hidden=view!=="bracket";$("round-nav").hidden=view!=="bracket";$("match-list").hidden=view!=="matches";$("standings").hidden=view!=="standings";$("schedule").hidden=view!=="schedule";
  if(view==="bracket"){try{$("canvas").innerHTML=diagram(t,{interactive:true,theme:canvasTheme,layout:"standard"});const svg=$("canvas").firstElementChild;svg.style.width=(Number(svg.getAttribute("width"))*zoom)+"px";svg.style.height="auto";renderRoundNav(svg)}catch(e){$("canvas").textContent=e.message;$("round-nav").replaceChildren();$("jump-round").replaceChildren(new Option("Diagram unavailable",""))}renderRoundSheet(st)}
- const query=$("search").value.toLowerCase();const list=$("match-list");list.replaceChildren();const active=t.matches.filter(m=>["ready","completed","canceled"].includes(st.get(m.id).state)).filter(m=>[m.id,label(t,st.get(m.id).a),label(t,st.get(m.id).b)].join(" ").toLowerCase().includes(query));if(active.length>200)list.append(el("p","Showing first 200 matching matches. Use the filter or CSV to see others."));
- for(const m of active.slice(0,200)){const p=st.get(m.id),row=el("div",undefined,"match"),meta=el("div",m.id+" · "+m.stage+" / "+m.round,"meta"),sa=el("input"),sb=el("input"),apply=el("button",m.result?"Update":"Score");row.dataset.match=m.id;row.classList.toggle("is-complete",p.state==="completed");row.classList.toggle("is-selected",selectedMatch===m.id);[sa,sb].forEach((x,i)=>{x.type="number";x.min="0";x.step="any";x.setAttribute("aria-label","Score "+label(t,i?p.b:p.a));x.value=(i?m.result?.sb:m.result?.sa)??""});apply.onclick=()=>{try{if(sa.value===""||sb.value==="")throw Error("Enter both scores.");const copy=structuredClone(t),cleared=record(copy,m.id,Number(sa.value),Number(sb.value));if(cleared.length&&!confirm("Changing this result clears "+cleared.length+" dependent results. Continue?"))return;undo.push(t);t=copy;redo=[];invalidateSchedule();render();markDirty();msg("Result saved in memory.");}catch(e){err(e.message)}};const decision=el("select");decision.setAttribute("aria-label","Record winner without score for "+m.id);for(const [value,title] of [["","Winner without score…"],[p.a,label(t,p.a)+" wins"],[p.b,label(t,p.b)+" wins"]]){const option=el("option",title);option.value=value;decision.append(option)}decision.onchange=()=>{try{if(!decision.value)return;const copy=structuredClone(t),cleared=record(copy,m.id,0,0,decision.value);if(cleared.length&&!confirm("Clear "+cleared.length+" dependent results?"))return;undo.push(t);t=copy;redo=[];invalidateSchedule();render();markDirty();msg("Winner recorded without score.");}catch(e){err(e.message)}};row.append(meta,el("span",label(t,p.a),"name"),sa,el("span",label(t,p.b),"name"),sb,apply,decision);
- if(["round-robin","league-schedule"].includes(t.mode)){const action=el("button",p.state==="canceled"?"Restore match":m.result?"Clear result":"Cancel match");action.className="match-exception";action.onclick=()=>{try{if(p.state==="canceled"){change(c=>setCanceled(c,m.id,false))}else if(m.result){if(confirm("Clear the result for "+m.id+"?"))change(c=>clearLeagueResult(c,m.id))}else if(confirm("Cancel "+m.id+"? It will not count in standings or scheduling."))change(c=>setCanceled(c,m.id,true))}catch(e){err(e.message)}};if(p.state==="canceled"){sa.disabled=sb.disabled=apply.disabled=decision.disabled=true;meta.textContent+=" · Canceled"}row.append(action)}list.append(row)}
+ if(view==="matches")renderMatches(st);
  renderStandings(st);
  if(!slots.length)$("schedule-results").replaceChildren(el("p","Generate a schedule for resolved matches. "+locks.length+" locked matches retained for revalidation. Unknown knockout participants are not scheduled."));
  updateMotion(st);
+}
+function renderMatches(st=resolve(t)){
+ const query=$("search").value.trim().toLowerCase(), filter=$("match-filter").value;
+ const active=t.matches.filter(m=>{
+  const p=st.get(m.id);
+  return ["ready","completed","canceled"].includes(p.state)&&(!filter||p.state===filter)&&
+   [m.id,label(t,p.a),label(t,p.b)].some(value=>value.toLowerCase().includes(query));
+ });
+ matchPage=Math.min(matchPage,Math.max(0,Math.ceil(active.length/pageSize)-1));
+ const start=matchPage*pageSize, end=Math.min(start+pageSize,active.length);
+ const rows=$("match-rows");
+ rows.replaceChildren();
+ $("match-range").textContent=active.length?(start+1)+"–"+end+" of "+active.length+" matches":"0 matches";
+ $("match-prev").disabled=matchPage===0;
+ $("match-next").disabled=end===active.length;
+ if(!active.length){
+  rows.append(el("p",query||filter?"No matches match these filters.":"Matches appear here when both participants are known.","view-empty"));
+  return;
+ }
+ for(const m of active.slice(start,end)){
+  const p=st.get(m.id);
+  const row=el("div",undefined,"match"), meta=el("div",m.id+" · "+m.stage+" / "+m.round,"meta");
+  const scores=[el("input"),el("input")], apply=el("button",m.result?"Update":"Score");
+  row.dataset.match=m.id;
+  row.classList.toggle("is-complete",p.state==="completed");
+  row.classList.toggle("is-selected",selectedMatch===m.id);
+  scores.forEach((input,i)=>{
+   input.type="number";input.inputMode="decimal";input.min="0";input.step="any";
+   input.setAttribute("aria-label","Score "+label(t,i?p.b:p.a)+" for "+m.id);
+   input.value=(i?m.result?.sb:m.result?.sa)??"";
+  });
+  apply.onclick=()=>{
+   try{
+    if(scores.some(input=>input.value===""))throw Error("Enter both scores.");
+    saveResult(m.id,Number(scores[0].value),Number(scores[1].value));
+   }catch(e){err(e.message)}
+  };
+  const decision=el("select");
+  decision.setAttribute("aria-label","Record winner without score for "+m.id);
+  for(const [value,title] of [["","Winner without score…"],[p.a,label(t,p.a)+" wins"],[p.b,label(t,p.b)+" wins"]])decision.append(new Option(title,value));
+  decision.onchange=()=>{
+   const winner=decision.value;
+   decision.value="";
+   if(winner)try{saveResult(m.id,0,0,winner)}catch(e){err(e.message)}
+  };
+  row.append(meta,el("span",label(t,p.a),"name"),scores[0],el("span",label(t,p.b),"name"),scores[1],apply,decision);
+  if(["round-robin","league-schedule"].includes(t.mode)){
+   const action=el("button",p.state==="canceled"?"Restore match":m.result?"Clear result":"Cancel match","match-exception");
+   action.onclick=()=>{
+    try{
+     if(p.state==="canceled")change(c=>setCanceled(c,m.id,false));
+     else if(m.result){if(confirm("Clear the result for "+m.id+"?"))change(c=>clearLeagueResult(c,m.id))}
+     else if(confirm("Cancel "+m.id+"? It will not count in standings or scheduling."))change(c=>setCanceled(c,m.id,true));
+    }catch(e){err(e.message)}
+   };
+   if(p.state==="canceled"){for(const input of [...scores,apply,decision])input.disabled=true;meta.textContent+=" · Canceled"}
+   row.append(action);
+  }
+  rows.append(row);
+ }
 }
 function renderStandings(st){
  const host=$("standings");host.replaceChildren();const header=el("div",undefined,"view-section-head");header.append(el("h3","Standings"),el("p","Points, score difference, then wins. Equal records retain stable order; tied group qualifiers require confirmation."));host.append(header);
@@ -91,18 +165,56 @@ function syncFields(){const m=mode.value;$("cycles-field").hidden=!["round-robin
 mode.value=root.dataset.mode;count.value=root.dataset.count;cycles.value=root.dataset.cycles;fill();generate(true);syncFields();mode.addEventListener("change",syncFields);
 $("fill").onclick=()=>{try{fill();err("")}catch(e){err(e.message)}};
 $("shuffle").onclick=()=>{const a=names.value.split(/\r?\n/).filter(x=>x.trim());for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}names.value=a.join("\n");msg("Names shuffled; generate to apply the order.")};
-$("generate").onclick=()=>{if(generate()){$("setup-dialog").close();setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false)}};$("undo").onclick=()=>{if(!undo.length)return;redo.push(t);t=undo.pop();invalidateSchedule();sync();render();markDirty()};$("redo").onclick=()=>{if(!redo.length)return;undo.push(t);t=redo.pop();invalidateSchedule();sync();render();markDirty()};
+$("generate").onclick=()=>{if(generate(false,true)){$("setup-dialog").close();setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false)}};$("undo").onclick=()=>{if(!undo.length)return;redo.push(t);t=undo.pop();invalidateSchedule();sync();render();markDirty()};$("redo").onclick=()=>{if(!redo.length)return;undo.push(t);t=redo.pop();invalidateSchedule();sync();render();markDirty()};
 function setView(next){const prior=view;$("view-options").open=false;if($("score-dialog").open)$("score-dialog").close();view=next;document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.view===view)));render();if(prior!==next&&root.classList.contains("editor-open"))enterUI(next==="bracket"?($("round-sheet").getClientRects().length?$("round-sheet"):$("canvas")):$(next==="matches"?"match-list":next),"view",1,190)}
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{selectedMatch=null;setView(b.dataset.view)});
 let scoreReturn=null;
-function openMatch(id){$("view-options").open=false;
- if(!id)return;const m=t.matches.find(x=>x.id===id),p=resolve(t).get(id);if(!m||!p||!["ready","completed"].includes(p.state))return;
- scoreReturn={element:document.activeElement,id};selectedMatch=id;err("");$("score-context").textContent=m.id+" / "+m.stage+" "+m.round;$("score-title").textContent=m.result?"Update result":"Record result";
+function openMatch(id){$("view-options").open=false;const dialog=$("score-dialog");
+ if(!id)return;const resolveState=resolve(t),m=t.matches.find(x=>x.id===id),p=resolveState.get(id);if(!m||!p||!["ready","completed"].includes(p.state))return;
+ if(!dialog.open)scoreReturn={element:document.activeElement,id};selectedMatch=id;err("");$("score-context").textContent=m.id+" / "+m.stage+" "+m.round;$("score-title").textContent=m.result?"Update result":"Record result";
  const content=$("score-content");content.replaceChildren();const form=el("form",undefined,"score-form");const scores=[];
  for(const [i,team] of [p.a,p.b].entries()){const field=el("label",undefined,"score-field"),name=el("span",label(t,team)),input=el("input");input.type="number";input.inputMode="decimal";input.min="0";input.step="any";input.required=true;input.setAttribute("aria-label","Score "+label(t,team));input.value=(i?m.result?.sb:m.result?.sa)??"";field.append(name,input);form.append(field);scores.push(input)}
- const commit=(winner)=>{try{const copy=structuredClone(t);if(winner===undefined&&scores.some(x=>x.value===""))throw Error("Enter both scores.");const cleared=winner===undefined?record(copy,id,Number(scores[0].value),Number(scores[1].value)):record(copy,id,0,0,winner);if(cleared.length&&!confirm("Clear "+cleared.length+" dependent results?"))return;undo.push(t);t=copy;redo=[];invalidateSchedule();$("score-dialog").close();render();markDirty();msg("Result recorded.");err("")}catch(e){err(e.message)}};
- form.onsubmit=e=>{e.preventDefault();commit()};const submit=el("button","Save result","primary");submit.type="submit";form.append(submit);
- const other=el("details"),summary=el("summary","Decide winner without score");other.append(summary);for(const team of [p.a,p.b]){const button=el("button",label(t,team)+" wins");button.type="button";button.onclick=()=>commit(team);other.append(button)}form.append(other);content.append(form);if($("score-dialog").open)$("score-dialog").close();$("score-dialog").classList.remove("inspector-open");$("score-dialog").showModal();scores[0].focus();
+ const commit=(winner,continueScoring=false)=>{
+  try{
+   if(winner===undefined&&scores.some(input=>input.value===""))throw Error("Enter both scores.");
+   if(!saveResult(id,Number(scores[0].value),Number(scores[1].value),winner))return;
+   if(continueScoring){
+    const state=resolve(t),next=t.matches.find(match=>state.get(match.id).state==="ready");
+    if(next){
+     if(window.innerWidth<=700&&!mobileDiagram&&view==="bracket"){
+      roundKey=next.stage+"/"+next.round;
+      renderRoundSheet(state);
+     }
+     openMatch(next.id);
+     return;
+    }
+   }
+   dialog.close();
+  }catch(e){err(e.message)}
+ };
+ form.onsubmit=event=>{event.preventDefault();commit(undefined,event.submitter?.value==="next")};
+ const actions=el("div",undefined,"score-actions"),submit=el("button","Save result","primary");
+ submit.type="submit";
+ actions.append(submit);
+ if(t.matches.some(match=>match.id!==id&&["ready","pending","conditional"].includes(resolveState.get(match.id).state))){
+  const next=el("button","Save & next");
+  next.type="submit";
+  next.value="next";
+  actions.append(next);
+ }
+ form.append(actions);
+ const other=el("details"),summary=el("summary","Decide winner without score");
+ other.append(summary);
+ for(const team of [p.a,p.b]){
+  const button=el("button",label(t,team)+" wins");
+  button.type="button";
+  button.onclick=()=>commit(team);
+  other.append(button);
+ }
+ form.append(other);
+ content.append(form);
+ if(!dialog.open)dialog.showModal();
+ scores[0].focus();
 }
 $("close-score").onclick=()=>$("score-dialog").close();$("score-dialog").addEventListener("close",()=>{const dialog=$("score-dialog");dialog.classList.remove("inspector-open");if(dialog.open)return;const previous=scoreReturn;scoreReturn=null;if(!previous)return;if(previous.element?.isConnected&&previous.element.getClientRects().length){previous.element.focus({preventScroll:true});return}const candidates=[...document.querySelectorAll("#canvas [data-match],#round-sheet [data-sheet-match]")];const match=candidates.find(n=>(n.dataset.match||n.dataset.sheetMatch)===previous.id&&n.getClientRects().length&&!n.disabled);(match||$("score-next")).focus({preventScroll:true})});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("score-dialog").open)$("score-dialog").close()});
 
@@ -171,7 +283,7 @@ $("quick-generate").onclick=()=>{
  const old={mode:mode.value,count:count.value,names:names.value,cycles:cycles.value};
  mode.value=nextMode;count.value=n;names.value=Array.from({length:n},(_,i)=>current[i]??"Team "+(i+1)).join("\n");
  if(nextMode!==t.mode)cycles.value="1";syncFields();
- if(generate()){$("editor-reconfigure").open=false;setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false)}else{mode.value=old.mode;count.value=old.count;names.value=old.names;cycles.value=old.cycles;syncFields()}
+ if(generate(false,true)){$("editor-reconfigure").open=false;setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false)}else{mode.value=old.mode;count.value=old.count;names.value=old.names;cycles.value=old.cycles;syncFields()}
 };
 
 $("setup-dialog").addEventListener("close",()=>$("toggle-settings").setAttribute("aria-expanded","false"));
@@ -180,7 +292,10 @@ count.addEventListener("change",()=>{const lines=names.value.split(/\r?\n/).filt
 requestAnimationFrame(()=>{if(window.innerWidth>=1000)fitCanvas()});
 
 
-$("search").oninput=()=>{if(view==="bracket"&&$("search").value.trim())setView("matches");else render()};$("zoom-out").onclick=()=>{if(view!=="bracket")setView("bracket");zoomBoard(-.15)};$("zoom-in").onclick=()=>{if(view!=="bracket")setView("bracket");zoomBoard(.15)};
+$("search").oninput=$("match-filter").onchange=()=>{matchPage=0;renderMatches()};
+$("match-prev").onclick=()=>{matchPage--;renderMatches()};
+$("match-next").onclick=()=>{matchPage++;renderMatches()};
+$("zoom-out").onclick=()=>{if(view!=="bracket")setView("bracket");zoomBoard(-.15)};$("zoom-in").onclick=()=>{if(view!=="bracket")setView("bracket");zoomBoard(.15)};
 $("advance-groups").onclick=()=>{try{const q=t.mode==="3-game-guarantee"?2:Number(prompt("Qualifiers per group", "2"));if(!q)return;const orders={};for(let i=0;i<t.groups.length;i++){const rows=standings(t,"Group "+(i+1)).filter(x=>t.groups[i].includes(x.id));for(let j=0;j<rows.length;){let k=j+1;while(k<rows.length&&["points","diff","wins"].every(x=>rows[j][x]===rows[k][x]))k++;if(k-j>1){const tied=rows.slice(j,k),ids=tied.map(x=>x.id);const answer=prompt("Resolve tied teams using your event's tie-break rule. Enter IDs in rank order: "+tied.map(x=>x.id+" "+x.name).join(", "),ids.join(","));if(answer===null)return;orders[ids.slice().sort().join("|")]=answer.split(",").map(x=>x.trim())}j=k}}change(c=>advanceGroups(c,q,"single-elimination",orders));msg("Next stage generated. Verify seeding before playing.")}catch(e){err(e.message)}};
 $("presentation").onclick=()=>{const on=document.body.classList.toggle("presentation");$("presentation").setAttribute("aria-pressed",String(on));if(on){setView("bracket");$("view-options").open=false}};
 $("blank-svg").onclick=()=>{try{download(diagram(t,{blank:true}),"blank-bracket.svg","image/svg+xml")}catch(e){err(e.message)}};
@@ -201,16 +316,123 @@ $("print-preview").onclick=()=>{try{preparePrint();printRoot.hidden=false;printR
 $("print-now").onclick=()=>{try{preparePrint();document.body.classList.add("printing");window.print()}catch(e){$("print-info").textContent=e.message}finally{document.body.classList.remove("printing")}};
 window.addEventListener("afterprint",()=>document.body.classList.remove("printing"));
 
-function restore(raw){stopSchedule();if(!raw||raw.version!==1||!raw.project||!Array.isArray(raw.project.teams)||!Array.isArray(raw.project.matches)||raw.project.matches.length>4096)throw Error("Invalid backup.");const p=raw.project, opts={cycles:p.options?.cycles===2?2:1,rounds:Number(p.options?.rounds)||3,groups:Number(p.options?.groups)||2,bestOf:Number(p.options?.bestOf)||1,win:p.options?.win??3,draw:p.options?.draw??1,loss:p.options?.loss??0},next=createTournament(p.teams.map(x=>x.name),p.mode,opts);
+function readBackup(raw){if(!raw||raw.version!==1||!raw.project||!Array.isArray(raw.project.teams)||!Array.isArray(raw.project.matches)||raw.project.matches.length>4096)throw Error("Invalid backup.");const p=raw.project, opts={cycles:p.options?.cycles===2?2:1,rounds:Number(p.options?.rounds)||3,groups:Number(p.options?.groups)||2,bestOf:Number(p.options?.bestOf)||1,win:p.options?.win??3,draw:p.options?.draw??1,loss:p.options?.loss??0},next=createTournament(p.teams.map(x=>x.name),p.mode,opts);
  // Reconstruct trusted match graph and replay only validated scores; no arbitrary imported graph.
  for(const m of p.matches){if(m.canceled){if(m.result)throw Error("Canceled match cannot have a result.");setCanceled(next,m.id,true);continue}if(!m.result)continue;if(p.mode==="swiss-system"&&!next.matches.find(x=>x.id===m.id))nextSwiss(next);if(next.groups&&!next.matches.find(x=>x.id===m.id))advanceGroups(next,p.qualifiers||2,p.playoffFormat||"single-elimination",p.tieOrders||{});const q=next.matches.find(x=>x.id===m.id);if(!q)throw Error("Invalid match reference.");const s=resolve(next).get(q.id);if(m.result.a!==s.a||m.result.b!==s.b)throw Error("Inconsistent participants.");if(m.result.sa===null&&m.result.sb===null)record(next,q.id,0,0,m.result.winner);else record(next,q.id,m.result.sa,m.result.sb)}
- if(next.groups&&p.groupLocked&&!next.groupLocked)advanceGroups(next,p.qualifiers||2,p.playoffFormat||"single-elimination",p.tieOrders||{});if(p.mode==="swiss-system"&&next.matches.length<p.matches.length)nextSwiss(next);if(typeof p.name==="string")next.name=p.name.slice(0,100);if(t)undo.push(t);t=next;redo=[];invalidateSchedule();sync();render();showEditor(false);markDirty()}
-$("import").onchange=async()=>{try{const f=$("import").files[0];if(!f)return;if(f.size>3000000)throw Error("Backup exceeds 3 MB.");if(t.matches.some(m=>m.result)&&!confirm("Replace current results? Undo is available."))return;const raw=JSON.parse(await f.text());restore(raw);locks=Array.isArray(raw.locks)?raw.locks:[];for(const [id,value] of Object.entries(raw.settings||{}))if(["courts","duration","rest","referees","schedule-limit","blackouts"].includes(id))$(id).value=value;markDirty();msg("Backup restored.")}catch(e){err(e.message)}finally{$("import").value=""}};
-function snapshot(){return {version:1,project:t,locks,settings:Object.fromEntries(["courts","duration","rest","referees","schedule-limit","blackouts"].map(id=>[id,$(id).value]))}}
-async function persist(){if(saveBusy){savePending=true;return}saveBusy=true;clearTimeout(saveTimer);const currentKey=key, data=structuredClone(snapshot()),expected=revision;try{localStorage.setItem("bracket-project:"+pageKey,key)}catch{}dirty=false;try{const next=await storage.save(currentKey,data,expected);if(key===currentKey){revision=next;stored=true;msg("Saved locally on this browser.");await refreshProjects()}}catch(e){dirty=true;$("autosave").checked=false;err(e.message+" Auto-save paused. Export JSON to keep a copy.")}finally{saveBusy=false;if(savePending){savePending=false;if(dirty&&$("autosave").checked)markDirty()}}}
-function markDirty(){dirty=true;if(!$("autosave")?.checked)return;clearTimeout(saveTimer);saveTimer=setTimeout(persist,250)}
-async function refreshProjects(){const rows=await storage.list();const picker=$("projects");picker.replaceChildren();const home=el("option","This page");home.value="";picker.append(home);for(const row of rows.filter(x=>x.key.startsWith("project:"))){const opt=el("option",row.key.slice(8));opt.value=row.key;picker.append(opt)}picker.value=key===pageKey?"":key}
-async function loadProject(target,ask=true){if(saveBusy)throw Error("A save is in progress.");if(ask&&dirty&&!confirm("Switch project and discard unsaved changes? Export a backup first."))return false;const x=await storage.load(target);if(!x)throw Error("No saved tournament for this project.");clearTimeout(saveTimer);restore(x.data);key=target;revision=x.revision;stored=true;locks=Array.isArray(x.data.locks)?x.data.locks:[];for(const [id,value] of Object.entries(x.data.settings||{}))if(["courts","duration","rest","referees","schedule-limit","blackouts"].includes(id))$(id).value=value;dirty=false;clearTimeout(saveTimer);await refreshProjects();msg("Local save restored.");return true}
+ if(next.groups&&p.groupLocked&&!next.groupLocked)advanceGroups(next,p.qualifiers||2,p.playoffFormat||"single-elimination",p.tieOrders||{});if(p.mode==="swiss-system"&&next.matches.length<p.matches.length)nextSwiss(next);if(typeof p.name==="string")next.name=p.name.slice(0,100);return next;
+}
+function restoreSchedule(raw){
+ locks=Array.isArray(raw.locks)?raw.locks:[];
+ for(const id of scheduleFields){
+  const field=$(id);
+  field.value=raw.settings?.[id]??field.defaultValue;
+ }
+}
+function resetMatchSelection(){
+ selectedMatch=null;
+ roundKey="";
+ matchPage=0;
+ $("search").value="";
+ $("match-filter").value="";
+}
+$("import").onchange=async()=>{
+ try{
+  const f=$("import").files[0];
+  if(!f)return;
+  if(f.size>3000000)throw Error("Backup exceeds 3 MB.");
+  const raw=JSON.parse(await f.text()),next=readBackup(raw);
+  if((dirty||t.matches.some(m=>m.result))&&!confirm("Replace the current tournament with this backup?"))return;
+  restoreSchedule(raw);
+  resetMatchSelection();
+  applyTournament(next);
+  sync();
+  showEditor(false);
+  msg("Backup restored.");
+ }catch(e){err(e.message)}finally{$("import").value=""}
+};
+function snapshot(){
+ return {version:1,project:t,locks,settings:Object.fromEntries(scheduleFields.map(id=>[id,$(id).value]))};
+}
+function showSaveState(){
+ const status=$("project-state");
+ const state=saveBusy?"Saving…":dirty?"Unsaved changes":revision?"Saved locally":"Local workspace";
+ status.dataset.state=saveBusy?"saving":dirty?"dirty":revision?"saved":"local";
+ status.textContent=key.startsWith("project:")?key.slice(8)+" · "+state:state;
+}
+function rememberProject(){
+ try{localStorage.setItem("bracket-project:"+pageKey,key)}catch{}
+}
+function flushPendingSave(){
+ if(!savePending)return;
+ savePending=false;
+ if(dirty&&$("autosave").checked)scheduleSave();
+}
+async function persist(target=key){
+ if(saveBusy||projectLoading){savePending=true;return}
+ clearTimeout(saveTimer);
+ saveBusy=true;
+ showSaveState();
+ const data=structuredClone(snapshot()), version=editVersion, expected=target===key?revision:0;
+ try{
+  const next=await storage.save(target,data,expected);
+  key=target;
+  revision=next;
+  if(editVersion===version)dirty=false;
+  rememberProject();
+  err("");
+  msg("Saved locally on this browser.");
+  await refreshProjects().catch(()=>{});
+ }catch(e){
+  $("autosave").checked=false;
+  try{localStorage.setItem("bracket-autosave","false")}catch{}
+  err(e.message+" Auto-save paused. Export JSON to keep a copy.");
+ }finally{
+  saveBusy=false;
+  showSaveState();
+  flushPendingSave();
+ }
+}
+function scheduleSave(){
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(persist,250);
+}
+function markDirty(){
+ editVersion++;
+ dirty=true;
+ showSaveState();
+ if($("autosave").checked)scheduleSave();
+}
+async function loadProject(target,ask=true){
+ if(saveBusy||projectLoading)throw Error("A local project operation is in progress.");
+ projectLoading=true;
+ try{
+  const x=await storage.load(target);
+  if(!x)throw Error("No saved tournament for this project.");
+  const next=readBackup(x.data);
+  if(dirty&&(!ask||!confirm("Discard unsaved changes and open the saved tournament?")))return false;
+  clearTimeout(saveTimer);
+  restoreSchedule(x.data);
+  resetMatchSelection();
+  undo=[];
+  redo=[];
+  t=next;
+  key=target;
+  revision=x.revision;
+  dirty=false;
+  rememberProject();
+  invalidateSchedule();
+  sync();
+  showEditor(false);
+  showSaveState();
+  err("");
+  msg("Local save restored.");
+  await refreshProjects().catch(()=>{});
+  return true;
+ }finally{
+  projectLoading=false;
+  flushPendingSave();
+ }
+}
 function showEditor(scroll=true){const wasOpen=root.classList.contains("editor-open");$("editor-reconfigure").open=false;root.classList.add("editor-open");root.querySelector(".workspace").hidden=false;root.querySelector(".landing").hidden=true;setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false);if(scroll)window.scrollTo({top:0,behavior:"auto"});if(!wasOpen&&scroll)enterUI(root.querySelector(".results"),"editor",1,280)}
 function setPreviewZoom(expanded){const panel=$("plan-diagram"),b=$("preview-zoom"),changed=panel.classList.contains("preview-expanded")!==expanded;panel.classList.toggle("preview-expanded",expanded);b.setAttribute("aria-pressed",String(expanded));b.textContent=expanded?"Fit overview ↙":"Expand diagram ↗";panel.scrollTo(0,0);if(changed)enterUI(panel.querySelector("svg"),"preview-zoom",1,180)}
 $("preview-zoom").onclick=()=>setPreviewZoom($("preview-zoom").getAttribute("aria-pressed")!=="true");
@@ -255,7 +477,7 @@ if($("explorer-count")){
  for(const b of buttons)b.onclick=()=>{chosen=b.dataset.format;input.value=n();refresh()};refresh();
  $("open-example").onclick=()=>{const size=n();mode.value=chosen;count.value=size;names.value=Array.from({length:size},(_,i)=>"Team "+(i+1)).join("\n");cycles.value=1;syncFields();if(generate())showEditor()};
 }else $("open-example").onclick=()=>showEditor();
-$("resume-local").onclick=async()=>{try{const previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey;await loadProject(previous,false);showEditor()}catch(e){const node=$("wizard-error");if(node)node.textContent=e.message;else $("resume-local").textContent=e.message}};
+$("resume-local").onclick=async()=>{try{const previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey;if(await loadProject(previous))showEditor()}catch(e){const node=$("wizard-error");if(node)node.textContent=e.message;else $("resume-local").textContent=e.message}};
 $("back-setup").onclick=()=>{root.classList.remove("editor-open");root.querySelector(".workspace").hidden=true;root.querySelector(".landing").hidden=false;window.scrollTo(0,0);enterUI(root.querySelector(".landing-inner"),"setup-return",-1,200)};
 if($("wizard-next")){
  let step=0,players=false;const wn=$("wizard-names"),list=()=>wn.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),updateCount=()=>{$("wizard-count").textContent=list().length+" participants";showPlan(routeMode,list(),{cycles:Number($("wizard-cycles").value),rounds:Number($("wizard-rounds").value),bestOf:Number($("wizard-best").value)})};
@@ -275,11 +497,25 @@ if($("wizard-next")){
  }catch(e){$("wizard-error").textContent=e.message}};
  updateStep()
 }
-$("save").onclick=persist;
+$("save").onclick=$("quick-save").onclick=()=>persist();
+for(const id of scheduleFields)$(id).addEventListener("change",()=>{
+ invalidateSchedule();
+ if(view==="schedule")render();
+ markDirty();
+});
 $("load").onclick=async()=>{try{await loadProject(key)}catch(e){err(e.message)}};
-$("new-project").onclick=async()=>{try{if(saveBusy)throw Error("A save is in progress.");const name=prompt("Project name (saved only on this device)");if(!name?.trim())return;const target="project:"+name.trim().slice(0,80);if(await storage.load(target))throw Error("Project name already exists.");clearTimeout(saveTimer);key=target;revision=0;dirty=true;await persist();await refreshProjects()}catch(e){err(e.message)}};
+$("new-project").onclick=async()=>{
+ try{
+  if(saveBusy||projectLoading)throw Error("A local project operation is in progress.");
+  const name=prompt("Save a copy as a new local project. Enter its name:");
+  if(!name?.trim())return;
+  const target="project:"+name.trim().slice(0,80);
+  if(target===key)throw Error("This is already the current project name.");
+  await persist(target);
+ }catch(e){err(e.message)}
+};
 $("projects").onchange=async()=>{try{await loadProject($("projects").value||pageKey)}catch(e){err(e.message)}finally{await refreshProjects().catch(()=>{})}};
-$("autosave").onchange=()=>{try{localStorage.setItem("bracket-autosave",String($("autosave").checked));localStorage.setItem("bracket-project:"+pageKey,key)}catch{}if($("autosave").checked)markDirty();else clearTimeout(saveTimer)};
+$("autosave").onchange=()=>{try{localStorage.setItem("bracket-autosave",String($("autosave").checked))}catch{}if($("autosave").checked)markDirty();else clearTimeout(saveTimer)};
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
-(async()=>{try{await refreshProjects();const auto=localStorage.getItem("bracket-autosave")==="true";if(auto){const previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey;if(await storage.load(previous))await loadProject(previous,false);$("autosave").checked=true}}catch(e){err("Local storage unavailable: "+e.message)}})();
+(async()=>{try{await refreshProjects();const auto=localStorage.getItem("bracket-autosave")==="true";if(auto){const previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey;await loadProject(previous,false).catch(()=>{});$("autosave").checked=true}}catch(e){err("Local storage unavailable: "+e.message)}})();
 
