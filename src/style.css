@@ -211,3 +211,8 @@ footer a{ text-decoration:underline; text-underline-offset:3px; text-decoration-
  .save-controls{gap:5px}
 }
 @media print{.save-controls,.match-queue-head{display:none!important}}
+
+@media(max-width:700px){
+ #back-setup{white-space:nowrap}
+ .back-setup-long{display:none}
+}

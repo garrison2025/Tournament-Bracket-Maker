@@ -383,9 +383,14 @@ async function persist(target=key){
   msg("Saved locally on this browser.");
   await refreshProjects().catch(()=>{});
  }catch(e){
-  $("autosave").checked=false;
-  try{localStorage.setItem("bracket-autosave","false")}catch{}
-  err(e.message+" Auto-save paused. Export JSON to keep a copy.");
+  if(target===key){
+   $("autosave").checked=false;
+   try{localStorage.setItem("bracket-autosave","false")}catch{}
+   err(e.message+" Auto-save paused. Export JSON to keep a copy.");
+  }else{
+   savePending=true;
+   err(e.message);
+  }
  }finally{
   saveBusy=false;
   showSaveState();
@@ -517,5 +522,5 @@ $("new-project").onclick=async()=>{
 $("projects").onchange=async()=>{try{await loadProject($("projects").value||pageKey)}catch(e){err(e.message)}finally{await refreshProjects().catch(()=>{})}};
 $("autosave").onchange=()=>{try{localStorage.setItem("bracket-autosave",String($("autosave").checked))}catch{}if($("autosave").checked)markDirty();else clearTimeout(saveTimer)};
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
-(async()=>{try{await refreshProjects();const auto=localStorage.getItem("bracket-autosave")==="true";if(auto){const previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey;await loadProject(previous,false).catch(()=>{});$("autosave").checked=true}}catch(e){err("Local storage unavailable: "+e.message)}})();
+(async()=>{try{await refreshProjects();const auto=localStorage.getItem("bracket-autosave")==="true";if(auto){const previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey;$("autosave").checked=true;await loadProject(previous,false).catch(e=>{if(e.message!=="No saved tournament for this project.")throw e;});}}catch(e){err("Could not restore the local tournament: "+e.message)}})();
 

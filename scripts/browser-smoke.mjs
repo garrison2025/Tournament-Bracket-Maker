@@ -12,7 +12,21 @@ try{
  await page.locator("#save").click();await page.waitForFunction(()=>document.querySelector("#status").textContent.includes("Saved locally"));
  const dl=page.waitForEvent("download");await page.locator("#json").click();assert.equal((await dl).suggestedFilename(),"tournament.json");
  await page.reload();await page.locator("#resume-local").click();await page.waitForFunction(()=>document.querySelector("#status").textContent.includes("restored"));assert.match(await page.locator("#summary").innerText(),/1 completed/);
- await page.locator('[data-view="standings"]').click();assert.match(await page.locator("#standings").innerText(),/Knockout tournament/);await page.locator('[data-view="schedule"]').click();await page.locator("#make-schedule").click();await page.locator("#schedule-results table").waitFor();assert.ok(await page.locator("#schedule-results table").count());assert.equal(await page.locator(".schedule-metrics>div").count(),3);const locked=page.locator("#schedule-results input[type=checkbox]").first();await locked.check();await page.locator("#make-schedule").click();await page.waitForFunction(()=>document.querySelector("#status").textContent==="Schedule planned.");assert.ok(await page.locator("#schedule-results input[type=checkbox]:checked").count());await page.locator("#autosave").check();await page.waitForFunction(()=>document.querySelector("#status").textContent.includes("Saved locally"));await page.reload();await page.waitForFunction(()=>document.querySelector("#status").textContent.includes("restored"));assert.match(await page.locator("#summary").innerText(),/1 completed/);
+ await page.locator('[data-view="standings"]').click();assert.match(await page.locator("#standings").innerText(),/Knockout tournament/);await page.locator('[data-view="schedule"]').click();await page.locator("#make-schedule").click();await page.locator("#schedule-results table").waitFor();assert.ok(await page.locator("#schedule-results table").count());assert.equal(await page.locator(".schedule-metrics>div").count(),3);const locked=page.locator("#schedule-results input[type=checkbox]").first();await locked.check();await page.locator("#make-schedule").click();await page.waitForFunction(()=>document.querySelector("#status").textContent==="Schedule planned.");assert.ok(await page.locator("#schedule-results input[type=checkbox]:checked").count());await page.locator("#autosave").check();await page.waitForFunction(()=>document.querySelector("#status").textContent.includes("Saved locally"));await page.waitForFunction(()=>document.querySelector("#project-state").dataset.state==="saved");
+ await page.reload();
+ try{await page.waitForFunction(()=>document.querySelector("#status").textContent.includes("restored"),undefined,{timeout:5000})}
+ catch(error){
+  console.log("Autosave restore state",await page.evaluate(()=>({
+   route:location.pathname,
+   auto:localStorage.getItem("bracket-autosave"),
+   key:localStorage.getItem("bracket-project:"+location.pathname),
+   status:document.querySelector("#status").textContent,
+   error:document.querySelector("#error").textContent,
+   editor:document.querySelector("main").classList.contains("editor-open")
+  })));
+  throw error;
+ }
+ assert.match(await page.locator("#summary").innerText(),/1 completed/);
  await page.locator("#print").click();await page.locator("#paper").selectOption("Letter");await page.locator("#print-blank").check();await page.locator("#print-preview").click();assert.ok(await page.locator("#print-output .print-sheet").count());assert.ok(!(await page.locator("#print-output").innerText()).includes("Team 1"));await page.getByRole("button",{name:"Close preview"}).click();assert.ok(!(await page.locator("#print-output").isVisible()));assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),true);await page.locator("#autosave").uncheck();
  await page.locator("#score-next").click();
  const previousMatch=await page.locator("#score-context").innerText();
