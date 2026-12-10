@@ -208,7 +208,7 @@ function openRosterTools(target){
  apply.onclick=()=>{try{requireEditable();const next=validateRoster(list);if(duplicateNames(next).length&&!confirm("Repeated names remain separate participants. Apply anyway?"))return;pendingDraw=null;target.value=next.join("\n");target.dispatchEvent(new Event("input",{bubbles:true}));if(target===names)count.value=next.length;dialog.close();}catch(e){errors.textContent=e.message}};
  cancel.onclick=()=>dialog.close();dialog.addEventListener("close",()=>{readToken++;dialog.remove();target.focus()},{once:true});renderList();dialog.showModal();
 }
-for(const [id,anchor] of [["wizard-names","wizard-fill"],["names","shuffle"]]){const button=el("button","CSV / seed order");button.type="button";button.id=id+"-tools";button.onclick=()=>openRosterTools($(id));$(anchor).after(button);}
+for(const [id,anchor] of [["wizard-names","wizard-fill"],["names","shuffle"]]){const button=el("button","CSV / seed order");button.type="button";button.id=id+"-tools";button.onclick=()=>openRosterTools($(id));$(anchor)?.after(button);}
 
 function randomSeed(){return crypto.getRandomValues(new Uint32Array(1))[0]}
 $("shuffle").onclick=()=>{try{const roster=names.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),entered=prompt("Enter an unsigned 32-bit draw seed (0–4294967295). Use the same original roster order and seed to reproduce.",String(randomSeed()));if(entered===null)return;const result=drawRoster(roster,parseDrawSeed(entered));pendingDraw=result.draw;names.value=result.names.join("\n");msg("Draw seed "+result.draw.seed+" · "+result.draw.version+". Generate to apply; editing the roster clears draw provenance.")}catch(e){err(e.message)}};
