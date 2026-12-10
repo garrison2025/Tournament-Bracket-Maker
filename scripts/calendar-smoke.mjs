@@ -1,0 +1,23 @@
+import {chromium} from "playwright";
+import assert from "node:assert/strict";
+import {spawn} from "node:child_process";
+import {readFile} from "node:fs/promises";
+const server=spawn("python3",["-m","http.server","4186","--directory","dist"],{stdio:"ignore"}),base="http://127.0.0.1:4186";let browser;
+const windows="2027-01-10,09:00,10:00\n2027-01-11,09:00,10:00";
+try{
+ for(let i=0;i<40;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,250))}
+ browser=await chromium.launch();
+ for(const width of [390,1440]){
+  const context=await browser.newContext({viewport:{width,height:900},acceptDownloads:true});
+  try{const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));await page.goto(base+"/round-robin/4-team/");await page.locator("#open-example").click();await page.locator('[data-view="schedule"]').click();
+   await page.getByText("Calendar dates & time zone",{exact:true}).click();await page.locator("#event-zone").fill("America/New_York");await page.locator("#event-windows").fill(windows);await page.locator("#rest").fill("0");await page.locator("#rest").press("Tab");
+   await page.locator("#make-schedule").click();await page.locator("#schedule-results table").waitFor();assert.equal(await page.locator("#schedule-results tr").count(),7);assert.match(await page.locator("#schedule-results table").innerText(),/11\/01\/2027/);
+   const downloading=page.waitForEvent("download");await page.locator("#csv").click();const csv=await readFile(await(await downloading).path(),"utf8");assert.match(csv,/America\/New_York/);assert.match(csv,/11\/01\/2027/);
+   await page.locator("#schedule-results input[type=checkbox]").first().check();await page.locator("#autosave").check();await page.waitForFunction(()=>document.querySelector("#project-state").dataset.state==="saved");
+   await page.reload();await page.waitForFunction(()=>document.querySelector("#status").textContent.includes("restored"));await page.locator('[data-view="schedule"]').click();assert.equal(await page.locator("#event-windows").inputValue(),windows);assert.equal(await page.locator("#event-zone").inputValue(),"America/New_York");
+   await page.locator("#make-schedule").click();await page.locator("#schedule-results table").waitFor();assert.equal(await page.locator("#schedule-results input:checked").count(),1);
+   if(!await page.locator("#event-zone").isVisible())await page.getByText("Calendar dates & time zone",{exact:true}).click();await page.locator("#event-zone").fill("UTC");await page.locator("#event-zone").press("Tab");await page.locator("#make-schedule").click();await page.waitForFunction(()=>document.querySelector("#error").textContent.includes("Unlock existing matches"));
+   assert.deepEqual(errors,[]);console.log("Dated scheduling and local settings restore",width,"passed")
+  }finally{await context.close()}
+ }
+}finally{await browser?.close();server.kill()}
