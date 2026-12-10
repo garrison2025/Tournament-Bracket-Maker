@@ -1,5 +1,3 @@
-# Tournament Bracket Maker
+# Tournament Bracket Maker (BracketLab preview)
 
-Browser-local tournament tools. Implementation based on the owner-approved V1.4 planning scope. This repository is public: private research metrics and raw keyword exports are not included. Preview builds must remain noindex until release gates and the production domain are approved.
-
-Development status: implementation in progress; no claim of production deployment or business GO.
+Zero runtime dependencies. Node 22: `npm test`, `npm run build`, `npm run preview` (Python 3). Cloudflare Pages build command `npm run build`, output `dist`. All 57 planned tool routes are deliberately noindex previews. See RELEASE.md for outstanding V1.4 requirements. No paid services or third-party tracking. Raw private research is not committed.
