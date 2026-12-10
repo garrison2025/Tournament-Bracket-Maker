@@ -28,7 +28,7 @@ function createTournament(names,mode="single-elimination",options={}){
  else if(mode==="round-robin"||mode==="league-schedule"){circle(ids,t.options.cycles===2?2:1,"League")}
  else if(mode==="3-game-guarantee"){if(ids.length<4)throw Error("At least four teams are required.");if(ids.length===6){t.groups=[[],[]];ids.forEach((id,i)=>t.groups[Math.floor(i/2)%2?1-i%2:i%2].push(id));t.groups.forEach((g,i)=>circle(g,1,"Group "+(i+1)))}else circle(ids,1,"Guaranteed round robin")}
  else if(mode==="swiss-system"){t.options.rounds=Math.min(ids.length-1,Math.max(1,Math.floor(Number(options.rounds)||3)));nextSwiss(t)}
- else if(mode==="group-stage"){const groups=Number(options.groups)||2;if(!Number.isInteger(groups)||groups<2||groups>8||ids.length<groups*2)throw Error("Choose 2–8 groups with at least two teams each.");t.groups=Array.from({length:groups},()=>[]);ids.forEach((id,i)=>{const r=Math.floor(i/groups),j=i%groups;t.groups[r%2?groups-1-j:j].push(id)});t.groups.forEach((g,i)=>circle(g,1,"Group "+(i+1)))}
+ else if(mode==="group-stage"){const groups=Number(options.groups)||2;if(!Number.isInteger(groups)||groups<2||groups>8||ids.length<groups*2)throw Error("Choose 2–8 groups with at least two teams each.");t.groups=Array.from({length:groups},()=>[]);const assignment=options.groupAssignment;if(assignment!==undefined){if(!Array.isArray(assignment)||assignment.length!==ids.length||assignment.some(x=>!Number.isInteger(x)||x<1||x>groups))throw Error("Assign each participant to a group number from 1 to "+groups+".");ids.forEach((id,i)=>t.groups[assignment[i]-1].push(id));if(t.groups.some(g=>g.length<2))throw Error("Every group requires at least two participants.");}else ids.forEach((id,i)=>{const r=Math.floor(i/groups),j=i%groups;t.groups[r%2?groups-1-j:j].push(id)});t.groups.forEach((g,i)=>circle(g,t.options.cycles===2?2:1,"Group "+(i+1)))}
  else throw Error("Unsupported format");return t
 }
 
@@ -53,7 +53,7 @@ function record(t,id,sa,sb,winnerOverride,{historical=false,kind}={}){
  let winner;if(winnerOverride!==undefined){if(![p.a,p.b].includes(winnerOverride))throw Error("Invalid winner");winner=winnerOverride;sa=null;sb=null}else{if(!Number.isFinite(sa)||!Number.isFinite(sb)||sa<0||sb<0)throw Error("Enter valid nonnegative scores.");if(sa===sb&&!league)throw Error("Elimination matches require a winner.");if(t.options.bestOf>1){const need=(t.options.bestOf+1)/2;if(!Number.isInteger(sa)||!Number.isInteger(sb)||Math.max(sa,sb)!==need||Math.min(sa,sb)>=need)throw Error("A best-of-"+t.options.bestOf+" series must end when one side reaches "+need+" game wins.");}winner=sa===sb?null:sa>sb?p.a:p.b}
  const old=m.result; m.result={a:p.a,b:p.b,sa,sb,winner,...(kind?{kind}:{})};let cleared=[];
  if(old&&JSON.stringify(old)!==JSON.stringify(m.result)){
-   if(m.stage.startsWith("Group ")&&t.groupLocked){const removed=t.matches.filter(q=>!q.stage.startsWith("Group "));cleared.push(...removed.map(q=>q.id));t.matches=t.matches.filter(q=>q.stage.startsWith("Group "));delete t.groupLocked;delete t.final;delete t.reset;delete t.tieOrders;for(const team of t.teams)delete team.stageWithdrawn;}
+   if(m.stage.startsWith("Group ")&&t.groupLocked){const removed=t.matches.filter(q=>!q.stage.startsWith("Group "));cleared.push(...removed.map(q=>q.id));t.matches=t.matches.filter(q=>q.stage.startsWith("Group "));delete t.groupLocked;delete t.final;delete t.reset;delete t.tieOrders;delete t.playoffSeedOrder;delete t.avoidSameGroup;for(const team of t.teams)delete team.stageWithdrawn;}
    if(t.mode==="swiss-system"){const removed=t.matches.filter(q=>q.round>m.round);cleared.push(...removed.map(q=>q.id));t.matches=t.matches.filter(q=>q.round<=m.round);t.swissByeRounds=(t.swissByeRounds||[]).filter(x=>x.round<=m.round);t.swissByes=t.swissByeRounds.map(x=>x.id);t.swissRounds=(t.swissRounds||[]).filter(x=>x.round<=m.round);if(t.swissRounds.length)delete t.swissRounds.at(-1).closedWithdrawnIds;for(const q of t.matches)if(q.round===m.round)delete q.withdrawalClosed;}
  }
  const after=resolve(t);for(const q of t.matches){if(q.id===id||!q.result)continue;const v=after.get(q.id);if(!validRecorded(v)){q.result=null;cleared.push(q.id)}}return cleared
@@ -68,7 +68,7 @@ function reopenGroups(t){
  if(!["group-stage","3-game-guarantee"].includes(t.mode)||!t.groupLocked)throw Error("No locked group stage.");
  const removed=t.matches.filter(m=>!m.stage.startsWith("Group ")).map(m=>m.id);
  t.matches=t.matches.filter(m=>m.stage.startsWith("Group "));
- for(const k of ["groupLocked","final","reset","tieOrders","qualifiers","playoffFormat"])delete t[k];
+ for(const k of ["groupLocked","final","reset","tieOrders","qualifiers","playoffFormat","playoffSeedOrder","avoidSameGroup"])delete t[k];
  for(const team of t.teams)delete team.stageWithdrawn;
  return removed;
 }
@@ -275,24 +275,43 @@ function schedule(t,courts=2,duration=30,rest=15,options={}){
  validateSchedule(t,out,courts,duration,rest,options);
  return {slots:out,unscheduled:t.matches.filter(m=>["pending","conditional"].includes(state.get(m.id).state)).length+omitted.length,omitted}
 }
-function advanceGroups(t,qualifiers=2,format="single-elimination",tieOrders={}){
+// Reassign second-side first-round seeds only within their original qualification tier.
+// Deterministic bipartite matching preserves all first-side seeds, tier counts and byes.
+function avoidGroupRematches(ids,groups,qualifiers){
+ const groupOf=new Map(groups.flatMap((g,i)=>g.map(id=>[id,i]))),tier=Math.floor(ids.length/qualifiers);
+ let size=2;while(size<ids.length)size*=2;
+ const slots=seedSlots(size),pairs=[];
+ for(let i=0;i<slots.length;i+=2){const a=slots[i]-1,b=slots[i+1]-1;if(a<ids.length&&b<ids.length)pairs.push([a,b]);}
+ const result=ids.slice(),tiers=new Map();
+ for(const pair of pairs){const key=Math.floor(pair[1]/tier);if(!tiers.has(key))tiers.set(key,[]);tiers.get(key).push(pair);}
+ for(const bucket of tiers.values()){
+  const owner=new Map();
+  function assign(index,seen){const [a,b]=bucket[index];const pool=[b,...bucket.map(p=>p[1]).filter(x=>x!==b)];for(const candidate of pool){if(seen.has(candidate)||groupOf.get(ids[a])===groupOf.get(ids[candidate]))continue;seen.add(candidate);if(!owner.has(candidate)||assign(owner.get(candidate),seen)){owner.set(candidate,index);return true;}}return false;}
+  for(let i=0;i<bucket.length;i++)if(!assign(i,new Set()))throw Error("Cannot avoid all first-round same-group pairings within fixed qualification tiers. Change qualifiers or explicitly allow the standard seed order.");
+  for(const [source,index] of owner)result[bucket[index][1]]=ids[source];
+ }
+ return result;
+}
+function advanceGroups(t,qualifiers=2,format="single-elimination",tieOrders={},config={}){
  if(!t.groups||t.groupLocked)throw Error("No unfinished group stage.");
  if(t.matches.some(m=>!terminal(resolve(t).get(m.id))))throw Error("Complete all group matches first.");
  const ranks=t.groups.map((g,i)=>standings(t,"Group "+(i+1)).filter(x=>g.includes(x.id)&&!x.withdrawn));
  const equal=(a,b)=>a&&b&&a.rank===b.rank;
  for(const g of ranks){for(let i=0;i<g.length;){let j=i+1;while(j<g.length&&equal(g[i],g[j]))j++;if(j-i>1){const ids=g.slice(i,j).map(x=>x.id),key=ids.slice().sort().join("|"),order=tieOrders[key];if(!Array.isArray(order)||order.length!==ids.length||new Set(order).size!==ids.length||order.some(id=>!ids.includes(id)))throw Error("Resolve tied teams explicitly: "+ids.join(", "));g.splice(i,j-i,...order.map(id=>g.find(x=>x.id===id)));}i=j;}}
- t.tieOrders=structuredClone(tieOrders);
- if(t.mode==="3-game-guarantee"){if(ranks.length!==2)throw Error("Expected two placement groups.");const pairs=Math.min(ranks[0].length,ranks[1].length);if(!pairs)throw Error("No eligible cross-group placement pairing.");const first=t.matches.length;for(let i=0;i<pairs;i++)t.matches.push({id:"M"+(t.matches.length+1),a:ranks[0][i].id,b:ranks[1][i].id,stage:"Placement "+(2*i+1)+"–"+(2*i+2),round:1,conditional:false,result:null});t.final=t.matches[first].id;t.groupLocked=true;return}
+ if(config.avoidSameGroup!==undefined&&typeof config.avoidSameGroup!=="boolean")throw Error("Invalid rematch policy.");
+ if(t.mode==="3-game-guarantee"){if(ranks.length!==2)throw Error("Expected two placement groups.");const pairs=Math.min(ranks[0].length,ranks[1].length);if(!pairs)throw Error("No eligible cross-group placement pairing.");t.tieOrders=structuredClone(tieOrders);const first=t.matches.length;for(let i=0;i<pairs;i++)t.matches.push({id:"M"+(t.matches.length+1),a:ranks[0][i].id,b:ranks[1][i].id,stage:"Placement "+(2*i+1)+"–"+(2*i+2),round:1,conditional:false,result:null});t.final=t.matches[first].id;t.groupLocked=true;return}
  if(!Number.isInteger(qualifiers)||qualifiers<1||ranks.some(g=>g.length<qualifiers))throw Error("Invalid number of qualifiers.");
  if(ranks.length*qualifiers<2)throw Error("At least two qualifiers are required.");
- const ids=[];for(let i=0;i<qualifiers;i++){for(const g of (i%2?[...ranks].reverse():ranks))ids.push(g[i].id)}
+ let ids=[];for(let i=0;i<qualifiers;i++){for(const g of (i%2?[...ranks].reverse():ranks))ids.push(g[i].id)}
  // In the common two-group/top-two case, explicitly seed A1 vs B2 and B1 vs A2.
  if(ranks.length===2&&qualifiers===2)ids.splice(0,ids.length,ranks[0][0].id,ranks[1][0].id,ranks[0][1].id,ranks[1][1].id);
  if(!["single-elimination","double-elimination"].includes(format))throw Error("Invalid playoff format.");
+ if(config.avoidSameGroup===true)ids=avoidGroupRematches(ids,t.groups,qualifiers);
  const playoff=createTournament(ids.map(id=>t.teams.find(x=>x.id===id).name),format), offset=t.matches.length;
  const mapping=new Map(playoff.teams.map((x,i)=>[x.id,ids[i]]));const matchId=id=>"M"+(Number(id.slice(1))+offset);
  const ref=x=>x===null?null:typeof x==="string"?mapping.get(x):{id:matchId(x.id),out:x.out};
  for(const m of playoff.matches)t.matches.push({...m,id:matchId(m.id),a:ref(m.a),b:ref(m.b)});
+ t.tieOrders=structuredClone(tieOrders);t.playoffSeedOrder=ids.slice();t.avoidSameGroup=config.avoidSameGroup===true;
  t.final=matchId(playoff.final);if(playoff.reset)t.reset=matchId(playoff.reset);t.groupLocked=true;t.qualifiers=qualifiers;t.playoffFormat=format;
 }
 function canFinalize(t){
