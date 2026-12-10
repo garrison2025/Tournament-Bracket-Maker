@@ -3,6 +3,8 @@ import {diagram,csv,label,printTiles,needsNameKey} from "./export.mjs";
 import * as storage from "./storage.mjs";
 import {drawRoster,validateDraw,parseDrawSeed} from "./draw.mjs";
 import {parseRosterCSV,rosterColumn,validateRoster,duplicateNames,moveSeed} from "./roster.mjs";
+import {makeSnapshot,encodeSnapshot,blankSetup} from "./snapshot.mjs";
+import {initOffline} from "./offline.mjs";
 import {appendEvent,readHistory} from "./history.mjs";
 import {formatPlan} from "./format-plan.mjs";
 import {palette as P} from "./theme.mjs";
@@ -12,7 +14,7 @@ let t,undo=[],redo=[],view="bracket",zoom=1,selectedMatch=null,canvasTheme="ligh
 const pageSize=24;
 let matchPage=0, editVersion=0,eventHistory=[],pendingDraw=null;let scheduleFilter={team:"",court:"",round:""};
 const scheduleFields=["courts","duration","rest","referees","schedule-limit","blackouts","event-zone","event-windows","participant-unavailable","court-travel"];
-const pageKey=location.pathname;let key=pageKey;
+const pageKey=location.pathname;let key=pageKey,remoteRevision=0,syncCheck=0;let projectChannel=null;try{if(typeof BroadcastChannel==="function")projectChannel=new BroadcastChannel("bracketlab-project-revisions-v1")}catch{}
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)"),motionRuns=new WeakMap(),motionCurve="cubic-bezier(.2,.8,.2,1)";
 let previousFrame=null,previousPlan=null;
 function animateUI(node,frames,duration=220,kind="transition",delay=0){
@@ -387,7 +389,15 @@ $("cancel-schedule").onclick=()=>{stopSchedule();$("schedule-feedback").textCont
 $("unlock-all").onclick=()=>{if(t?.finalizedAt||archiveBusy)return;stopSchedule();logEvent("unlock-all",null,null,locks.map(l=>l.id));locks=[];slots=[];lastSchedule=null;render();markDirty();msg("All schedule locks released.")};
 $("svg").onclick=()=>{try{download(diagram(t),"bracket.svg","image/svg+xml")}catch(e){err(e.message)}};
 $("png").onclick=()=>{let url;try{url=URL.createObjectURL(new Blob([diagram(t)],{type:"image/svg+xml"}));const im=new Image();im.onload=()=>{try{if(im.width*im.height>16000000)throw Error("Use SVG for large diagrams.");const c=document.createElement("canvas");c.width=im.width;c.height=im.height;c.getContext("2d").drawImage(im,0,0);c.toBlob(b=>b?download(b,"bracket.png","image/png"):err("PNG unavailable."),"image/png")}catch(e){err(e.message)}finally{URL.revokeObjectURL(url)}};im.onerror=()=>{URL.revokeObjectURL(url);err("PNG rendering failed.")};im.src=url}catch(e){err(e.message)}};
-$("csv").onclick=()=>{try{download(csv(t,slots,slots.length?currentCalendar():null),"matches.csv","text/csv;charset=utf-8")}catch(e){err(e.message)}};$("json").onclick=()=>download(JSON.stringify(snapshot()),"tournament.json","application/json");const printRoot=el("div");printRoot.id="print-output";printRoot.hidden=true;document.body.append(printRoot);const printToolbar=el("div",undefined,"print-toolbar");const backPrint=el("button","Close preview"),printAgain=el("button","Print / Save PDF");printToolbar.append(el("strong","Print preview"),backPrint,printAgain);backPrint.onclick=()=>{printRoot.hidden=true;$("print").focus({preventScroll:true});$("print").scrollIntoView({block:"center",behavior:"auto"})};printAgain.onclick=()=>$("print-now").click();
+$("csv").onclick=()=>{try{download(csv(t,slots,slots.length?currentCalendar():null),"matches.csv","text/csv;charset=utf-8")}catch(e){err(e.message)}};$("json").onclick=()=>download(JSON.stringify(snapshot()),"tournament.json","application/json");
+$("share-setup").onclick=()=>{try{download(JSON.stringify(blankSetup(t)),"blank-tournament-setup.json","application/json");msg("Anonymous setup exported. Import it on another device to create a new event without real names or results.");}catch(e){err(e.message)}};
+$("share-snapshot").onclick=()=>{try{
+ if(!confirm("Create a read-only snapshot link containing your tournament name, participant names and scores? Anyone with the link can read or forward them. It is not encrypted or access-controlled. Use an anonymous setup or file export instead if needed."))return;
+ const fragment=encodeSnapshot(makeSnapshot(t)),link=location.origin+"/snapshot/"+fragment;
+ const dialog=$("share-dialog");$("share-url").value=link;$("share-size").textContent=link.length+" characters · Fixed snapshot, not live.";dialog.showModal();$("share-url").focus();$("share-url").select();
+ }catch(e){err(e.message)}};
+$("copy-share").onclick=async()=>{try{await navigator.clipboard.writeText($("share-url").value);$("share-size").textContent="Link copied. Review before sending.";}catch{$("share-url").focus();$("share-url").select();$("share-size").textContent="Select and copy the link manually.";}};
+$("share-dialog").addEventListener("close",()=>{$("share-url").value="";});const printRoot=el("div");printRoot.id="print-output";printRoot.hidden=true;document.body.append(printRoot);const printToolbar=el("div",undefined,"print-toolbar");const backPrint=el("button","Close preview"),printAgain=el("button","Print / Save PDF");printToolbar.append(el("strong","Print preview"),backPrint,printAgain);backPrint.onclick=()=>{printRoot.hidden=true;$("print").focus({preventScroll:true});$("print").scrollIntoView({block:"center",behavior:"auto"})};printAgain.onclick=()=>$("print-now").click();
 $("print-layout").append(new Option("Filtered schedule","schedule"),new Option("Standings","standings"));
 function preparePrint(){const paper=$("paper").value,orientation=$("orientation").value,layout=$("print-layout").value,blank=$("print-blank").checked;printRoot.replaceChildren();document.getElementById("paper-rule")?.remove();const style=el("style");style.id="paper-rule";style.textContent="@page {size: "+paper+" "+orientation+"; margin: 10mm;}";document.head.append(style);
  if(layout==="schedule"||layout==="standings"){
@@ -472,18 +482,37 @@ $("reopen-event").onclick=async()=>{try{
  if(!confirm("Reopen this tournament? A separate locked copy of the completed event will be saved first. If saving fails, the event stays locked."))return;
  archiveBusy=true;renderEventLock();showSaveState();
  const data=structuredClone(snapshot()),archiveKey="project:Completed "+t.finalizedAt+" "+crypto.getRandomValues(new Uint32Array(1))[0].toString(16);
- await storage.save(archiveKey,data,0);
+ const archivedRevision=await storage.save(archiveKey,data,0);announceRevision(archiveKey,archivedRevision);
  delete t.finalizedAt;undo=[];redo=[];logEvent("reopen-event");markDirty();msg("Tournament reopened. The completed version is available in Local projects.");
  await refreshProjects().catch(()=>{});
  }catch(e){err("Could not archive completed version: "+e.message);}
  finally{archiveBusy=false;render();showSaveState();flushPendingSave();}
 };
+function announceRevision(projectKey,rev){try{projectChannel?.postMessage({key:projectKey,revision:rev})}catch{}}
+function showRevisionNotice(){
+ const node=$("remote-revision"),stale=remoteRevision>revision;
+ node.hidden=!stale;$("remote-revision-text").textContent=stale?(dirty?"Another tab saved a newer version. Your edits remain local. Export JSON or save a new project before refreshing.":"A newer saved version is available in another tab."):"";
+ $("refresh-remote").disabled=saveBusy||projectLoading||archiveBusy;
+}
+async function checkRevision(){
+ const token=++syncCheck,target=key;try{const saved=await storage.load(target);
+ if(token!==syncCheck||target!==key||!saved||saved.revision<=revision)return;
+ remoteRevision=Math.max(remoteRevision,saved.revision);showRevisionNotice();
+ if(!dirty&&!saveBusy&&!projectLoading&&!archiveBusy&&document.body.classList.contains("presentation")&&!document.querySelector("dialog[open]")){
+  const priorView=view;await loadProject(target,false);setView(priorView);
+ }
+ }catch(e){console.warn("Local revision check failed:",e.message)}
+}
+if(projectChannel)projectChannel.onmessage=e=>{const d=e.data;if(!d||typeof d.key!=="string"||!Number.isSafeInteger(d.revision)||d.revision<1)return;if(d.key===key&&d.revision>revision)checkRevision();else refreshProjects().catch(()=>{});};
+window.addEventListener("focus",checkRevision);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkRevision()});
+$("refresh-remote").onclick=async()=>{try{await loadProject(key)}catch(e){err(e.message)}};
 function showSaveState(){
  const status=$("project-state");
  const busy=saveBusy||projectLoading||archiveBusy;for(const id of ["save","quick-save","load","new-project","projects","resume-local"])$(id).disabled=busy;
  const state=saveBusy?"Saving…":dirty?"Unsaved changes":revision?"Saved locally":"Local workspace";
  status.dataset.state=saveBusy?"saving":dirty?"dirty":revision?"saved":"local";
- status.textContent=key.startsWith("project:")?key.slice(8)+" · "+state:state;
+ status.textContent=key.startsWith("project:")?key.slice(8)+" · "+state:state;showRevisionNotice();
 }
 async function refreshProjects(){
  const rows=await storage.list(),picker=$("projects");
@@ -514,6 +543,7 @@ async function persist(target=key){
   const next=await storage.save(target,data,expected);
   key=target;
   revision=next;
+  remoteRevision=0;announceRevision(target,next);
   if(editVersion===version)dirty=false;
   rememberProject();
   err("");
@@ -522,7 +552,7 @@ async function persist(target=key){
   if(target===key){
    $("autosave").checked=false;
    try{localStorage.setItem("bracket-autosave","false")}catch{}
-   err(e.message+" Auto-save paused. Export JSON to keep a copy.");
+   err(e.message+" Auto-save paused. Export JSON to keep a copy.");await checkRevision();
   }else{
    err(e.message);
   }
@@ -560,7 +590,7 @@ async function loadProject(target,ask=true){
   redo=[];
   t=next;eventHistory=history;
   key=target;
-  revision=x.revision;
+  revision=x.revision;remoteRevision=0;
   dirty=false;
   rememberProject();
   invalidateSchedule();
@@ -674,3 +704,5 @@ window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.return
  finally{await refreshProjects().catch(e=>console.warn("Could not list saved projects:",e.message));showSaveState()}
 })();
 
+
+initOffline();

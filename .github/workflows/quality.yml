@@ -56,6 +56,12 @@ jobs:
         if: always()
       - run: node scripts/isolation-smoke.mjs
         if: always()
+      - run: node scripts/offline-smoke.mjs
+        if: always()
+      - run: node scripts/project-sync-smoke.mjs
+        if: always()
+      - run: node scripts/snapshot-smoke.mjs
+        if: always()
       - run: node scripts/roster-smoke.mjs
         if: always()
       - run: node scripts/event-lock-smoke.mjs
