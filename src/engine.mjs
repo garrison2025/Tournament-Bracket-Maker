@@ -32,7 +32,7 @@ function createTournament(names,mode="single-elimination",options={}){
 function resolve(t){
  const out=new Map();for(const m of t.matches){const get=x=>x===null?null:typeof x==="string"?x:out.get(x.id)?.[x.out];let a=get(m.a),b=get(m.b);
  if(m.conditional){const f=out.get(t.final);if(!f||f.winner===undefined){out.set(m.id,{a:undefined,b:undefined,state:"conditional"});continue}if(f.winner===f.a){out.set(m.id,{a:null,b:null,winner:f.winner,loser:null,state:"not needed"});continue}}
- let x={a,b,state:"pending",winner:undefined,loser:undefined};if(a!==undefined&&b!==undefined){if(a===null||b===null)x={...x,state:"bye",winner:a??b,loser:null};else if(m.result&&m.result.a===a&&m.result.b===b){const r=m.result;x={...x,state:"completed",winner:r.winner,loser:r.winner===null?null:r.winner===a?b:a}}else x.state="ready"}out.set(m.id,x)}return out
+ let x={a,b,state:"pending",winner:undefined,loser:undefined};if(a!==undefined&&b!==undefined){if(a===null||b===null)x={...x,state:"bye",winner:a??b,loser:null};else if(m.canceled){x={...x,state:"canceled",winner:null,loser:null}}else if(m.result&&m.result.a===a&&m.result.b===b){const r=m.result;x={...x,state:"completed",winner:r.winner,loser:r.winner===null?null:r.winner===a?b:a}}else x.state="ready"}out.set(m.id,x)}return out
 }
 
 function record(t,id,sa,sb,winnerOverride){
@@ -47,6 +47,13 @@ function record(t,id,sa,sb,winnerOverride){
  const after=resolve(t);for(const q of t.matches){if(q.id===id||!q.result)continue;const v=after.get(q.id);if(v.state!=="completed"){q.result=null;cleared.push(q.id)}}return cleared
 }
 
+// Cancellation is deliberately restricted to standalone league formats: no unresolved downstream dependency.
+function setCanceled(t,id,canceled=true){
+ if(!["round-robin","league-schedule"].includes(t.mode))throw Error("Cancellation is supported for standalone league matches only. Use a scoreless winner for a knockout walkover.");
+ const m=t.matches.find(x=>x.id===id);if(!m||m.stage!=="League")throw Error("Unknown league match.");
+ if(canceled){if(m.result)throw Error("Clear the recorded result before canceling this match.");m.canceled=true;}else delete m.canceled;
+}
+function clearLeagueResult(t,id){if(!["round-robin","league-schedule"].includes(t.mode))throw Error("Clear is supported for standalone league matches.");const m=t.matches.find(x=>x.id===id);if(!m||m.stage!=="League")throw Error("Unknown league match.");m.result=null;}
 function standings(t,stage){const rows=t.teams.map(x=>({id:x.id,name:x.name,played:0,wins:0,draws:0,losses:0,for:0,against:0,points:0}));const by=new Map(rows.map(x=>[x.id,x]));const state=resolve(t);for(const m of t.matches){if(stage&&m.stage!==stage)continue;if(!(m.stage==="League"||m.stage==="Swiss"||m.stage==="Guaranteed round robin"||m.stage.startsWith("Group ")))continue;if(state.get(m.id).state!=="completed")continue;const r=m.result,a=by.get(r.a),b=by.get(r.b);a.played++;b.played++;if(r.sa!==null){a.for+=r.sa;a.against+=r.sb;b.for+=r.sb;b.against+=r.sa}if(r.winner===null){a.draws++;b.draws++}else{const w=by.get(r.winner),l=w===a?b:a;w.wins++;l.losses++}}
  for(const r of rows){r.byes=(t.swissByeRounds||[]).filter(x=>x.id===r.id).length;r.points=r.wins*t.options.win+r.draws*t.options.draw+r.losses*t.options.loss+r.byes*t.options.win;r.diff=r.for-r.against}return rows.sort((a,b)=>b.points-a.points||b.diff-a.diff||b.wins-a.wins||a.id.localeCompare(b.id))
 }
@@ -101,4 +108,4 @@ function advanceGroups(t,qualifiers=2,format="single-elimination",tieOrders={}){
  for(const m of playoff.matches)t.matches.push({...m,id:matchId(m.id),a:ref(m.a),b:ref(m.b)});
  t.final=matchId(playoff.final);if(playoff.reset)t.reset=matchId(playoff.reset);t.groupLocked=true;t.qualifiers=qualifiers;t.playoffFormat=format;
 }
-export { seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule, advanceGroups };
+export { seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule, advanceGroups, setCanceled, clearLeagueResult };
