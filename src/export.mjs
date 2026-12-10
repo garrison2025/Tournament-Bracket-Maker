@@ -3,10 +3,13 @@ import {palette as P} from "./theme.mjs";
 import {calendarTime} from "./calendar.mjs";
 export const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function label(t,id){return id===null?"BYE":id===undefined?"TBD":t.teams.find(x=>x.id===id)?.name||"TBD"}
-// Conservative display-width estimate; nested SVG viewports additionally prevent text collision.
+// Width estimates are bounded using SVG textLength; grapheme clusters stay intact.
+const segmenter=typeof Intl.Segmenter==="function"?new Intl.Segmenter(undefined,{granularity:"grapheme"}):null;
+const graphemes=value=>segmenter?Array.from(segmenter.segment(String(value)),x=>x.segment):Array.from(String(value));
+const glyphWidth=(s,size)=>/^[ilI.,' :|!]$/.test(s)?size*.38:/^[a-z0-9]$/.test(s)?size*.64:/^[A-Z]$/.test(s)?size*.8:size*1.1;
+const textWidth=(value,size)=>graphemes(value).reduce((n,s)=>n+glyphWidth(s,size),0);
 function fitText(value,pixels,size=13){
- const parts=typeof Intl.Segmenter==="function"?Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(String(value)),x=>x.segment):Array.from(String(value));
- const width=s=>/^[ilI.,' :|!]$/.test(s)?size*.38:/^[a-z0-9]$/.test(s)?size*.64:/^[A-Z]$/.test(s)?size*.8:size*1.1;
+ const parts=graphemes(value),width=s=>glyphWidth(s,size);
  let used=0,i=0;for(;i<parts.length;i++){if(used+width(parts[i])>pixels)break;used+=width(parts[i]);}if(i===parts.length)return String(value);
  while(i>0&&used+size>pixels){used-=width(parts[--i]);}return parts.slice(0,i).join("")+"…";
 }
@@ -54,7 +57,8 @@ export function diagram(t,{blank=false,interactive=false,theme="light",layout="s
  if(win)boxes+='<rect x="'+(x+1)+'" y="'+(yy+1)+'" width="'+(W-2)+'" height="31" rx="5" fill="'+color.win+'"/><rect x="'+(x+1)+'" y="'+(yy+3)+'" width="3" height="27" rx="1.5" fill="'+color.confirmed+'"/>';
  const seed=blank||compact?"":id==null?"–":id.replace(/^T/,"");if(seed)boxes+='<rect x="'+(x+9)+'" y="'+(yy+7)+'" width="20" height="19" rx="4" fill="'+color.seed+'"/><text x="'+(x+19)+'" y="'+(yy+20)+'" font-size="10" font-weight="700" text-anchor="middle" fill="'+color.muted+'">'+esc(seed)+'</text>';
  const full=nm(id,i?m.b:m.a),font=preview?14:13,left=blank||compact?10:37,reserve=compact&&!preview?38:44,space=Math.max(20,W-left-reserve);
- boxes+='<svg x="'+(x+left)+'" y="'+yy+'" width="'+space+'" height="31" overflow="hidden"><title>'+esc(full)+'</title><text x="0" y="21" font-size="'+font+'" font-weight="'+(win?"700":"500")+'" fill="'+(win?color.winInk:id==null&&!blank?color.muted:color.ink)+'">'+esc(fitText(full,space,font))+'</text></svg>';
+ const short=fitText(full,space,font),length=Math.max(1,Math.min(space,textWidth(short,font)));
+ boxes+='<text x="'+(x+left)+'" y="'+(yy+21)+'" font-size="'+font+'" textLength="'+length.toFixed(2)+'" lengthAdjust="spacingAndGlyphs" font-weight="'+(win?"700":"500")+'" fill="'+(win?color.winInk:id==null&&!blank?color.muted:color.ink)+'">'+esc(short)+'</text>';
  if(compact&&!preview){const scoreBg=dark?P.darkSeed:P.subtle;boxes+='<rect x="'+(x+W-33)+'" y="'+(yy+1)+'" width="32" height="30" rx="3" fill="'+(win?color.win:scoreBg)+'"/><text x="'+(x+W-17)+'" y="'+(yy+20)+'" font-size="13" font-weight="700" text-anchor="middle" fill="'+color.ink+'">'+esc(fitText(score===null||score===undefined||score===""?"–":score,29))+'</text>'}else if(score!==null&&score!==undefined&&score!=="")boxes+='<text x="'+(x+W-11)+'" y="'+(yy+21)+'" text-anchor="end" font-size="13" font-weight="700" fill="'+color.ink+'">'+esc(fitText(score,37))+'</text>'});
  boxes+='<path d="M'+(x+1)+' '+(y+band+(compact?31:33))+'h'+(W-2)+'" stroke="'+color.border+'" opacity=".7"/>'+(interactive?"":'<text x="'+x+'" y="'+(y-6)+'" font-size="10" font-weight="700" fill="'+(live?color.ready:color.muted)+'">'+esc(m.id+(status?" · "+status:""))+'</text>')+'</g>';
  }

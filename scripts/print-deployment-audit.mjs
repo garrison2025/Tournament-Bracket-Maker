@@ -14,7 +14,7 @@ try{
  {name:"a4-landscape-fit",route:"/single-elimination/8-team/",paper:"A4",orientation:"landscape",layout:"fit",blank:false,size:[841.89,595.28]},
  {name:"letter-portrait-blank",route:"/double-elimination/6-team/",paper:"Letter",orientation:"portrait",layout:"tiles",blank:true,size:[612,792]},
  {name:"a3-landscape-matches",route:"/round-robin/",paper:"A3",orientation:"landscape",layout:"matches",blank:false,size:[1190.55,841.89]},
- {name:"letter-long-names-64",route:"/double-elimination/64-team/",paper:"Letter",orientation:"landscape",layout:"tiles",blank:false,size:[792,612],long:true}
+ {name:"letter-long-names-64",route:"/double-elimination/",paper:"Letter",orientation:"landscape",layout:"tiles",blank:false,size:[792,612],long:true}
  ]){
  const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:"reduce"});try{
   await page.goto(base+scenario.route);await page.locator("#plan-metrics strong").first().waitFor();if(scenario.long){const names=Array.from({length:64},(_,i)=>"Team "+(i+1)+" LONG-ROSTER-KEY "+ "W".repeat(58));await page.locator("#wizard-names").fill(names.join("\n"));for(let i=0;i<4;i++)await page.locator("#wizard-next").click();}else await page.locator("#open-example").click();
