@@ -72,3 +72,6 @@ Previous browser job passed; obsolete fixed-color unit test failed. Corrected as
 
 ## Management UI refinement
 Added live next-match action and mobile round progress; improved scoring controls without changing engine or theme. Latest CI and production verification pending.
+
+## Complex-board navigation polish
+Previous complete CI passed. Added direct diagram controls, compact automatic-bye rows, and responsive editor actions. Added geometry and browser regressions. Current commit not yet verified.

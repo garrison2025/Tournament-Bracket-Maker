@@ -63,3 +63,6 @@ Run 48485258555 browser job passed (21 route/width captures, three browsers and 
 
 ## Tournament management polish
 The Copper & Clay palette remains fixed. Added a live next-match command based on resolved engine state (not a guessed match), action opens the real score dialog and aligns the mobile round sheet, champion state when the engine supplies a winner, per-round completion counters, clearer mobile score blocks and larger numeric score fields. Existing motion and undo/redo preserved. Updated motion test to exercise next-match workflow and verify next opponent pair changes. Latest browser regression pending.
+
+## Complex-board and mobile layout refinement
+Run 48486442807 fully passed; inspected real double-elimination desktop/mobile captures in artifact 16372804169. Mobile edit button wrapped to four lines, Schedule tab clipped and BYE occupied a full scoring card. Reflowed mobile history into two compact rows; compact Tools label restores space to all tabs; automatic byes now compact non-action rows preserving canonical order. Added direct native round selector and zoom/fit controls above diagram, preserve viewport center during zoom; mobile exposes controls only in full-diagram mode. Existing tool menu retained. Added real mobile action-height/tab-overflow gate and browser interaction regression. Latest CI and rendered quality pending.
