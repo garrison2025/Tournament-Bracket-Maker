@@ -5,3 +5,5 @@ assert.ok(!(await readdir("dist-public/assets")).some(x=>x.endsWith(".mjs")));fo
 console.log("57 public/app route pairs; no application code or roster fields in public output; isolated headers and noindex verified");
 
 for(const out of ['dist-public','dist-app'])for(const name of ['privacy','about','terms']){const h=await readFile(out+'/'+name+'/index.html','utf8');assert.ok(h.includes('content="noindex,follow"'));assert.ok(h.includes('<h1>'));assert.ok(h.includes('<h2>'));}for(const out of ['dist-public','dist-app'])assert.ok(!(await readdir(out)).includes('contact'),'Unapproved contact must not be published');
+
+assert.ok(!(await readdir("dist-public")).includes("sw.js"));assert.ok((await readdir("dist-app")).includes("sw.js"));assert.ok(!(await readdir("dist-public/assets")).includes("offline.mjs"));assert.ok((await readFile("dist-app/sw.js","utf8")).includes("SHA-256"));console.log("Offline worker restricted to application build");
