@@ -23,7 +23,7 @@ try{
   await page.evaluate(()=>{window.print=()=>{window.__printInvoked=document.body.classList.contains("printing")};document.querySelector("#print-now").click()});
   assert.ok(await page.evaluate(()=>window.__printInvoked));
   await page.evaluate(()=>document.body.classList.add("printing"));await page.emulateMedia({media:"print"});
-  const file=dest+"/"+scenario.name+".pdf";await page.pdf({path:file,preferCSSPageSize:true,printBackground:true});
+  const dimensions=await page.locator("#print-output .print-sheet").evaluateAll(nodes=>nodes.map(n=>({height:n.getBoundingClientRect().height,drawing:n.querySelector(".print-drawing")?.getBoundingClientRect().height??null})));console.log("Print layout heights",scenario.name,JSON.stringify(dimensions));const file=dest+"/"+scenario.name+".pdf";await page.pdf({path:file,preferCSSPageSize:true,printBackground:true});
   const info=execFileSync("pdfinfo",[file],{encoding:"utf8"}),actual=Number(info.match(/^Pages:\s+(\d+)/m)?.[1]),size=info.match(/^Page size:\s+([\d.]+) x ([\d.]+) pts/m);
   const content=execFileSync("pdftotext",[file,"-"],{encoding:"utf8"});const sizeOK=!!size&&Math.abs(Number(size[1])-scenario.size[0])<2&&Math.abs(Number(size[2])-scenario.size[1])<2;
   const textOK=content.includes("Tournament")&&(scenario.blank?!/Team \d+/.test(content):/Team \d+/.test(content))&&(!scenario.long||content.includes("LONG-ROSTER-KEY")&&content.includes("participant name key"))&&!content.includes("Close preview")&&!content.includes("BracketLab home");

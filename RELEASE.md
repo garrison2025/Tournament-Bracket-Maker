@@ -118,3 +118,5 @@ Independent final-stage withdrawal/restoration preserves locked group results an
 
 ## Print and long-name candidate
 SVG labels use width-aware abbreviation and bounded SVG text lengths, with original names in accessible titles. Long names get full participant key pages in nonblank diagram prints; match tables wrap names and use shorter page batches. Tiled output selects gaps where possible and adds enough overlap to retain a whole match card on at least one page. Added 64-participant geometry tests and a real browser-generated Letter PDF long-roster scenario. Browser PDF output is not a direct PDF download. Physical printer validation remains outstanding.
+
+Print audit reproduced 64-team Letter landscape overflow: 40 planned / 68 PDF pages; three smaller scenarios passed. This correction assigns explicit physical width and height to SVG drawings with an extra 10mm reserve for page headings, prevents intra-sheet splitting and records sheet dimensions. Verification remains required.
