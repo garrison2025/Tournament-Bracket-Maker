@@ -1,0 +1,3 @@
+# Roster tools
+
+Local comma CSV, quoted values, escaped quotes, BOM/Unicode and CRLF/LF. Select header handling and name column after viewing first six rows; empty names skipped, multiline names rejected (one name per line), 2–64 names, max 100 characters each. No external uploads; draft changes only after Apply. Manual up/down moves define seeded list order. Undo up to 30 draft changes; batch numbering prefixes ordered seed numbers; duplicates warn and remain distinct IDs. Existing event changes still use explicit generation confirmation. Draft changes clear random draw provenance; regenerated tournaments assign fresh IDs. CSV delimiter is comma only, not spreadsheet XLSX.
