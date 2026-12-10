@@ -6,4 +6,6 @@ console.log("57 public/app route pairs; no application code or roster fields in 
 
 for(const out of ['dist-public','dist-app'])for(const name of ['privacy','about','terms']){const h=await readFile(out+'/'+name+'/index.html','utf8');assert.ok(h.includes('content="noindex,follow"'));assert.ok(h.includes('<h1>'));assert.ok(h.includes('<h2>'));}for(const out of ['dist-public','dist-app'])assert.ok(!(await readdir(out)).includes('contact'),'Unapproved contact must not be published');
 
+assert.ok(!(await readdir("dist-public")).includes("sw.js"));assert.ok((await readdir("dist-app")).includes("sw.js"));assert.ok(!(await readdir("dist-public/assets")).includes("offline.mjs"));assert.ok((await readFile("dist-app/sw.js","utf8")).includes("SHA-256"));console.log("Offline worker restricted to application build");
+
 assert.ok(!(await readdir("dist-public")).includes("snapshot"));const shared=await readFile("dist-app/snapshot/index.html","utf8");assert.ok(shared.includes('content="noindex,follow"'));assert.ok(shared.includes('src="/assets/snapshot-view.mjs"'));assert.ok(!shared.includes("wizard-names")&&!shared.includes('src="/assets/app.mjs"'));console.log("Read-only snapshot available on application origin only");
