@@ -2,7 +2,7 @@ import {createTournament,resolve,record,standings,nextSwiss,schedule,advanceGrou
 import {diagram,csv,label,printTiles} from "./export.mjs";
 import * as storage from "./storage.mjs";
 const $=id=>document.getElementById(id), root=document.querySelector("main"), mode=$("mode"), count=$("count"), names=$("names"), cycles=$("cycles");
-let t,undo=[],redo=[],view="bracket",zoom=1,selectedMatch=null,canvasTheme="dark",slots=[],locks=[],revision=0,stored=false,saveTimer=0,saveBusy=false,savePending=false,dirty=false;
+let t,undo=[],redo=[],view="bracket",zoom=1,selectedMatch=null,canvasTheme="light",slots=[],locks=[],revision=0,stored=false,saveTimer=0,saveBusy=false,savePending=false,dirty=false;
 const pageKey=location.pathname;let key=pageKey;
 const msg=s=>$("status").textContent=s,err=s=>{for(const id of ["error","setup-error","score-error"])$(id).textContent=s};
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x};
@@ -11,12 +11,12 @@ let scheduleWorker=null,scheduleTimeout=0;
 function stopSchedule(){if(scheduleWorker)scheduleWorker.terminate();scheduleWorker=null;clearTimeout(scheduleTimeout);$("make-schedule").disabled=false;$("cancel-schedule").disabled=true;}
 function invalidateSchedule(){stopSchedule();slots=[];if(locks.length)msg("Schedule changed. Locked matches will be revalidated when replanning.");}
 function change(fn){const copy=structuredClone(t);fn(copy);if(t){undo.push(t);if(undo.length>50)undo.shift()}t=copy;redo=[];invalidateSchedule();render();markDirty()}
-function generate(initial=false){err("");try{const list=names.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!initial&&t?.matches.some(m=>m.result)&&!confirm("Generate a new tournament? Existing scores will be cleared; undo is available."))return;const next=createTournament(list,mode.value,{cycles:Number(cycles.value),rounds:Number($("rounds").value),groups:Number($("groups").value),bestOf:Number($("best-of").value),win:Number($("points-win").value),draw:Number($("points-draw").value),loss:Number($("points-loss").value)});if(t)undo.push(t);t=next;count.value=list.length;redo=[];locks=[];invalidateSchedule();render();if(!initial)markDirty();msg("Tournament generated.")}catch(e){err(e.message)}}
+function generate(initial=false){err("");try{const list=names.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!initial&&t?.matches.some(m=>m.result)&&!confirm("Generate a new tournament? Existing scores will be cleared; undo is available."))return false;const next=createTournament(list,mode.value,{cycles:Number(cycles.value),rounds:Number($("rounds").value),groups:Number($("groups").value),bestOf:Number($("best-of").value),win:Number($("points-win").value),draw:Number($("points-draw").value),loss:Number($("points-loss").value)});if(t)undo.push(t);t=next;count.value=list.length;redo=[];locks=[];invalidateSchedule();render();if(!initial)markDirty();msg("Tournament generated.");return true}catch(e){err(e.message);return false}}
 function download(content,name,type){const u=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function render(){if(!t)return;const st=resolve(t),played=t.matches.filter(m=>st.get(m.id).state==="completed").length,ready=t.matches.filter(m=>st.get(m.id).state==="ready").length;
  $("result-title").textContent=[...mode.options].find(o=>o.value===t.mode)?.text||"Tournament";const champion=t.reset?st.get(t.reset)?.winner:t.final?st.get(t.final)?.winner:null;
  $("summary").textContent=t.teams.length+" teams · "+played+" completed · "+ready+" ready"+(champion?" · Champion: "+label(t,champion):"");
- const total=t.matches.filter(m=>!["bye","not needed","canceled","conditional"].includes(st.get(m.id).state)).length;$("metric-teams").textContent=t.teams.length;$("metric-ready").textContent=ready;$("metric-played").textContent=played;$("match-progress").max=Math.max(1,total);$("match-progress").value=played;$("progress-label").textContent=played+" / "+total;$("zoom-label").textContent=Math.round(zoom*100)+"%";
+ const total=t.matches.filter(m=>!["bye","not needed","canceled","conditional"].includes(st.get(m.id).state)).length;$("metric-teams").textContent=t.teams.length;$("quick-mode").value=t.mode;$("quick-count").value=t.teams.length;$("metric-ready").textContent=ready;$("metric-played").textContent=played;$("match-progress").max=Math.max(1,total);$("match-progress").value=played;$("progress-label").textContent=played+" / "+total;$("zoom-label").textContent=Math.round(zoom*100)+"%";
  $("undo").disabled=!undo.length;$("redo").disabled=!redo.length;$("next-round").hidden=t.mode!=="swiss-system";$("advance-groups").hidden=!t.groups||!!t.groupLocked;
  $("canvas").hidden=view!=="bracket";$("canvas-caption").hidden=view!=="bracket";$("match-list").hidden=view!=="matches";$("standings").hidden=view!=="standings";$("schedule").hidden=view!=="schedule";
  if(view==="bracket"){try{$("canvas").innerHTML=diagram(t,{interactive:true,theme:canvasTheme});const svg=$("canvas").firstElementChild;svg.style.width=(Number(svg.getAttribute("width"))*zoom)+"px";svg.style.height="auto"}catch(e){$("canvas").textContent=e.message}}
@@ -31,7 +31,7 @@ function syncFields(){const m=mode.value;$("cycles-field").hidden=!["round-robin
 mode.value=root.dataset.mode;count.value=root.dataset.count;cycles.value=root.dataset.cycles;fill();generate(true);syncFields();mode.addEventListener("change",syncFields);
 $("fill").onclick=()=>{try{fill();err("")}catch(e){err(e.message)}};
 $("shuffle").onclick=()=>{const a=names.value.split(/\r?\n/).filter(x=>x.trim());for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}names.value=a.join("\n");msg("Names shuffled; generate to apply the order.")};
-$("generate").onclick=()=>{generate();if(!$("setup-error").textContent){$("setup-dialog").close();setView("bracket");fitCanvas()}};$("undo").onclick=()=>{if(!undo.length)return;redo.push(t);t=undo.pop();invalidateSchedule();sync();render();markDirty()};$("redo").onclick=()=>{if(!redo.length)return;undo.push(t);t=redo.pop();invalidateSchedule();sync();render();markDirty()};
+$("generate").onclick=()=>{if(generate()){$("setup-dialog").close();setView("bracket");fitCanvas()}};$("undo").onclick=()=>{if(!undo.length)return;redo.push(t);t=undo.pop();invalidateSchedule();sync();render();markDirty()};$("redo").onclick=()=>{if(!redo.length)return;undo.push(t);t=redo.pop();invalidateSchedule();sync();render();markDirty()};
 function setView(next){view=next;document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.view===view)));render()}
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{selectedMatch=null;setView(b.dataset.view)});
 function openMatch(id){
@@ -51,6 +51,20 @@ function fitCanvas(){if(view!=="bracket")setView("bracket");const svg=$("canvas"
 $("fit-canvas").onclick=fitCanvas;
 $("toggle-settings").onclick=()=>{err("");$("setup-dialog").showModal();$("toggle-settings").setAttribute("aria-expanded","true")};
 $("close-setup").onclick=()=>$("setup-dialog").close();
+$("top-print").onclick=()=>$("print").click();
+$("top-download").onclick=()=>$("png").click();
+$("quick-generate").onclick=()=>{
+ const n=Number($("quick-count").value),nextMode=$("quick-mode").value;
+ if(!Number.isInteger(n)||n<2||n>64){err("Choose 2–64 teams.");return}
+ if(nextMode==="3-game-guarantee"&&n<4){err("Choose at least four teams for this format.");return}
+ const current=t.teams.map(x=>x.name);
+ if(n<current.length&&current.slice(n).some((s,i)=>s!=="Team "+(n+i+1))&&!confirm("Remove "+(current.length-n)+" participant names?"))return;
+ const old={mode:mode.value,count:count.value,names:names.value,cycles:cycles.value};
+ mode.value=nextMode;count.value=n;names.value=Array.from({length:n},(_,i)=>current[i]??"Team "+(i+1)).join("\n");
+ if(nextMode!==t.mode)cycles.value="1";syncFields();
+ if(generate()){setView("bracket");fitCanvas()}else{mode.value=old.mode;count.value=old.count;names.value=old.names;cycles.value=old.cycles;syncFields()}
+};
+
 $("setup-dialog").addEventListener("close",()=>$("toggle-settings").setAttribute("aria-expanded","false"));
 $("theme-toggle").onclick=()=>{canvasTheme=canvasTheme==="dark"?"light":"dark";$("theme-toggle").textContent=canvasTheme==="dark"?"Light canvas":"Dark canvas";$("theme-toggle").setAttribute("aria-pressed",String(canvasTheme==="light"));$("canvas").dataset.theme=canvasTheme;render()};
 count.addEventListener("change",()=>{const lines=names.value.split(/\r?\n/).filter(s=>s.trim());if(lines.every((s,i)=>s==="Team "+(i+1)))try{fill()}catch(e){err(e.message)}});

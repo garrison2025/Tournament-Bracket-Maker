@@ -30,14 +30,14 @@ export function diagram(t,{blank=false,interactive=false,theme="light"}={}){
  for(const h of headers)boxes+='<text x="'+h.x+'" y="'+h.y+'" font-size="13" font-weight="700" fill="'+color.header+'">'+esc(h.title)+'</text><path d="M'+h.x+' '+(h.y+10)+'h'+W+'" stroke="'+color.border+'"/>';
  for(const m of t.matches){const {x,y}=nodes.get(m.id),p=state.get(m.id);
  [m.a,m.b].forEach((r,i)=>{if(r&&typeof r==="object"&&nodes.has(r.id)){const q=nodes.get(r.id),sx=q.x+W,sy=q.y+H/2,ey=y+17+i*33;let d;if(x>sx){const mid=(sx+x)/2;d="M"+sx+" "+sy+" H"+mid+" V"+ey+" H"+x}else{const mid=Math.max(sx,x+W)+20;d="M"+sx+" "+sy+" H"+mid+" V"+(ey-9)+" H"+(x-10)+" V"+ey+" H"+x}lines+='<path d="'+d+'" fill="none" stroke="'+color.line+'" stroke-width="1.4" '+(r.out==="loser"?'stroke-dasharray="4 5" opacity=".7"':'')+'/>'}});
- const nm=id=>blank?"________________":label(t,id);
+ const nm=(id,ref)=>blank?"________________":id===undefined&&ref&&typeof ref==="object"?(ref.out==="loser"?"Loser ":"Winner ")+ref.id:label(t,id);
  const status=blank?"":p.state==="ready"?"READY":p.state==="completed"?"FINAL":p.state==="canceled"?"CANCELED":p.state==="bye"?"BYE":p.state==="not needed"?"SKIP":"PENDING";
- const live=!blank&&p.state==="ready",attr=interactive&&!blank&&["ready","completed"].includes(p.state)?' data-match="'+esc(m.id)+'" tabindex="0" role="button" aria-label="'+esc("Edit "+m.id+": "+nm(p.a)+" versus "+nm(p.b))+'"':'';
- boxes+='<g'+attr+'><title>'+esc(nm(p.a)+" vs "+nm(p.b))+'</title><rect x="'+x+'" y="'+y+'" width="'+W+'" height="'+H+'" rx="8" fill="'+color.card+'" stroke="'+(live?color.ready:color.border)+'" stroke-width="'+(live?1.6:1)+'"/>';
+ const live=!blank&&p.state==="ready",attr=interactive&&!blank&&["ready","completed"].includes(p.state)?' data-match="'+esc(m.id)+'" tabindex="0" role="button" aria-label="'+esc("Edit "+m.id+": "+nm(p.a,m.a)+" versus "+nm(p.b,m.b))+'"':'';
+ boxes+='<g'+attr+'><title>'+esc(nm(p.a,m.a)+" vs "+nm(p.b,m.b))+'</title><rect x="'+x+'" y="'+y+'" width="'+W+'" height="'+H+'" rx="8" fill="'+color.card+'" stroke="'+(live?color.ready:color.border)+'" stroke-width="'+(live?1.6:1)+'"/>';
  [p.a,p.b].forEach((id,i)=>{const yy=y+i*33,win=!blank&&p.state==="completed"&&p.winner===id&&id!=null,score=blank||!m.result?"":i?m.result.sb:m.result.sa;
  if(win)boxes+='<rect x="'+(x+1)+'" y="'+(yy+1)+'" width="'+(W-2)+'" height="31" rx="5" fill="'+color.win+'"/><rect x="'+(x+1)+'" y="'+(yy+3)+'" width="3" height="27" rx="1.5" fill="'+color.ready+'"/>';
  const seed=blank?"":id==null?"–":id.replace(/^T/,"");if(seed)boxes+='<rect x="'+(x+9)+'" y="'+(yy+7)+'" width="20" height="19" rx="4" fill="'+color.seed+'"/><text x="'+(x+19)+'" y="'+(yy+20)+'" font-size="10" font-weight="700" text-anchor="middle" fill="'+color.muted+'">'+esc(seed)+'</text>';
- boxes+='<text x="'+(x+(blank?12:37))+'" y="'+(yy+21)+'" font-size="13" font-weight="'+(win?"700":"500")+'" fill="'+(win?color.winInk:id==null&&!blank?color.muted:color.ink)+'">'+esc(Array.from(nm(id)).slice(0,18).join(""))+'</text>';
+ boxes+='<text x="'+(x+(blank?12:37))+'" y="'+(yy+21)+'" font-size="13" font-weight="'+(win?"700":"500")+'" fill="'+(win?color.winInk:id==null&&!blank?color.muted:color.ink)+'">'+esc(Array.from(nm(id,i?m.b:m.a)).slice(0,18).join(""))+'</text>';
  if(score!==null&&score!==undefined&&score!=="")boxes+='<text x="'+(x+W-11)+'" y="'+(yy+21)+'" text-anchor="end" font-size="13" font-weight="700" fill="'+color.ink+'">'+esc(score)+'</text>'});
  boxes+='<path d="M'+(x+1)+' '+(y+33)+'h'+(W-2)+'" stroke="'+color.border+'" opacity=".7"/><text x="'+x+'" y="'+(y-6)+'" font-size="10" font-weight="700" fill="'+(live?color.ready:color.muted)+'">'+esc(m.id+(status?" · "+status:""))+'</text></g>';
  }
