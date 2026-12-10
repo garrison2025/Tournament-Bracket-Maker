@@ -84,3 +84,6 @@ Improved standings, schedule and print preview. Previous large-board run pending
 
 ## Final UI audit
 Prior full CI passed; added keyboard and semantic improvements and expanded audit across 114 route/viewport combinations plus representative accessibility scans. Do not claim launch clearance until latest reports are reviewed; SEO index remains disabled.
+
+## Final audit remediation
+114/114 route/viewport checks passed in run 48489737309. Reviewed 24 axe scans; fixed footer link affordance and scroll-region keyboard access, promoted automated accessibility results to a strict zero-violation test. Re-run pending. Noindex retained.

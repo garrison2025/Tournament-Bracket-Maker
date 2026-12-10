@@ -20,5 +20,5 @@ try{
    }
   }finally{await page.close()}
  }
- assert.equal(results.length,114);assert.equal(results.filter(x=>!x.pass).length,0);
-}finally{await browser?.close();server.kill();await writeFile(dest+"/report.json",JSON.stringify({routes:results,a11y,automatedAccessibilityGate:"report-only; findings require review and correction before claiming compliance"},null,2))}
+ assert.equal(results.length,114);assert.equal(results.filter(x=>!x.pass).length,0);assert.equal(a11y.length,24);assert.equal(a11y.reduce((n,x)=>n+x.violations.length,0),0,"Automated accessibility findings must be resolved before release");
+}finally{await browser?.close();server.kill();await writeFile(dest+"/report.json",JSON.stringify({routes:results,a11y,automatedAccessibilityGate:"zero automated WCAG-tagged violations in 24 representative states; not a full accessibility certification"},null,2))}
