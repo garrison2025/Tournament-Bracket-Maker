@@ -42,3 +42,6 @@ The previous compact layout CI failed because the open view menu intercepted a m
 
 ## BracketMaker.app reference rebuild
 Owner explicitly requested reference UI instead of Broadcast. Removed legacy stylesheet and default mirrored layout; introduced light editor, six homepage format choices, indigo tournament action header, compact score cells and stage headings, modal scoring and unified mobile palette. Existing local-only data and exports preserved. Actual live deployment and visual QA still pending.
+
+## Exact source correction
+Retrieved live competitor screenshots (reference artifact 16369311394). Implemented source-grounded homepage and creation flow, with actual four-step wizard connected to the existing engine, distinct editor state, local resume and unchanged SEO routes. The latest visual and functional tests remain pending.
