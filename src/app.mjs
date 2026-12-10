@@ -1,4 +1,4 @@
-import {createTournament,resolve,record,standings,nextSwiss,schedule,advanceGroups,setCanceled,clearLeagueResult,setWithdrawn,recordForfeit,setWithdrawalPolicy,reopenGroups,rePairSwiss,restoreSwiss,setStageWithdrawn,participantGames} from "./engine.mjs";
+import {createTournament,resolve,record,standings,nextSwiss,schedule,advanceGroups,setCanceled,clearLeagueResult,setWithdrawn,recordForfeit,setWithdrawalPolicy,reopenGroups,rePairSwiss,restoreSwiss,validateSchedule,setStageWithdrawn,participantGames} from "./engine.mjs";
 import {diagram,csv,label,printTiles} from "./export.mjs";
 import * as storage from "./storage.mjs";
 import {formatPlan} from "./format-plan.mjs";
@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id), root=document.querySelector("main"), mo
 let t,undo=[],redo=[],view="bracket",zoom=1,selectedMatch=null,canvasTheme="light",mobileDiagram=false,roundKey="",slots=[],locks=[],revision=0,saveTimer=0,saveBusy=false,projectLoading=false,savePending=false,dirty=false;
 const pageSize=24;
 let matchPage=0, editVersion=0;
-const scheduleFields=["courts","duration","rest","referees","schedule-limit","blackouts","event-zone","event-windows"];
+const scheduleFields=["courts","duration","rest","referees","schedule-limit","blackouts","event-zone","event-windows","participant-unavailable","court-travel"];
 const pageKey=location.pathname;let key=pageKey;
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)"),motionRuns=new WeakMap(),motionCurve="cubic-bezier(.2,.8,.2,1)";
 let previousFrame=null,previousPlan=null;
@@ -45,9 +45,9 @@ function updateMotion(st){
 const msg=s=>$("status").textContent=s,err=s=>{for(const id of ["error","setup-error","score-error"])$(id).textContent=s};
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x};
 function fill(){const n=Number(count.value);if(!Number.isInteger(n)||n<2||n>64)throw Error("Choose 2–64 teams.");names.value=Array.from({length:n},(_,i)=>"Team "+(i+1)).join("\n")}
-let scheduleWorker=null,scheduleTimeout=0;
+let scheduleWorker=null,scheduleTimeout=0,lastSchedule=null;
 function stopSchedule(){if(scheduleWorker)scheduleWorker.terminate();scheduleWorker=null;clearTimeout(scheduleTimeout);$("make-schedule").disabled=false;$("cancel-schedule").disabled=true;$("schedule-feedback").textContent="";$("schedule-results").removeAttribute("aria-busy");}
-function invalidateSchedule(){stopSchedule();const preview=document.getElementById("print-output");if(preview)preview.hidden=true;slots=[];if(locks.length)msg("Schedule changed. Locked matches will be revalidated when replanning.");}
+function invalidateSchedule(){stopSchedule();const preview=document.getElementById("print-output");if(preview)preview.hidden=true;slots=[];lastSchedule=null;if(locks.length)msg("Schedule changed. Locked matches will be revalidated when replanning.");}
 function applyTournament(next){
  if(t){undo.push(t);if(undo.length>50)undo.shift()}
  t=next;redo=[];invalidateSchedule();render();markDirty();
@@ -74,7 +74,7 @@ function render(){if(!t)return;const st=resolve(t),played=t.matches.filter(m=>st
  if(view==="bracket"){try{$("canvas").innerHTML=diagram(t,{interactive:true,theme:canvasTheme,layout:"standard"});const svg=$("canvas").firstElementChild;svg.style.width=(Number(svg.getAttribute("width"))*zoom)+"px";svg.style.height="auto";renderRoundNav(svg)}catch(e){$("canvas").textContent=e.message;$("round-nav").replaceChildren();$("jump-round").replaceChildren(new Option("Diagram unavailable",""))}renderRoundSheet(st)}
  if(view==="matches")renderMatches(st);
  renderStandings(st);
- if(!slots.length)$("schedule-results").replaceChildren(el("p","Generate a schedule for resolved matches. "+locks.length+" locked matches retained for revalidation. Unknown knockout participants are not scheduled."));
+ if(lastSchedule)showSchedule(lastSchedule);else $("schedule-results").replaceChildren(el("p","Generate a schedule for resolved matches. "+locks.length+" locked matches retained for revalidation. Unknown knockout participants are not scheduled."));
  updateMotion(st);
 }
 function renderMatches(st=resolve(t)){
@@ -319,11 +319,23 @@ $("presentation").onclick=()=>{const on=document.body.classList.toggle("presenta
 $("blank-svg").onclick=()=>{try{download(diagram(t,{blank:true}),"blank-bracket.svg","image/svg+xml")}catch(e){err(e.message)}};
 $("next-round").onclick=()=>{try{change(nextSwiss);msg("Swiss round generated.")}catch(e){err(e.message)}};
 function currentCalendar(){return parseCalendar($("event-windows").value,$("event-zone").value)}
-function scheduleSettings(){const calendar=currentCalendar(),anchor=calendarKey(calendar);if(locks.some(l=>(l.calendarKey||"relative")!==anchor))throw Error("Event date or time zone changed. Unlock existing matches before replanning.");const blackouts=$("blackouts").value.split(/\r?\n/).filter(s=>s.trim()).map(s=>{const a=s.split(",").map(x=>Number(x.trim()));if(a.length!==3)throw Error("Use court,start,end for each blackout.");return {court:a[0],start:a[1],end:a[2]}});return {referees:Number($("referees").value),limit:calendar?.limit??Number($("schedule-limit").value),windows:calendar?.windows,blackouts,locks}}
-function showSchedule(result){const div=$("schedule-results");div.replaceChildren();const metrics=el("div",undefined,"schedule-metrics");for(const [title,value] of [["Scheduled",result.slots.length],["Unscheduled",result.unscheduled],["Outside window",result.omitted?.length||0]]){const cell=el("div");cell.append(el("strong",String(value)),el("span",title));metrics.append(cell)}div.append(metrics);$("schedule-feedback").textContent="Schedule planned.";const scroll=el("div",undefined,"data-scroll");scroll.tabIndex=0;scroll.setAttribute("role","region");scroll.setAttribute("aria-label","Scheduled matches table");const calendar=currentCalendar(),table=el("table"),head=el("tr");["Match","Court","Referee",calendar?"Start ("+calendar.zone+")":"Start minute",calendar?"End ("+calendar.zone+")":"End minute","Locked"].forEach(x=>head.append(el("th",x)));table.append(head);for(const s of result.slots){const tr=el("tr");[s.id,s.court,s.referee||"—",calendar?calendarTime(calendar,s.start):s.start,calendar?calendarTime(calendar,s.end):s.end].forEach(x=>tr.append(el("td",x)));const td=el("td"),check=el("input");check.type="checkbox";check.checked=locks.some(l=>l.id===s.id);check.setAttribute("aria-label","Lock "+s.id);check.onchange=()=>{locks=locks.filter(l=>l.id!==s.id);if(check.checked)locks.push({...s,locked:true,calendarKey:calendarKey(calendar)});markDirty()};td.append(check);tr.append(td);table.append(tr)}scroll.append(table);div.append(scroll)}
-$("make-schedule").onclick=()=>{try{stopSchedule();const payload={t,courts:Number($("courts").value),duration:Number($("duration").value),rest:Number($("rest").value),options:scheduleSettings()};const worker=new Worker("/assets/schedule-worker.mjs",{type:"module"});scheduleWorker=worker;$("make-schedule").disabled=true;$("cancel-schedule").disabled=false;$("schedule-feedback").textContent="Planning locally…";$("schedule-results").setAttribute("aria-busy","true");msg("Planning schedule in the background on this device…");worker.onmessage=e=>{if(scheduleWorker!==worker)return;stopSchedule();if(e.data.error){err(e.data.error);$("schedule-feedback").textContent="Planning failed. Existing schedule unchanged.";msg("Schedule not changed.");return}const result=e.data.result;slots=result.slots;showSchedule(result);err("");markDirty();msg("Schedule planned.")};worker.onerror=()=>{if(scheduleWorker!==worker)return;stopSchedule();err("Schedule worker failed. Existing schedule unchanged.");$("schedule-feedback").textContent="Planning failed. Existing schedule unchanged."};scheduleTimeout=setTimeout(()=>{if(scheduleWorker!==worker)return;stopSchedule();err("Search reached its 15-second budget. Reduce the event size, courts or time window.");$("schedule-feedback").textContent="Search time limit reached. Existing schedule unchanged.";msg("Schedule not changed.")},15000);worker.postMessage(payload)}catch(e){stopSchedule();err(e.message)}};
+function scheduleSettings(){const calendar=currentCalendar(),anchor=calendarKey(calendar);if(locks.some(l=>(l.calendarKey||"relative")!==anchor))throw Error("Event date or time zone changed. Unlock existing matches before replanning.");const blackouts=$("blackouts").value.split(/\r?\n/).filter(s=>s.trim()).map(s=>{const a=s.split(",").map(x=>Number(x.trim()));if(a.length!==3)throw Error("Use court,start,end for each blackout.");return {court:a[0],start:a[1],end:a[2]}});const rows=(id,convert)=>$(id).value.split(/\r?\n/).filter(s=>s.trim()).map(s=>{const p=s.split(",").map(x=>x.trim());if(p.length!==3||p.some(x=>!x))throw Error("Use three comma-separated values per line in "+id+".");return convert(p)});
+ const unavailable=rows("participant-unavailable",p=>({team:p[0],start:Number(p[1]),end:Number(p[2])})),travel=rows("court-travel",p=>({from:Number(p[0]),to:Number(p[1]),minutes:Number(p[2])}));
+ return {referees:Number($("referees").value),limit:calendar?.limit??Number($("schedule-limit").value),windows:calendar?.windows,blackouts,unavailable,travel,locks}}
+function checkSchedule(rows){return validateSchedule(t,rows,Number($("courts").value),Number($("duration").value),Number($("rest").value),scheduleSettings())}
+function moveScheduledMatch(id){try{
+ if(!lastSchedule||locks.some(l=>l.id===id))throw Error("Unlock this match before editing.");
+ const row=slots.find(s=>s.id===id);if(!row)throw Error("Unknown scheduled match.");
+ const answer=prompt("Edit "+id+": court,start minute,referee. Use minutes from event opening; 0 means no referee.",[row.court,row.start,row.referee||0].join(","));if(answer===null)return;
+ const p=answer.split(",").map(x=>x.trim());if(p.length!==3||p.some(x=>!x))throw Error("Enter court,start minute,referee.");
+ const [court,start,referee]=p.map(Number),candidate=slots.map(s=>s.id===id?{...s,court,start,end:start+Number($("duration").value),referee}:s);
+ checkSchedule(candidate);stopSchedule();slots=candidate.sort((a,b)=>a.start-b.start||a.court-b.court);lastSchedule={...lastSchedule,slots};showSchedule(lastSchedule);err("");markDirty();msg("Schedule updated.");
+ }catch(e){err(e.message);$("schedule-feedback").textContent=e.message;}}
+
+function showSchedule(result){const div=$("schedule-results");div.replaceChildren();const metrics=el("div",undefined,"schedule-metrics");for(const [title,value] of [["Scheduled",result.slots.length],["Unscheduled",result.unscheduled],["Not placed",result.omitted?.length||0]]){const cell=el("div");cell.append(el("strong",String(value)),el("span",title));metrics.append(cell)}div.append(metrics);$("schedule-feedback").textContent="Schedule planned.";const scroll=el("div",undefined,"data-scroll");scroll.tabIndex=0;scroll.setAttribute("role","region");scroll.setAttribute("aria-label","Scheduled matches table");const calendar=currentCalendar(),table=el("table"),head=el("tr");["Match","Court","Referee",calendar?"Start ("+calendar.zone+")":"Start minute",calendar?"End ("+calendar.zone+")":"End minute","Locked","Edit"].forEach(x=>head.append(el("th",x)));table.append(head);for(const s of result.slots){const tr=el("tr");[s.id,s.court,s.referee||"—",calendar?calendarTime(calendar,s.start):s.start,calendar?calendarTime(calendar,s.end):s.end].forEach(x=>tr.append(el("td",x)));const td=el("td"),check=el("input");check.type="checkbox";check.checked=locks.some(l=>l.id===s.id);check.setAttribute("aria-label","Lock "+s.id);check.onchange=()=>{locks=locks.filter(l=>l.id!==s.id);if(check.checked)locks.push({...s,locked:true,calendarKey:calendarKey(calendar)});markDirty()};td.append(check);const editCell=el("td"),edit=el("button","Edit");edit.type="button";edit.setAttribute("aria-label","Edit schedule "+s.id);edit.disabled=check.checked;edit.onclick=()=>moveScheduledMatch(s.id);check.addEventListener("change",()=>edit.disabled=check.checked);editCell.append(edit);tr.append(td,editCell);table.append(tr)}scroll.append(table);div.append(scroll)}
+$("make-schedule").onclick=()=>{try{stopSchedule();const payload={t,courts:Number($("courts").value),duration:Number($("duration").value),rest:Number($("rest").value),options:scheduleSettings()};const worker=new Worker("/assets/schedule-worker.mjs",{type:"module"});scheduleWorker=worker;$("make-schedule").disabled=true;$("cancel-schedule").disabled=false;$("schedule-feedback").textContent="Planning locally…";$("schedule-results").setAttribute("aria-busy","true");msg("Planning schedule in the background on this device…");worker.onmessage=e=>{if(scheduleWorker!==worker)return;stopSchedule();if(e.data.error){err(e.data.error);$("schedule-feedback").textContent="Planning failed. Existing schedule unchanged.";msg("Schedule not changed.");return}const result=e.data.result;try{checkSchedule(result.slots)}catch(error){err(error.message);return}slots=result.slots;lastSchedule=result;showSchedule(result);err("");markDirty();msg("Schedule planned.")};worker.onerror=()=>{if(scheduleWorker!==worker)return;stopSchedule();err("Schedule worker failed. Existing schedule unchanged.");$("schedule-feedback").textContent="Planning failed. Existing schedule unchanged."};scheduleTimeout=setTimeout(()=>{if(scheduleWorker!==worker)return;stopSchedule();err("Search reached its 15-second budget. Reduce the event size, courts or time window.");$("schedule-feedback").textContent="Search time limit reached. Existing schedule unchanged.";msg("Schedule not changed.")},15000);worker.postMessage(payload)}catch(e){stopSchedule();err(e.message)}};
 $("cancel-schedule").onclick=()=>{stopSchedule();$("schedule-feedback").textContent="Planning canceled. Existing schedule unchanged.";msg("Scheduling canceled. Existing schedule unchanged.")};
-$("unlock-all").onclick=()=>{stopSchedule();locks=[];slots=[];render();markDirty();msg("All schedule locks released.")};
+$("unlock-all").onclick=()=>{stopSchedule();locks=[];slots=[];lastSchedule=null;render();markDirty();msg("All schedule locks released.")};
 $("svg").onclick=()=>{try{download(diagram(t),"bracket.svg","image/svg+xml")}catch(e){err(e.message)}};
 $("png").onclick=()=>{let url;try{url=URL.createObjectURL(new Blob([diagram(t)],{type:"image/svg+xml"}));const im=new Image();im.onload=()=>{try{if(im.width*im.height>16000000)throw Error("Use SVG for large diagrams.");const c=document.createElement("canvas");c.width=im.width;c.height=im.height;c.getContext("2d").drawImage(im,0,0);c.toBlob(b=>b?download(b,"bracket.png","image/png"):err("PNG unavailable."),"image/png")}catch(e){err(e.message)}finally{URL.revokeObjectURL(url)}};im.onerror=()=>{URL.revokeObjectURL(url);err("PNG rendering failed.")};im.src=url}catch(e){err(e.message)}};
 $("csv").onclick=()=>{try{download(csv(t,slots,slots.length?currentCalendar():null),"matches.csv","text/csv;charset=utf-8")}catch(e){err(e.message)}};$("json").onclick=()=>download(JSON.stringify(snapshot()),"tournament.json","application/json");const printRoot=el("div");printRoot.id="print-output";printRoot.hidden=true;document.body.append(printRoot);const printToolbar=el("div",undefined,"print-toolbar");const backPrint=el("button","Close preview"),printAgain=el("button","Print / Save PDF");printToolbar.append(el("strong","Print preview"),backPrint,printAgain);backPrint.onclick=()=>{printRoot.hidden=true;$("print").focus({preventScroll:true});$("print").scrollIntoView({block:"center",behavior:"auto"})};printAgain.onclick=()=>$("print-now").click();
@@ -353,6 +365,13 @@ function restoreSchedule(raw){
   field.value=raw.settings?.[id]??field.defaultValue;
  }
 }
+function restoreScheduleResult(raw){
+ if(!raw.schedule)return;
+ try{const data=raw.schedule;if(data.calendarKey!==calendarKey(currentCalendar()))throw Error("Schedule calendar changed.");checkSchedule(data.slots);
+ const state=resolve(t),eligible=t.matches.filter(m=>["ready","completed"].includes(state.get(m.id).state)&&m.result?.kind!=="walkover"),placed=new Set(data.slots.map(s=>s.id)),omitted=eligible.filter(m=>!placed.has(m.id)).map(m=>m.id);
+ slots=data.slots.map(s=>({id:s.id,a:s.a,b:s.b,court:s.court,start:s.start,end:s.end,referee:s.referee??0,locked:locks.some(l=>l.id===s.id)}));lastSchedule={slots,omitted,unscheduled:omitted.length+t.matches.filter(m=>["pending","conditional"].includes(state.get(m.id).state)).length};showSchedule(lastSchedule);
+ }catch(e){slots=[];lastSchedule=null;$("schedule-feedback").textContent="Saved schedule rejected: "+e.message;err("Saved schedule rejected: "+e.message);}
+}
 function resetMatchSelection(){
  selectedMatch=null;
  roundKey="";
@@ -370,13 +389,14 @@ $("import").onchange=async()=>{
   restoreSchedule(raw);
   resetMatchSelection();
   applyTournament(next);
+  restoreScheduleResult(raw);
   sync();
   showEditor(false);
   msg("Backup restored.");
  }catch(e){err(e.message)}finally{$("import").value=""}
 };
 function snapshot(){
- return {version:1,project:t,locks,settings:Object.fromEntries(scheduleFields.map(id=>[id,$(id).value]))};
+ return {version:1,project:t,locks,schedule:lastSchedule?{slots,calendarKey:calendarKey(currentCalendar())}:null,settings:Object.fromEntries(scheduleFields.map(id=>[id,$(id).value]))};
 }
 function showSaveState(){
  const status=$("project-state");
@@ -464,11 +484,12 @@ async function loadProject(target,ask=true){
   dirty=false;
   rememberProject();
   invalidateSchedule();
-  sync();
-  showEditor(false);
+   restoreScheduleResult(x.data);
+   sync();
+   showEditor(false);
   showSaveState();
-  err("");
-  msg("Local save restored.");
+  if(!x.data.schedule||lastSchedule)err("");
+   msg("Local save restored.");
   await refreshProjects().catch(()=>{});
   return true;
  }finally{

@@ -108,5 +108,10 @@ Pool formats now have an explicit pre-withdrawal standings policy (keep complete
 
 Added Chromium desktop/mobile regression scenarios for pool policy selection, void result persistence/recovery, Swiss withdrawal, unplayed round re-pairing, saved roster restoration and subsequent round generation. A Swiss bye already assigned in a round is retained unless that unplayed round is explicitly re-paired. A canceled pairing is not reused as an opponent pairing by the default no-repeat rule. Group playoff-only withdrawal and three-game-guarantee withdrawal are not implemented yet. Browser results must be read from CI.
 
+## Advanced schedule candidate
+Added participant unavailable windows, directional court travel plus minimum rest, resolved prerequisite ordering, independent validator, manual editing of unlocked matches, and validated schedule slot restoration in JSON and IndexedDB. Unknown participants remain unscheduled. No global optimality or production readiness claim. Graphical calendar editor and full browser acceptance remain outstanding.
+
+Added desktop/mobile Chromium acceptance for participant blackout and directional travel input, rejected invalid manual edit, valid manual edit, locked slot and exact schedule restoration after reload. Test results must be read from the latest workflow.
+
 ## Final-stage and guarantee withdrawal candidate
 Independent final-stage withdrawal/restoration preserves locked group results and seeding. Earlier eligibility changes still require reopening. Three-game-guarantee pool withdrawals cancel remaining matches and may reduce placement pairs; planned minimum is not guaranteed after withdrawals. Participant counts distinguish recorded play, voided physical results, explicit forfeits and automatic walkovers. Scoreless decisions without explicit forfeits are treated as played. Requires full CI; no production claim.

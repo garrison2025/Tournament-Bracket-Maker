@@ -89,6 +89,26 @@ test("Swiss canceled round remains sealed when participant returns",async()=>{
  const {setWithdrawn,nextSwiss,restoreSwiss}=await import("../src/engine.mjs");const t=createTournament(names(8),"swiss-system",{rounds:3});setWithdrawn(t,"T1");const skipped=t.matches.find(m=>m.a==="T1"||m.b==="T1");for(const m of t.matches)if(resolve(t).get(m.id).state==="ready")record(t,m.id,1,0);nextSwiss(t);setWithdrawn(t,"T1",false);assert.equal(resolve(t).get(skipped.id).state,"canceled");assert.equal(skipped.withdrawalClosed,true);const restored=createTournament(names(8),"swiss-system",{rounds:3});restoreSwiss(restored,structuredClone(t));assert.deepEqual(restored,t);
 });
 
+test("participant blackout and directional travel constraints",async()=>{
+ const {validateSchedule}=await import("../src/engine.mjs");
+ const t=createTournament(names(6),"round-robin"),options={limit:720,unavailable:[{team:"T1",start:0,end:90}],travel:[{from:1,to:2,minutes:20},{from:2,to:1,minutes:35}]};
+ const r=schedule(t,2,30,10,options);assert.equal(r.slots.length,15);assert.ok(validateSchedule(t,r.slots,2,30,10,options));
+ for(const s of r.slots.filter(s=>[s.a,s.b].includes("T1")))assert.ok(s.start>=90);
+ for(const a of r.slots)for(const b of r.slots){if(a.id===b.id||a.start>b.start||![a.a,a.b].some(x=>[b.a,b.b].includes(x)))continue;const travel=options.travel.find(x=>x.from===a.court&&x.to===b.court)?.minutes??0;assert.ok(b.start>=a.end+10+travel);}
+ const bad=r.slots.map(s=>[s.a,s.b].includes("T1")?{...s,start:0,end:30}:s);assert.throws(()=>validateSchedule(t,bad,2,30,10,options));
+ assert.throws(()=>schedule(t,2,30,10,{...options,unavailable:[{team:"unknown",start:0,end:10}]}));
+});
+test("independent validator rejects manual conflicts and moved locks",async()=>{
+ const {validateSchedule}=await import("../src/engine.mjs");const t=createTournament(names(3),"round-robin"),[m,n]=t.matches;
+ const rows=[{id:m.id,a:m.a,b:m.b,court:1,start:0,end:30,referee:0},{id:n.id,a:n.a,b:n.b,court:2,start:40,end:70,referee:0}];
+ assert.throws(()=>validateSchedule(t,rows,2,30,10,{travel:[{from:1,to:2,minutes:20}]}),/rest or travel/);
+ rows[1].start=60;rows[1].end=90;assert.ok(validateSchedule(t,rows,2,30,10,{travel:[{from:1,to:2,minutes:20}]}));
+ assert.throws(()=>validateSchedule(t,rows,2,30,10,{locks:[{...rows[0],start:10,end:40}]}),/Locked match/);
+});
+test("resolved knockout prerequisite schedule order",async()=>{
+ const {validateSchedule}=await import("../src/engine.mjs");const t=createTournament(names(4));record(t,"M1",2,0);record(t,"M2",2,0);const r=schedule(t,2,30,0);assert.ok(validateSchedule(t,r.slots,2,30,0));const f=r.slots.find(s=>s.id===t.final);assert.ok(f.start>=30);assert.throws(()=>validateSchedule(t,r.slots.map(s=>s.id===t.final?{...s,start:0,end:30}:s),2,30,0));
+});
+
 test("playoff withdrawals preserve locked pool standings and support restoration",async()=>{
  const {setStageWithdrawn,advanceGroups,participantGames}=await import("../src/engine.mjs");const t=createTournament(names(8),"group-stage",{groups:2});for(const m of t.matches)record(t,m.id,Number(m.a.slice(1))<Number(m.b.slice(1))?3:0,Number(m.a.slice(1))<Number(m.b.slice(1))?0:3);advanceGroups(t,2);
  const pool=structuredClone(t.matches.filter(m=>m.stage.startsWith("Group "))),rank=standings(t),m=t.matches.find(m=>m.stage==="Winners"),id=m.a;

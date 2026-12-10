@@ -21,3 +21,27 @@ try{
   }finally{await context.close()}
  }
 }finally{await browser?.close();server.kill()}
+
+{
+ const server=spawn("python3",["-m","http.server","4187","--directory","dist"],{stdio:"ignore"}),base="http://127.0.0.1:4187";let browser;
+ try{
+  for(let i=0;i<40;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,250))}
+  browser=await chromium.launch();
+  for(const width of [390,1440]){const context=await browser.newContext({viewport:{width,height:900}});try{
+   const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
+   await page.goto(base+"/round-robin/4-team/");await page.locator("#open-example").click();await page.locator('[data-view="schedule"]').click();
+   await page.getByText("Participant availability & court travel",{exact:true}).click();
+   await page.locator("#participant-unavailable").fill("T1,0,90");await page.locator("#court-travel").fill("1,2,10\n2,1,15");await page.locator("#court-travel").press("Tab");
+   await page.locator("#make-schedule").click();await page.waitForFunction(()=>document.querySelector("#status").textContent==="Schedule planned.");
+   const row=page.locator("#schedule-results tr").filter({has:page.getByRole("cell",{name:"M1",exact:true})});const start=()=>row.locator("td").nth(3).innerText();
+   assert.ok(Number(await start())>=90);
+   const before=await start();page.once("dialog",d=>d.accept("1,0,0"));await page.getByRole("button",{name:"Edit schedule M1",exact:true}).click();assert.equal(await start(),before);assert.match(await page.locator("#schedule-feedback").innerText(),/unavailable time/);
+   page.once("dialog",d=>d.accept("1,600,0"));await page.getByRole("button",{name:"Edit schedule M1",exact:true}).click();assert.equal(await start(),"600");
+   await row.locator("input").check();assert.ok(await row.getByRole("button").isDisabled());
+   await page.locator("#autosave").check();await page.waitForFunction(()=>document.querySelector("#project-state").dataset.state==="saved");
+   await page.reload();await page.waitForFunction(()=>document.querySelector("#status").textContent.includes("restored"));await page.locator('[data-view="schedule"]').click();
+   assert.equal(await start(),"600");assert.equal(await page.locator("#participant-unavailable").inputValue(),"T1,0,90");assert.equal(await page.locator("#court-travel").inputValue(),"1,2,10\n2,1,15");assert.ok(await row.locator("input").isChecked());assert.deepEqual(errors,[]);
+   console.log("Availability, travel, manual editing and exact schedule restoration",width,"passed");
+  }finally{await context.close()}}
+ }finally{await browser?.close();server.kill()}
+}
