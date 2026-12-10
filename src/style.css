@@ -216,3 +216,5 @@ footer a{ text-decoration:underline; text-underline-offset:3px; text-decoration-
  #back-setup{white-space:nowrap}
  .back-setup-long{display:none}
 }
+
+.calendar-note{color:var(--c-muted);font-size:12px;margin:6px 0 0}.schedule-advanced #event-windows{min-height:92px}.schedule-advanced #event-zone{max-width:320px}

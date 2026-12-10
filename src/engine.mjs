@@ -72,17 +72,19 @@ function schedule(t,courts=2,duration=30,rest=15,options={}){
  const state=resolve(t),ready=t.matches.filter(m=>["ready","completed"].includes(state.get(m.id).state)),byId=new Map(ready.map(m=>[m.id,m])),out=[],locks=options.locks??[],blackouts=options.blackouts??[];
  if(!Array.isArray(locks)||!Array.isArray(blackouts)||blackouts.length>1000)throw Error("Invalid constraints.");
  const validWindow=s=>Number.isSafeInteger(s.start)&&Number.isSafeInteger(s.end)&&s.start>=0&&s.end>s.start&&s.end<=limit;
+ const windows=options.windows??[{start:0,end:limit}];if(!Array.isArray(windows)||!windows.length||windows.length>366||windows.some((w,i)=>!validWindow(w)||i>0&&w.start<windows[i-1].end))throw Error("Invalid calendar availability windows.");
+ const fitsWindow=s=>windows.some(w=>s.start>=w.start&&s.end<=w.end);
  const validCourt=c=>Number.isInteger(c)&&c>=1&&c<=courts;
  for(const b of blackouts)if(!validWindow(b)||!validCourt(b.court))throw Error("Invalid court blackout.");
  const overlap=(a,b,gap=0)=>a.start<b.end+gap&&b.start<a.end+gap;
  const shared=(a,b)=>a.a===b.a||a.a===b.b||a.b===b.a||a.b===b.b;
  function blockers(s){return [...blackouts.filter(b=>b.court===s.court&&overlap(s,b)).map(b=>({end:b.end,gap:0})),...out.flatMap(b=>{const same=shared(s,b);return ((same&&overlap(s,b,rest))||((s.court===b.court||s.referee&&s.referee===b.referee)&&overlap(s,b)))?[{end:b.end,gap:same?rest:0}]:[]})]}
  const seen=new Set();
- for(const l of locks){const p=state.get(l.id);if(!byId.has(l.id)||seen.has(l.id)||l.a!==p.a||l.b!==p.b)throw Error("Locked match "+l.id+" no longer has the same participants. Review or unlock it.");if(!validCourt(l.court)||!validWindow(l)||l.end-l.start!==duration||!Number.isInteger(l.referee??0)||(l.referee??0)<(referees?1:0)||(l.referee??0)>referees)throw Error("Locked match "+l.id+" does not fit current settings.");const row={id:l.id,a:p.a,b:p.b,court:l.court,start:l.start,end:l.end,referee:l.referee??0,locked:true};if(blockers(row).length)throw Error("Locked match "+l.id+" conflicts with another lock or blackout.");seen.add(l.id);out.push(row)}
+ for(const l of locks){const p=state.get(l.id);if(!byId.has(l.id)||seen.has(l.id)||l.a!==p.a||l.b!==p.b)throw Error("Locked match "+l.id+" no longer has the same participants. Review or unlock it.");if(!validCourt(l.court)||!validWindow(l)||!fitsWindow(l)||l.end-l.start!==duration||!Number.isInteger(l.referee??0)||(l.referee??0)<(referees?1:0)||(l.referee??0)>referees)throw Error("Locked match "+l.id+" does not fit current settings.");const row={id:l.id,a:p.a,b:p.b,court:l.court,start:l.start,end:l.end,referee:l.referee??0,locked:true};if(blockers(row).length)throw Error("Locked match "+l.id+" conflicts with another lock or blackout.");seen.add(l.id);out.push(row)}
  const omitted=[];
  for(const m of ready){if(seen.has(m.id))continue;const p=state.get(m.id);let best=null;
- for(let c=1;c<=courts;c++)for(let r=referees?1:0;r<=referees;r++){let start=0;
- while(start+duration<=limit){if(best&&start>=best.start)break;const s={id:m.id,a:p.a,b:p.b,court:c,referee:r,start,end:start+duration,locked:false};const bad=blockers(s);if(!bad.length){best=s;break}start=Math.max(start+1,...bad.map(x=>x.end+x.gap))}
+ for(let c=1;c<=courts;c++)for(let r=referees?1:0;r<=referees;r++){let start=windows[0].start;
+ while(start+duration<=limit){if(best&&start>=best.start)break;const window=windows.find(w=>Math.max(start,w.start)+duration<=w.end);if(!window)break;start=Math.max(start,window.start);if(best&&start>=best.start)break;const s={id:m.id,a:p.a,b:p.b,court:c,referee:r,start,end:start+duration,locked:false};const bad=blockers(s);if(!bad.length){best=s;break}start=Math.max(start+1,...bad.map(x=>x.end+x.gap))}
  }
  if(best)out.push(best);else omitted.push(m.id)
  }

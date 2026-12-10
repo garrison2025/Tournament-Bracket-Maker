@@ -1,5 +1,6 @@
 import {resolve} from "./engine.mjs";
 import {palette as P} from "./theme.mjs";
+import {calendarTime} from "./calendar.mjs";
 export const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function label(t,id){return id===null?"BYE":id===undefined?"TBD":t.teams.find(x=>x.id===id)?.name||"TBD"}
 export function diagram(t,{blank=false,interactive=false,theme="light",layout="standard"}={}){
@@ -49,7 +50,7 @@ export function diagram(t,{blank=false,interactive=false,theme="light",layout="s
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="'+color.bg+'"/>'+lines+boxes+'</svg>'
 }
-export function csv(t,slots=[]){const q=v=>{let s=String(v??"");if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};const state=resolve(t);return [["Match","Stage","Round","Participant A","Participant B","Score A","Score B","Status","Court","Start minute","End minute"],...t.matches.map(m=>{const p=state.get(m.id),slot=slots.find(s=>s.id===m.id);return [m.id,m.stage,m.round,label(t,p.a),label(t,p.b),m.result?.sa,m.result?.sb,p.state,slot?.court,slot?.start,slot?.end]})].map(r=>r.map(q).join(",")).join("\r\n")}
+export function csv(t,slots=[],calendar=null){const q=v=>{let s=String(v??"");if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};const state=resolve(t);return [["Match","Stage","Round","Participant A","Participant B","Score A","Score B","Status","Court","Start minute","End minute",...(calendar?["Start local","End local","Event time zone"]:[])],...t.matches.map(m=>{const p=state.get(m.id),slot=slots.find(s=>s.id===m.id);return [m.id,m.stage,m.round,label(t,p.a),label(t,p.b),m.result?.sa,m.result?.sb,p.state,slot?.court,slot?.start,slot?.end,...(calendar?[calendarTime(calendar,slot?.start),calendarTime(calendar,slot?.end),calendar.zone]:[])]})].map(r=>r.map(q).join(",")).join("\r\n")}
 
 /** Tile a generated diagram into paper-sized viewports. Crop only at cell/column boundaries where practical. */
 export function printTiles(t,{paper="A4",orientation="landscape",layout="tiles",blank=false}={}){
