@@ -63,3 +63,6 @@ Previous full CI and four motion scenarios passed. Added persistent confirmed ad
 
 ## Semantic color consolidation
 Unified CSS, SVG, icons and motion colors via shared palette. Added contrast and progression-color tests. Visual and deployment verification pending.
+
+## Copper & Clay promotion
+Promoted reviewed candidate B to production theme; no functional or SEO changes. Comparative render job passed. New revision full CI and production deployment verification pending.
