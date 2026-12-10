@@ -1,0 +1,28 @@
+name: Print and deployment verification
+on:
+  push:
+    paths:
+      - '.github/workflows/print-deployment.yml'
+      - 'scripts/print-deployment-audit.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils
+      - run: node scripts/print-deployment-audit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: print-deployment-audit
+          path: release-evidence/ui/print-deployment/
+          retention-days: 14

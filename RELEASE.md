@@ -87,3 +87,6 @@ Prior full CI passed; added keyboard and semantic improvements and expanded audi
 
 ## Final audit remediation
 114/114 route/viewport checks passed in run 48489737309. Reviewed 24 axe scans; fixed footer link affordance and scroll-region keyboard access, promoted automated accessibility results to a strict zero-violation test. Re-run pending. Noindex retained.
+
+## Verified UI regression gate
+0ef265e / run 48490461349: all jobs passed, 114 route checks and 24 representative zero-violation axe checks. Added separate PDF and deployed-file verification; no runtime changes. Production comparison, paper output review, physical printer and independent visual review remain pending; noindex unchanged.
