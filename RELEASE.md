@@ -31,3 +31,6 @@ Added inline quick generation and top output actions, light default canvas with 
 
 ## Field Notes redesign
 Editorial task ticket and actual match-board navigation; fixed quick-count input being overwritten on render, implicated by the preceding WebKit desktop assertion. New browser test checks preset and typed count. Previous browser job failed at WebKit desktop after five other cases passed; exact root cause not proven. Current visual quality and latest deployment still unverified. Noindex unchanged.
+
+## Approved design integration
+Applied Broadcast/Scorebook/Matchflow hybrid using the real engine. Mirroring is scoped to single elimination, not an artificial graph for double elimination. Mobile sheet exposes each stage/round and the full bracket switch. Desktop contextual inspector preserves canvas, mobile score dialog stays modal. Updated smoke tests and layout regression coverage. Prior commit a872d2d passed complete CI (48473697200); latest results not yet known.

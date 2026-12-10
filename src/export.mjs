@@ -1,8 +1,8 @@
 import {resolve} from "./engine.mjs";
 export const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function label(t,id){return id===null?"BYE":id===undefined?"TBD":t.teams.find(x=>x.id===id)?.name||"TBD"}
-export function diagram(t,{blank=false,interactive=false,theme="light"}={}){
- const dark=interactive&&!blank&&theme==="dark",color=dark?{bg:"#111922",card:"#1b2733",border:"#405064",ink:"#f0f4f8",muted:"#a5b3c4",line:"#44566d",ready:"#b6ed5d",win:"#253d28",winInk:"#c5f58a",seed:"#2c3a49",header:"#a8b8c9"}:{bg:"#f7f8fa",card:"#fff",border:"#c3c8c1",ink:"#17201c",muted:"#515e55",line:"#89948a",ready:"#33734c",win:"#e2f4cb",winInk:"#26502d",seed:"#e9eee6",header:"#4c5b51"};
+export function diagram(t,{blank=false,interactive=false,theme="light",layout="standard"}={}){
+ const dark=interactive&&!blank&&theme==="dark",color=dark?{bg:"#101923",card:"#182332",border:"#354254",ink:"#eff3f8",muted:"#aab8c9",line:"#52677d",ready:"#b6f34a",win:"#293f24",winInk:"#d5ff9e",seed:"#202d3e",header:"#aab8c9"}:{bg:"#f7f8fa",card:"#fff",border:"#c3c8c1",ink:"#17201c",muted:"#515e55",line:"#89948a",ready:"#33734c",win:"#e2f4cb",winInk:"#26502d",seed:"#e9eee6",header:"#4c5b51"};
  const state=resolve(t),nodes=new Map(),groups=new Map(),headers=[];const W=208,H=66,C=256,G=100,pad=32;
  for(const m of t.matches){const k=m.stage+" / "+m.round;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m)}
  const winnerGroups=[...groups].filter(([k])=>k.startsWith("Winners / "));
@@ -10,8 +10,11 @@ export function diagram(t,{blank=false,interactive=false,theme="light"}={}){
  const finals=[...groups].filter(([k])=>k.startsWith("Grand final / ")||k.startsWith("Reset final / "));
  const pure=winnerGroups.length+lowerGroups.length+finals.length===groups.size&&winnerGroups.length>0;
  function column(ms,x,top,height,title){headers.push({x,y:top,title});const step=height/ms.length;ms.forEach((m,i)=>nodes.set(m.id,{x,y:Math.round(top+34+step*(i+.5)-H/2)}))}
- let width,height;
- if(pure){
+ let width,height,mirrored=false,centerX=0;
+ if(interactive&&layout==="broadcast"&&t.mode==="single-elimination"&&pure&&winnerGroups.length>=2){
+  mirrored=true;const levels=winnerGroups.length,span=Math.max(420,winnerGroups[0][1].length/2*126);width=pad*2+(2*levels-2)*C+W;height=span+100;centerX=pad+(levels-1)*C;
+  winnerGroups.forEach(([k,ms],i)=>{const title=i===levels-1?"Championship":i===levels-2?"Semifinals":i===levels-3?"Quarterfinals":"Round "+(i+1);if(i===levels-1){headers.push({x:centerX,y:32,title});nodes.set(ms[0].id,{x:centerX,y:Math.round(height/2-H/2)});return}const half=ms.length/2,left=ms.slice(0,half),right=ms.slice(half);for(const [side,arr] of [[0,left],[1,right]]){const x=side?pad+(2*levels-2-i)*C:pad+i*C;headers.push({x,y:32,title});arr.forEach((m,j)=>nodes.set(m.id,{x,y:Math.round(65+(height-110)*(j+.5)/arr.length-H/2)}))}});
+ }else if(pure){
   const upperHeight=Math.max(120,winnerGroups[0][1].length*G),lowerHeight=lowerGroups.length?Math.max(120,lowerGroups[0][1].length*G):0;
   const upperTop=30,lowerTop=upperTop+upperHeight+82;
   winnerGroups.forEach(([k,ms],i)=>column(ms,pad+i*C,upperTop,upperHeight,winnerGroups.length>1&&i===winnerGroups.length-1?"Winners final":"Winners · Round "+(i+1)));
@@ -26,10 +29,10 @@ export function diagram(t,{blank=false,interactive=false,theme="light"}={}){
   width=Math.max(350,pad*2+list.length*C-C+W);height=Math.max(220,max*G+100);
  }
  if(width*height>36000000)throw Error("Diagram too large; use CSV or the match list.");
- let lines="",boxes="";
+ let lines="",boxes="";if(mirrored){const champion=state.get(t.final)?.winner;const cx=centerX+W/2,cy=height/2;boxes+='<path d="M'+cx+' 50V'+(height-32)+'" stroke="'+color.border+'" stroke-dasharray="3 7" opacity=".7"/><text x="'+cx+'" y="'+(cy-95)+'" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="2" fill="'+color.ready+'">THE FINAL</text><text x="'+cx+'" y="'+(cy-57)+'" text-anchor="middle" font-size="32" fill="'+color.ready+'">✳</text><text x="'+cx+'" y="'+(cy+93)+'" text-anchor="middle" font-size="11" letter-spacing="2" fill="'+color.muted+'">CHAMPION</text><text x="'+cx+'" y="'+(cy+116)+'" text-anchor="middle" font-size="16" font-weight="700" fill="'+color.ink+'">'+esc(champion?Array.from(label(t,champion)).slice(0,23).join(""):"To be decided")+'</text>'}
  for(const h of headers)boxes+='<text '+(interactive?'data-round-x="'+h.x+'" data-round-y="'+h.y+'" ':'')+'x="'+h.x+'" y="'+h.y+'" font-size="13" font-weight="700" fill="'+color.header+'">'+esc(h.title)+'</text><path d="M'+h.x+' '+(h.y+10)+'h'+W+'" stroke="'+color.border+'"/>';
  for(const m of t.matches){const {x,y}=nodes.get(m.id),p=state.get(m.id);
- [m.a,m.b].forEach((r,i)=>{if(r&&typeof r==="object"&&nodes.has(r.id)){const q=nodes.get(r.id),sx=q.x+W,sy=q.y+H/2,ey=y+17+i*33;let d;if(x>sx){const mid=(sx+x)/2;d="M"+sx+" "+sy+" H"+mid+" V"+ey+" H"+x}else{const mid=Math.max(sx,x+W)+20;d="M"+sx+" "+sy+" H"+mid+" V"+(ey-9)+" H"+(x-10)+" V"+ey+" H"+x}lines+='<path d="'+d+'" fill="none" stroke="'+color.line+'" stroke-width="1.4" '+(r.out==="loser"?'stroke-dasharray="4 5" opacity=".7"':'')+'/>'}});
+ [m.a,m.b].forEach((r,i)=>{if(r&&typeof r==="object"&&nodes.has(r.id)){const q=nodes.get(r.id),sx=q.x+W,sy=q.y+H/2,ey=y+17+i*33;let d;if(mirrored&&q.x>x){const start=q.x,target=x+W,mid=(start+target)/2;d="M"+start+" "+sy+" H"+mid+" V"+ey+" H"+target}else if(x>sx){const mid=(sx+x)/2;d="M"+sx+" "+sy+" H"+mid+" V"+ey+" H"+x}else{const mid=Math.max(sx,x+W)+20;d="M"+sx+" "+sy+" H"+mid+" V"+(ey-9)+" H"+(x-10)+" V"+ey+" H"+x}lines+='<path d="'+d+'" fill="none" stroke="'+color.line+'" stroke-width="1.4" '+(r.out==="loser"?'stroke-dasharray="4 5" opacity=".7"':'')+'/>'}});
  const nm=(id,ref)=>blank?"________________":id===undefined&&ref&&typeof ref==="object"?(ref.out==="loser"?"Loser ":"Winner ")+ref.id:label(t,id);
  const status=blank?"":p.state==="ready"?"READY":p.state==="completed"?"FINAL":p.state==="canceled"?"CANCELED":p.state==="bye"?"BYE":p.state==="not needed"?"SKIP":"PENDING";
  const live=!blank&&p.state==="ready",attr=interactive&&!blank&&["ready","completed"].includes(p.state)?' data-match="'+esc(m.id)+'" tabindex="0" role="button" aria-label="'+esc("Edit "+m.id+": "+nm(p.a,m.a)+" versus "+nm(p.b,m.b))+'"':'';
