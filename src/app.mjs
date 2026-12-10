@@ -3,6 +3,7 @@ import {diagram,csv,label,printTiles,needsNameKey} from "./export.mjs";
 import * as storage from "./storage.mjs";
 import {drawRoster,validateDraw,parseDrawSeed} from "./draw.mjs";
 import {parseRosterCSV,rosterColumn,validateRoster,duplicateNames,moveSeed} from "./roster.mjs";
+import {initOffline} from "./offline.mjs";
 import {appendEvent,readHistory} from "./history.mjs";
 import {formatPlan} from "./format-plan.mjs";
 import {palette as P} from "./theme.mjs";
@@ -671,3 +672,5 @@ window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.return
  finally{await refreshProjects().catch(e=>console.warn("Could not list saved projects:",e.message));showSaveState()}
 })();
 
+
+initOffline();
