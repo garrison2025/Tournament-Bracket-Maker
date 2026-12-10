@@ -32,21 +32,42 @@ function createTournament(names,mode="single-elimination",options={}){
 
 function resolve(t){
  const out=new Map();for(const m of t.matches){const get=x=>x===null?null:typeof x==="string"?x:out.get(x.id)?.[x.out];let a=get(m.a),b=get(m.b);
- if(m.conditional){const f=out.get(t.final);if(!f||f.winner===undefined){out.set(m.id,{a:undefined,b:undefined,state:"conditional"});continue}if(f.winner===f.a){out.set(m.id,{a:null,b:null,winner:f.winner,loser:null,state:"not needed"});continue}}
- let x={a,b,state:"pending",winner:undefined,loser:undefined};if(a!==undefined&&b!==undefined){if(a===null||b===null)x={...x,state:"bye",winner:a??b,loser:null};else if(m.canceled){x={...x,state:"canceled",winner:null,loser:null}}else if(m.result&&m.result.a===a&&m.result.b===b){const r=m.result;x={...x,state:"completed",winner:r.winner,loser:r.winner===null?null:r.winner===a?b:a}}else x.state="ready"}out.set(m.id,x)}return out
+ if(m.conditional){const f=out.get(t.final);if(!f||f.winner===undefined){out.set(m.id,{a:undefined,b:undefined,state:"conditional"});continue}if(f.winner===f.a||["walkover","canceled","bye"].includes(f.state)){out.set(m.id,{a:null,b:null,winner:f.winner,loser:null,state:"not needed"});continue}}
+ let x={a,b,state:"pending",winner:undefined,loser:undefined};if(a!==undefined&&b!==undefined){if(m.result&&m.result.a===a&&m.result.b===b&&a!==null&&b!==null){const r=m.result;x={...x,state:"completed",winner:r.winner,loser:r.winner===null?null:r.winner===a?b:a,kind:r.kind}}else if(m.canceled){x={...x,state:"canceled",winner:null,loser:null}}else {const wa=a!==null&&t.teams.some(q=>q.id===a&&q.withdrawn===true),wb=b!==null&&t.teams.some(q=>q.id===b&&q.withdrawn===true);if(wa||wb){const winner=wa?(wb?null:b):a;x={...x,state:winner===null?"canceled":"walkover",winner,loser:null}}else if(a===null||b===null)x={...x,state:"bye",winner:a??b,loser:null};else x.state="ready"}}out.set(m.id,x)}return out
 }
 
-function record(t,id,sa,sb,winnerOverride){
- const before=resolve(t),m=t.matches.find(x=>x.id===id),p=before.get(id);if(!m||!p||!["ready","completed"].includes(p.state))throw Error("Match is not ready.");
+function record(t,id,sa,sb,winnerOverride,{historical=false,kind}={}){
+ const before=resolve(t),m=t.matches.find(x=>x.id===id),p=before.get(id);if(!m||!p||(!["ready","completed"].includes(p.state)&&!(historical&&!m.canceled&&["walkover","canceled"].includes(p.state)&&p.a!=null&&p.b!=null)))throw Error("Match is not ready.");if(kind!==undefined&&(kind!=="walkover"||winnerOverride===undefined))throw Error("Invalid result kind.");
  const league=["League","Guaranteed round robin","Swiss"].includes(m.stage)||m.stage.startsWith("Group ");
  let winner;if(winnerOverride!==undefined){if(![p.a,p.b].includes(winnerOverride))throw Error("Invalid winner");winner=winnerOverride;sa=null;sb=null}else{if(!Number.isFinite(sa)||!Number.isFinite(sb)||sa<0||sb<0)throw Error("Enter valid nonnegative scores.");if(sa===sb&&!league)throw Error("Elimination matches require a winner.");if(t.options.bestOf>1){const need=(t.options.bestOf+1)/2;if(!Number.isInteger(sa)||!Number.isInteger(sb)||Math.max(sa,sb)!==need||Math.min(sa,sb)>=need)throw Error("A best-of-"+t.options.bestOf+" series must end when one side reaches "+need+" game wins.");}winner=sa===sb?null:sa>sb?p.a:p.b}
- const old=m.result; m.result={a:p.a,b:p.b,sa,sb,winner};let cleared=[];
+ const old=m.result; m.result={a:p.a,b:p.b,sa,sb,winner,...(kind?{kind}:{})};let cleared=[];
  if(old&&JSON.stringify(old)!==JSON.stringify(m.result)){
    if(m.stage.startsWith("Group ")&&t.groupLocked){const removed=t.matches.filter(q=>!q.stage.startsWith("Group "));cleared.push(...removed.map(q=>q.id));t.matches=t.matches.filter(q=>q.stage.startsWith("Group "));delete t.groupLocked;delete t.final;delete t.reset;delete t.tieOrders;}
    if(t.mode==="swiss-system"){const removed=t.matches.filter(q=>q.round>m.round);cleared.push(...removed.map(q=>q.id));t.matches=t.matches.filter(q=>q.round<=m.round);t.swissByeRounds=(t.swissByeRounds||[]).filter(x=>x.round<=m.round);t.swissByes=t.swissByeRounds.map(x=>x.id)}
  }
  const after=resolve(t);for(const q of t.matches){if(q.id===id||!q.result)continue;const v=after.get(q.id);if(v.state!=="completed"){q.result=null;cleared.push(q.id)}}return cleared
 }
+
+// Whole-event withdrawal and single-match forfeits have distinct semantics.
+function setWithdrawn(t,id,withdrawn=true){
+ if(!["single-elimination","double-elimination"].includes(t.mode))throw Error("Participant withdrawal currently supports standalone elimination only.");
+ if(typeof withdrawn!=="boolean")throw Error("Invalid participant status.");
+ const team=t.teams.find(x=>x.id===id);if(!team)throw Error("Unknown participant.");
+ if((team.withdrawn===true)===withdrawn)return [];
+ const before=resolve(t),possible=new Map();
+ for(const m of t.matches){
+   const p=before.get(m.id),source=x=>x===null?[]:typeof x==="string"?[x]:(possible.get(x.id)?.[x.out]||[]);
+   if(["pending","conditional","ready"].includes(p.state)){
+     const ids=[...new Set([...source(m.a),...source(m.b)])];possible.set(m.id,{winner:ids,loser:ids});
+   }else possible.set(m.id,{winner:p.winner==null?[]:[p.winner],loser:p.loser==null?[]:[p.loser]});
+ }
+ if(withdrawn&&!t.matches.some(m=>["ready","pending","conditional"].includes(before.get(m.id).state)&&possible.get(m.id).winner.includes(id)))throw Error("This participant has no remaining match.");
+ if(withdrawn)team.withdrawn=true;else delete team.withdrawn;
+ const after=resolve(t),cleared=[];
+ for(const m of t.matches)if(m.result&&after.get(m.id).state!=="completed"){m.result=null;cleared.push(m.id);}
+ return cleared;
+}
+function recordForfeit(t,id,winner){return record(t,id,0,0,winner,{kind:"walkover"});}
 
 // Cancellation is deliberately restricted to standalone league formats: no unresolved downstream dependency.
 function setCanceled(t,id,canceled=true){
@@ -111,4 +132,4 @@ function advanceGroups(t,qualifiers=2,format="single-elimination",tieOrders={}){
  for(const m of playoff.matches)t.matches.push({...m,id:matchId(m.id),a:ref(m.a),b:ref(m.b)});
  t.final=matchId(playoff.final);if(playoff.reset)t.reset=matchId(playoff.reset);t.groupLocked=true;t.qualifiers=qualifiers;t.playoffFormat=format;
 }
-export { seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule, advanceGroups, setCanceled, clearLeagueResult };
+export { seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule, advanceGroups, setCanceled, clearLeagueResult, setWithdrawn, recordForfeit };
