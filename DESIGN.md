@@ -69,3 +69,6 @@ Run 48486442807 fully passed; inspected real double-elimination desktop/mobile c
 
 ## Large-board usability refinement
 Prior run 48488372807 test job and 21 capture checks passed at review time; cross-browser regression still running. Added real next-match location, 1:1 scale, offset-aware round jumping and in-place zoom without regenerating tournament SVG. Focused match is centered and marked, with reduced-motion handling. Added four large-board browser cases (32 single/64 double, 390/1440) exercising focus/visibility, zoom, navigation, score entry and overflow. Fixed chosen Copper & Clay palette. Latest CI and screenshots pending.
+
+## Standings, scheduling and print polish
+Retain approved Copper & Clay. Real engine standings now shown only for scoring formats and separately for group stages, with equal ranks for equal records; knockout mode shows meaningful empty state. Added responsive table containers, schedule input grid, actual worker status, summary of scheduled/unscheduled/outside-window counts, and print preview close/print actions with live settings preview. Existing scheduler, export, score data and browser-local operation unchanged. Added browser regression checks for empty state, schedule summary and preview close. Latest full CI pending.

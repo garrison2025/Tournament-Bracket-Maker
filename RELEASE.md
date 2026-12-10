@@ -78,3 +78,6 @@ Previous complete CI passed. Added direct diagram controls, compact automatic-by
 
 ## Large-board refinement
 Added in-place zoom, actual size and next-match focus with native scrolling. New large-board tests and screenshot evidence require full CI verification.
+
+## Supporting workspace visual polish
+Improved standings, schedule and print preview. Previous large-board run pending at change time; current CI and deployment not yet verified.
