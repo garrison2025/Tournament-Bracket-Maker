@@ -56,3 +56,14 @@ test("manual match forfeit remains distinct from tournament withdrawal",async()=
 test("withdrawal from a grand final does not force a reset",async()=>{
  const {setWithdrawn}=await import("../src/engine.mjs");const t=createTournament(names(2),"double-elimination");record(t,"M1",1,0);const p=resolve(t).get(t.final);setWithdrawn(t,p.a);const s=resolve(t);assert.equal(s.get(t.final).state,"walkover");assert.equal(s.get(t.reset).state,"not needed");assert.equal(s.get(t.reset).winner,p.b);
 });
+
+test("historical replay retains a result involving a withdrawn participant",async()=>{
+ const {setWithdrawn}=await import("../src/engine.mjs");
+ const t=createTournament(names(4));record(t,"M1",2,0);const id=resolve(t).get("M1").winner;setWithdrawn(t,id);
+ const restored=createTournament(names(4));restored.teams.find(x=>x.id===id).withdrawn=true;
+ record(restored,"M1",2,0,undefined,{historical:true});assert.deepEqual([...resolve(restored)],[...resolve(t)]);
+});
+test("manual forfeits are not scheduled as physical matches",async()=>{
+ const {recordForfeit}=await import("../src/engine.mjs");
+ const t=createTournament(names(4));recordForfeit(t,"M1",resolve(t).get("M1").a);assert.ok(!schedule(t).slots.some(s=>s.id==="M1"));
+});

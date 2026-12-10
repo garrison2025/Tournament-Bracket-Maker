@@ -90,7 +90,7 @@ function schedule(t,courts=2,duration=30,rest=15,options={}){
  if(!Number.isInteger(courts)||courts<1||courts>16||!Number.isSafeInteger(duration)||duration<1||duration>1440||!Number.isSafeInteger(rest)||rest<0||rest>1440)throw Error("Invalid scheduling settings.");
  const referees=options.referees??0,limit=options.limit??10080;
  if(!Number.isInteger(referees)||referees<0||referees>32||!Number.isSafeInteger(limit)||limit<duration||limit>525600)throw Error("Invalid referee count or scheduling window.");
- const state=resolve(t),ready=t.matches.filter(m=>["ready","completed"].includes(state.get(m.id).state)),byId=new Map(ready.map(m=>[m.id,m])),out=[],locks=options.locks??[],blackouts=options.blackouts??[];
+ const state=resolve(t),ready=t.matches.filter(m=>["ready","completed"].includes(state.get(m.id).state)&&m.result?.kind!=="walkover"),byId=new Map(ready.map(m=>[m.id,m])),out=[],locks=options.locks??[],blackouts=options.blackouts??[];
  if(!Array.isArray(locks)||!Array.isArray(blackouts)||blackouts.length>1000)throw Error("Invalid constraints.");
  const validWindow=s=>Number.isSafeInteger(s.start)&&Number.isSafeInteger(s.end)&&s.start>=0&&s.end>s.start&&s.end<=limit;
  const windows=options.windows??[{start:0,end:limit}];if(!Array.isArray(windows)||!windows.length||windows.length>366||windows.some((w,i)=>!validWindow(w)||i>0&&w.start<windows[i-1].end))throw Error("Invalid calendar availability windows.");
