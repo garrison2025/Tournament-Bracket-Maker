@@ -37,6 +37,8 @@ jobs:
 
       - run: node scripts/motion-smoke.mjs
         if: always()
+      - run: node scripts/large-board-smoke.mjs
+        if: always()
       - run: node scripts/ui-variants.mjs
         if: always()
       - uses: actions/upload-artifact@v4

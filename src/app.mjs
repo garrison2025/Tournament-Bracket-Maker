@@ -69,7 +69,7 @@ function updateCommand(st,played,ready,champion){
  if(champion){$("command-match").textContent=label(t,champion);$("command-detail").textContent="Tournament complete";}
  else if(next){const p=st.get(next.id);$("command-match").textContent=label(t,p.a)+" vs "+label(t,p.b);$("command-detail").textContent=next.id+" · "+roundTitle(next)+" · "+ready+" ready";}
  else{$("command-match").textContent="No matches ready";$("command-detail").textContent=t.mode==="swiss-system"?"Generate the next round when the current round is complete.":t.groups&&!t.groupLocked?"Advance groups when results are complete.":played+" matches completed";}
- btn.disabled=!next||Boolean(champion);btn.onclick=()=>{if(!next)return;const current=resolve(t).get(next.id);if(current?.state!=="ready")return;if(view!=="bracket")setView("bracket");if(window.innerWidth<=700&&!mobileDiagram){roundKey=next.stage+"/"+next.round;renderRoundSheet(resolve(t))}openMatch(next.id)};
+ btn.disabled=!next||Boolean(champion);$("locate-next").disabled=btn.disabled;$("locate-next").onclick=()=>{if(next)locateMatch(next.id)};btn.onclick=()=>{if(!next)return;const current=resolve(t).get(next.id);if(current?.state!=="ready")return;if(view!=="bracket")setView("bracket");if(window.innerWidth<=700&&!mobileDiagram){roundKey=next.stage+"/"+next.round;renderRoundSheet(resolve(t))}openMatch(next.id)};
 }
 function sync(){syncQuick();mode.value=t.mode;count.value=t.teams.length;cycles.value=t.options.cycles||1;$("best-of").value=t.options.bestOf||1;$("points-win").value=t.options.win;$("points-draw").value=t.options.draw;$("points-loss").value=t.options.loss;$("rounds").value=t.options.rounds||3;$("groups").value=t.options.groups||2;names.value=t.teams.map(x=>x.name).join("\n");syncFields()}
 function syncFields(){const m=mode.value;$("cycles-field").hidden=!["round-robin","league-schedule"].includes(m);$("swiss-field").hidden=m!=="swiss-system";$("groups-field").hidden=m!=="group-stage";$("points-field").hidden=!["round-robin","league-schedule","swiss-system","group-stage","3-game-guarantee"].includes(m)}
@@ -92,7 +92,7 @@ $("close-score").onclick=()=>$("score-dialog").close();$("score-dialog").addEven
 
 $("canvas").addEventListener("click",e=>openMatch(e.target.closest("[data-match]")?.dataset.match));
 $("canvas").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const node=e.target.closest("[data-match]");if(node){e.preventDefault();openMatch(node.dataset.match)}}});
-function fitCanvas(){if(view!=="bracket")setView("bracket");if(window.innerWidth<=700)setMobileDiagram(true);const svg=$("canvas").querySelector("svg");if(svg){zoom=Math.max(.3,Math.min(1,($("canvas").clientWidth-24)/Number(svg.getAttribute("width"))));render();$("canvas").scrollTo(0,0)}}
+function fitCanvas(){if(view!=="bracket")setView("bracket");if(window.innerWidth<=700)setMobileDiagram(true);const svg=$("canvas").querySelector("svg");if(svg){setBoardZoom(Math.max(.25,Math.min(1,($("canvas").clientWidth-24)/Number(svg.getAttribute("width")))));$("canvas").scrollTo(0,0)}}
 $("fit-canvas").onclick=()=>{fitCanvas();$("view-options").open=false};
 document.addEventListener("pointerdown",e=>{const menu=$("view-options");if(menu.open&&!menu.contains(e.target))menu.open=false});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("view-options").open){$("view-options").open=false;$("view-options").querySelector("summary").focus()}});
@@ -110,19 +110,37 @@ function renderRoundSheet(st){
  host.append(tabs);const rows=groups.get(roundKey)||[],head=el("div",undefined,"sheet-heading");const done=rows.filter(m=>st.get(m.id)?.state==="completed").length,playable=rows.filter(m=>!["bye","not needed","canceled","conditional"].includes(st.get(m.id)?.state)).length,detail=el("div",undefined,"sheet-round-detail");detail.append(el("span",done+" / "+playable+" completed"));const progress=el("progress");progress.max=Math.max(1,playable);progress.value=done;progress.setAttribute("aria-label","Round completion");detail.append(progress);head.append(el("span","MATCH SHEET"),el("h3",rows.length?roundTitle(rows[0]):"No matches"),detail);host.append(head);
  for(const m of rows){const p=st.get(m.id),row=el("article",undefined,"sheet-match"),meta=el("div",m.id+" / "+p.state.toUpperCase(),"sheet-meta");row.dataset.nodeId=m.id;row.dataset.state=p.state;row.append(meta);if(p.state==="bye"){const advancing=el("div",undefined,"bye-result");advancing.append(el("strong",p.winner?label(t,p.winner):"Unassigned"),el("span",p.winner?"Advances automatically":"No opponent"));row.append(advancing);host.append(row);continue}const duel=el("div",undefined,"sheet-duel");for(const [i,id] of [p.a,p.b].entries()){const ref=i?m.b:m.a;const name=id===undefined&&ref&&typeof ref==="object"?(ref.out==="loser"?"Loser ":"Winner ")+ref.id:label(t,id);const cell=el("div",undefined,"sheet-team");cell.append(el("strong",name),el("span",m.result?(i?m.result.sb:m.result.sa)??"—":"—","sheet-score"));if(p.state==="completed"&&p.winner===id&&id)cell.classList.add("sheet-winner");duel.append(cell);if(!i)duel.append(el("small","VS"))}row.append(duel);const b=el("button",p.state==="completed"?"Edit result":p.state==="ready"?"Enter score":"Not ready");b.type="button";b.dataset.sheetMatch=m.id;b.disabled=!["ready","completed"].includes(p.state);b.onclick=()=>openMatch(m.id);row.append(b);host.append(row)}
 }
+function diagramOffset(canvas,svg){const a=canvas.getBoundingClientRect(),b=svg.getBoundingClientRect();return {x:b.left-a.left+canvas.scrollLeft-canvas.clientLeft,y:b.top-a.top+canvas.scrollTop-canvas.clientTop}}
+function locateMatch(id){
+ if(view!=="bracket")setView("bracket");if(window.innerWidth<=700)setMobileDiagram(true);
+ const canvas=$("canvas");let node=[...canvas.querySelectorAll("[data-node-id]")].find(g=>g.dataset.nodeId===id);
+ if(!node)return;
+ if(zoom<.75){setBoardZoom(.85);node=[...canvas.querySelectorAll("[data-node-id]")].find(g=>g.dataset.nodeId===id)}
+ if(!node)return;
+ const a=canvas.getBoundingClientRect(),b=node.getBoundingClientRect();
+ canvas.scrollTo({left:Math.max(0,canvas.scrollLeft+b.left-a.left+b.width/2-canvas.clientWidth/2),top:Math.max(0,canvas.scrollTop+b.top-a.top+b.height/2-canvas.clientHeight/2),behavior:reducedMotion.matches?"auto":"smooth"});
+ const r=node.querySelector("rect");animateUI(r,[{stroke:P.accent,strokeWidth:"4px"},{stroke:P.accent,strokeWidth:"2px"}],620,"locate");node.focus?.({preventScroll:true});
+}
 function renderRoundNav(svg){
  const nav=$("round-nav"),select=$("jump-round"),prior=select.value;nav.replaceChildren();select.replaceChildren(new Option("Choose a round",""));
  const headings=[...svg.querySelectorAll("[data-round-x]")],targets=[];
- const jump=target=>{if(!target)return;const canvas=$("canvas");canvas.scrollTo({left:Math.max(0,target.x*zoom-12),top:Math.max(0,target.y*zoom-10),behavior:reducedMotion.matches?"auto":"smooth"})};
+ const jump=target=>{if(!target)return;const canvas=$("canvas"),o=diagramOffset(canvas,svg);canvas.scrollTo({left:Math.max(0,o.x+target.x*zoom-12),top:Math.max(0,o.y+target.y*zoom-10),behavior:reducedMotion.matches?"auto":"smooth"})};
  if(headings.length>=2){nav.append(el("span","Round","round-label"));for(const [i,h] of headings.entries()){const duplicates=headings.filter(x=>x.textContent===h.textContent),side=duplicates.length>1?(duplicates.indexOf(h)===0?" · L":" · R"):"",title=h.textContent+side,target={x:Number(h.dataset.roundX),y:Number(h.dataset.roundY)};targets.push(target);select.add(new Option(title,String(i)));const b=el("button",title);b.type="button";b.onclick=()=>{select.value=String(i);jump(target);$("view-options").open=false};nav.append(b)}}
  select.disabled=!targets.length;if(prior!==""&&Number(prior)<targets.length)select.value=prior;
  select.onchange=()=>{if(select.value!=="")jump(targets[Number(select.value)])};
 }
 $("board-fit").onclick=()=>{fitCanvas();$("jump-round").value=""};
-function zoomBoard(delta){
- const canvas=$("canvas"),old=zoom;const x=(canvas.scrollLeft+canvas.clientWidth/2)/old,y=(canvas.scrollTop+canvas.clientHeight/2)/old;
- zoom=Math.min(2,Math.max(.25,Math.round((old+delta)*100)/100));if(zoom===old)return;render();canvas.scrollTo({left:Math.max(0,x*zoom-canvas.clientWidth/2),top:Math.max(0,y*zoom-canvas.clientHeight/2),behavior:"auto"});
+function setBoardZoom(value){
+ const canvas=$("canvas"),svg=canvas.querySelector("svg"),old=zoom;if(!svg)return;
+ const offset=diagramOffset(canvas,svg),x=(canvas.scrollLeft+canvas.clientWidth/2-offset.x)/old,y=(canvas.scrollTop+canvas.clientHeight/2-offset.y)/old;
+ zoom=Math.min(2,Math.max(.25,Math.round(value*100)/100));if(zoom===old)return;
+ // Zoom changes geometry only: keep SVG, focus, match state, and scroll position intact.
+ svg.style.width=(Number(svg.getAttribute("width"))*zoom)+"px";svg.style.height="auto";
+ $("zoom-label").textContent=$("board-zoom-value").textContent=Math.round(zoom*100)+"%";
+ const o=diagramOffset(canvas,svg);canvas.scrollTo({left:Math.max(0,o.x+x*zoom-canvas.clientWidth/2),top:Math.max(0,o.y+y*zoom-canvas.clientHeight/2),behavior:"auto"});
 }
+function zoomBoard(delta){setBoardZoom(zoom+delta)}
+$("board-actual").onclick=()=>setBoardZoom(1);
 $("board-zoom-out").onclick=()=>zoomBoard(-.15);$("board-zoom-in").onclick=()=>zoomBoard(.15);
 
 document.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{$("quick-count").value=b.dataset.size;$("quick-count").focus()});

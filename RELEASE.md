@@ -75,3 +75,6 @@ Added live next-match action and mobile round progress; improved scoring control
 
 ## Complex-board navigation polish
 Previous complete CI passed. Added direct diagram controls, compact automatic-bye rows, and responsive editor actions. Added geometry and browser regressions. Current commit not yet verified.
+
+## Large-board refinement
+Added in-place zoom, actual size and next-match focus with native scrolling. New large-board tests and screenshot evidence require full CI verification.

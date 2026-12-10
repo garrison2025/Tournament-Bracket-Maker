@@ -128,3 +128,17 @@ body{background:var(--bg)}header{background:var(--c-surface);border-color:var(--
  .sheet-heading h3{font-size:16px}.sheet-round-detail{min-width:84px}.sheet-round-detail progress{width:78px}.sheet-match[data-state=bye]{padding:6px 0}.bye-result strong{font-size:12px}.bye-result span{font-size:10px}.round-sheet{padding:8px}
 }
 @media print{.diagram-controls{display:none!important}}
+
+/* Large-board refinement: locate real matches, compact native controls, stable focus. */
+#locate-next{margin-left:auto;min-height:30px;padding:4px 10px;font-size:11px;color:var(--c-accent);border-color:var(--c-accent-border);white-space:nowrap}
+#locate-next:hover:not(:disabled){background:var(--c-accent-soft);border-color:var(--c-accent)}
+.diagram-zoom #board-actual{font-size:11px;font-weight:700}
+.canvas svg [data-match]:focus-visible>rect:first-of-type{stroke-width:3;stroke:var(--c-accent)}
+.canvas[data-theme=dark] svg [data-match]:focus-visible>rect:first-of-type{stroke:var(--c-dark-ready)}
+@media(max-width:700px){
+ .mobile-diagram .diagram-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .diagram-controls label{grid-column:1}.diagram-controls #locate-next{grid-column:2;margin:0;min-height:40px;font-size:11px}
+ .diagram-zoom{grid-column:1/-1;justify-content:flex-end}
+ .diagram-zoom button{min-width:40px}
+ .diagram-zoom output{margin-inline:2px}
+}
