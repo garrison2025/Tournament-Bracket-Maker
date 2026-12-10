@@ -130,3 +130,7 @@ test("long names fit SVG cells and preserve full accessible text; tiles cover ev
  assert.ok(needsNameKey(t));const svg=diagram(t);assert.ok(svg.includes("…"));assert.ok(svg.includes("lengthAdjust=\"spacingAndGlyphs\""));assert.ok(svg.includes("x".repeat(44)));assert.ok(!diagram(t,{blank:true}).includes("Participant 1"));
  for(const paper of ["A4","Letter","A3"])for(const orientation of ["portrait","landscape"]){const r=printTiles(t,{paper,orientation});assert.ok(r.pages.length>1);assert.equal(r.pages.length,r.cols*r.rows);for(const c of r.cards)assert.ok(r.pages.some(p=>{const [x,y,w,h]=p.box;return x<=c.x&&y<=c.y&&x+w>=c.x+c.w&&y+h>=c.y+c.h}),"A match card is not fully covered");}
 });
+
+test("event history retains score changes, restoration and undo boundaries",async()=>{
+ const {appendEvent,readHistory}=await import("../src/history.mjs"),t=createTournament(names(4));let h=[];const n=structuredClone(t);record(n,"M1",2,0);h=appendEvent(h,"result",t,n,["M1"]);assert.equal(h[0].kind,"result");assert.ok(h[0].details.some(d=>d.id==="M1"&&d.after[4]===2));h=appendEvent(h,"undo",n,t);assert.ok(h[1].details.some(d=>d.id==="M1"&&d.after[0]==="ready"));assert.deepEqual(readHistory(JSON.parse(JSON.stringify(h))),h);for(let i=0;i<250;i++)h=appendEvent(h,"settings",null,null);assert.equal(h.length,200);assert.equal(h.at(-1).seq,252);assert.throws(()=>readHistory([{...h[0],kind:"unknown"}]));
+});

@@ -1,13 +1,14 @@
 import {createTournament,resolve,record,standings,nextSwiss,schedule,advanceGroups,setCanceled,clearLeagueResult,setWithdrawn,recordForfeit,setWithdrawalPolicy,reopenGroups,rePairSwiss,restoreSwiss,validateSchedule,setStageWithdrawn,participantGames} from "./engine.mjs";
 import {diagram,csv,label,printTiles,needsNameKey} from "./export.mjs";
 import * as storage from "./storage.mjs";
+import {appendEvent,readHistory} from "./history.mjs";
 import {formatPlan} from "./format-plan.mjs";
 import {palette as P} from "./theme.mjs";
 import {parseCalendar,calendarTime,calendarKey} from "./calendar.mjs";
 const $=id=>document.getElementById(id), root=document.querySelector("main"), mode=$("mode"), count=$("count"), names=$("names"), cycles=$("cycles");
 let t,undo=[],redo=[],view="bracket",zoom=1,selectedMatch=null,canvasTheme="light",mobileDiagram=false,roundKey="",slots=[],locks=[],revision=0,saveTimer=0,saveBusy=false,projectLoading=false,savePending=false,dirty=false;
 const pageSize=24;
-let matchPage=0, editVersion=0;
+let matchPage=0, editVersion=0,eventHistory=[];
 const scheduleFields=["courts","duration","rest","referees","schedule-limit","blackouts","event-zone","event-windows","participant-unavailable","court-travel"];
 const pageKey=location.pathname;let key=pageKey;
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)"),motionRuns=new WeakMap(),motionCurve="cubic-bezier(.2,.8,.2,1)";
@@ -48,21 +49,23 @@ function fill(){const n=Number(count.value);if(!Number.isInteger(n)||n<2||n>64)t
 let scheduleWorker=null,scheduleTimeout=0,lastSchedule=null;
 function stopSchedule(){if(scheduleWorker)scheduleWorker.terminate();scheduleWorker=null;clearTimeout(scheduleTimeout);$("make-schedule").disabled=false;$("cancel-schedule").disabled=true;$("schedule-feedback").textContent="";$("schedule-results").removeAttribute("aria-busy");}
 function invalidateSchedule(){stopSchedule();const preview=document.getElementById("print-output");if(preview)preview.hidden=true;slots=[];lastSchedule=null;if(locks.length)msg("Schedule changed. Locked matches will be revalidated when replanning.");}
-function applyTournament(next){
+function logEvent(kind,before=null,after=null,ids=[]){eventHistory=appendEvent(eventHistory,kind,before,after,ids);}
+function applyTournament(next,kind="change",ids=[]){
+ logEvent(kind,t,next,ids);
  if(t){undo.push(t);if(undo.length>50)undo.shift()}
  t=next;redo=[];invalidateSchedule();render();markDirty();
 }
-function change(fn){const copy=structuredClone(t);fn(copy);applyTournament(copy)}
+function change(fn,kind="change",ids=[]){const copy=structuredClone(t);fn(copy);applyTournament(copy,kind,ids)}
 function saveResult(id,sa,sb,winner,forfeit=false){
  const next=structuredClone(t);
  const cleared=forfeit?recordForfeit(next,id,winner):record(next,id,sa,sb,winner);
  if(cleared.length&&!confirm("Changing this result clears "+cleared.length+" dependent matches or results. Continue?"))return false;
- applyTournament(next);
+ applyTournament(next,forfeit?"forfeit":"result",[id]);
  msg("Result recorded.");
  err("");
  return true;
 }
-function generate(initial=false,keepName=false){err("");try{const list=names.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!initial&&t?.matches.some(m=>m.result)&&!confirm("Generate a new tournament? Existing scores will be cleared; undo is available."))return false;const next=createTournament(list,mode.value,{cycles:Number(cycles.value),rounds:Number($("rounds").value),groups:Number($("groups").value),bestOf:Number($("best-of").value),thirdPlace:mode.value==="single-elimination"&&$("third-place").checked,win:Number($("points-win").value),draw:Number($("points-draw").value),loss:Number($("points-loss").value)});if(keepName&&t?.name)next.name=t.name;if(t){undo.push(t);if(undo.length>50)undo.shift()}t=next;count.value=list.length;resetMatchSelection();syncQuick();redo=[];locks=[];invalidateSchedule();render();if(!initial)markDirty();msg("Tournament generated.");return true}catch(e){err(e.message);return false}}
+function generate(initial=false,keepName=false){err("");try{const list=names.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!initial&&t?.matches.some(m=>m.result)&&!confirm("Generate a new tournament? Existing scores will be cleared; undo is available."))return false;const next=createTournament(list,mode.value,{cycles:Number(cycles.value),rounds:Number($("rounds").value),groups:Number($("groups").value),bestOf:Number($("best-of").value),thirdPlace:mode.value==="single-elimination"&&$("third-place").checked,win:Number($("points-win").value),draw:Number($("points-draw").value),loss:Number($("points-loss").value)});if(keepName&&t?.name)next.name=t.name;if(!initial)logEvent("generate",t,next);if(t){undo.push(t);if(undo.length>50)undo.shift()}t=next;count.value=list.length;resetMatchSelection();syncQuick();redo=[];locks=[];invalidateSchedule();render();if(!initial)markDirty();msg("Tournament generated.");return true}catch(e){err(e.message);return false}}
 function download(content,name,type){const u=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function syncQuick(){if(!t)return;$("quick-mode").value=t.mode;$("quick-count").value=t.teams.length;document.querySelectorAll("[data-size]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.size)===t.teams.length)))}
 function render(){if(!t)return;const st=resolve(t),played=t.matches.filter(m=>st.get(m.id).state==="completed").length,ready=t.matches.filter(m=>st.get(m.id).state==="ready").length;
@@ -127,9 +130,9 @@ function renderMatches(st=resolve(t)){
    const action=el("button",p.state==="canceled"?"Restore match":m.result?"Clear result":"Cancel match","match-exception");
    action.onclick=()=>{
     try{
-     if(p.state==="canceled")change(c=>setCanceled(c,m.id,false));
-     else if(m.result){if(confirm("Clear the result for "+m.id+"?"))change(c=>clearLeagueResult(c,m.id))}
-     else if(confirm("Cancel "+m.id+"? It will not count in standings or scheduling."))change(c=>setCanceled(c,m.id,true));
+     if(p.state==="canceled")change(c=>setCanceled(c,m.id,false),"uncancel",[m.id]);
+     else if(m.result){if(confirm("Clear the result for "+m.id+"?"))change(c=>clearLeagueResult(c,m.id),"clear-result",[m.id])}
+     else if(confirm("Cancel "+m.id+"? It will not count in standings or scheduling."))change(c=>setCanceled(c,m.id,true),"cancel",[m.id]);
     }catch(e){err(e.message)}
    };
    if(p.state==="canceled"){for(const input of [...scores,apply,decision])input.disabled=true;meta.textContent+=" · Canceled"}
@@ -140,18 +143,19 @@ function renderMatches(st=resolve(t)){
 }
 function renderStandings(st){
  const host=$("standings");host.replaceChildren();const header=el("div",undefined,"view-section-head");header.append(el("h3","Standings"),el("p","Points, score difference, then wins. Equal records retain stable order; tied group qualifiers require confirmation."));host.append(header);
+ const historyPanel=el("details",undefined,"standings-group"),historySummary=el("summary","Event history · "+eventHistory.length+" retained");historyPanel.append(historySummary,el("p","Local backup log; newest first. Up to 200 commands, with up to 24 detailed entity changes per command. Match details: status, participants, winner, scores, result type. Undo/redo is limited to the current session."));const list=el("div",undefined,"event-history-list");for(const entry of [...eventHistory].reverse().slice(0,50)){const details=el("details"),summary=el("summary","#"+entry.seq+" · "+entry.kind+" · "+new Date(entry.at).toLocaleString()+" · "+entry.count+" affected");details.append(summary,el("p",entry.ids.join(", ")+(entry.count>entry.ids.length?" …":"")));for(const d of entry.details)details.append(el("p",d.id+" · "+JSON.stringify(d.before)+" → "+JSON.stringify(d.after)));list.append(details);}historyPanel.append(list);const downloadLog=el("button","Export event history JSON");downloadLog.type="button";downloadLog.onclick=()=>download(JSON.stringify(eventHistory,null,2),"tournament-history.json","application/json");historyPanel.append(downloadLog);host.append(historyPanel);
  const stages=[...new Set(t.matches.map(m=>m.stage).filter(s=>s.startsWith("Group ")))];
  {
   const management=el("section",undefined,"standings-group");management.append(el("h4","Participants"),el("p","Withdraw or restore participants. Review changes before confirming."));
    if(["round-robin","league-schedule","group-stage","3-game-guarantee"].includes(t.mode)){
-    const field=el("label","Withdrawal standings policy "),select=el("select");select.id="withdrawal-policy";select.append(new Option("Keep completed results; cancel remaining matches","keep"),new Option("Void all matches of withdrawn participants; retain original scores","void"));select.value=t.options.withdrawalPolicy||"keep";select.disabled=!!t.withdrawalPolicyLocked||!!t.groupLocked;select.onchange=()=>{try{change(c=>setWithdrawalPolicy(c,select.value));msg("Withdrawal policy saved.")}catch(e){err(e.message)}};field.append(select);management.append(field);
-    if(t.groupLocked){const reopen=el("button","Reopen group stage");reopen.type="button";reopen.onclick=()=>{const next=structuredClone(t),removed=reopenGroups(next);if(confirm("Reopen groups? This removes playoff matches "+removed.join(", ")+". Group results stay intact; undo is available.")){applyTournament(next);msg("Group stage reopened.")}};management.append(reopen);}
+    const field=el("label","Withdrawal standings policy "),select=el("select");select.id="withdrawal-policy";select.append(new Option("Keep completed results; cancel remaining matches","keep"),new Option("Void all matches of withdrawn participants; retain original scores","void"));select.value=t.options.withdrawalPolicy||"keep";select.disabled=!!t.withdrawalPolicyLocked||!!t.groupLocked;select.onchange=()=>{try{change(c=>setWithdrawalPolicy(c,select.value),"policy");msg("Withdrawal policy saved.")}catch(e){err(e.message)}};field.append(select);management.append(field);
+    if(t.groupLocked){const reopen=el("button","Reopen group stage");reopen.type="button";reopen.onclick=()=>{const next=structuredClone(t),removed=reopenGroups(next);if(confirm("Reopen groups? This removes playoff matches "+removed.join(", ")+". Group results stay intact; undo is available.")){applyTournament(next,"reopen");msg("Group stage reopened.")}};management.append(reopen);}
    }
-   if(t.mode==="swiss-system"){management.append(el("p","Withdrawn players are excluded from future pairings. Unplayed matches with them are canceled without points; sealed rounds stay closed."));const pair=el("button","Re-pair unplayed round");pair.type="button";pair.onclick=()=>{try{const next=structuredClone(t),r=rePairSwiss(next);if(confirm("Replace all unplayed pairings in round "+r+"? Existing schedule locks need review.")){applyTournament(next);msg("Swiss round re-paired.")}}catch(e){err(e.message)}};management.append(pair);}
+   if(t.mode==="swiss-system"){management.append(el("p","Withdrawn players are excluded from future pairings. Unplayed matches with them are canceled without points; sealed rounds stay closed."));const pair=el("button","Re-pair unplayed round");pair.type="button";pair.onclick=()=>{try{const next=structuredClone(t),r=rePairSwiss(next);if(confirm("Replace all unplayed pairings in round "+r+"? Existing schedule locks need review.")){applyTournament(next,"pair");msg("Swiss round re-paired.")}}catch(e){err(e.message)}};management.append(pair);}
    const counts=participantGames(t);if(t.mode==="3-game-guarantee")management.append(el("p","Three games are a planned minimum for the original field, not a guarantee after withdrawals or cancellations."));
    if(t.groupLocked)management.append(el("p","Final-stage withdrawal preserves group results and seedings. Reopen groups to change earlier eligibility."));
    for(const team of t.teams){const stage=!!t.groupLocked,withdrawn=stage?!!team.stageWithdrawn:!!team.withdrawn,eligible=!stage||(!team.withdrawn&&t.matches.some(m=>!m.stage.startsWith("Group ")&&(m.a===team.id||m.b===team.id)));const row=el("div",undefined,"standings-heading"),action=el("button",withdrawn?"Restore participant":"Withdraw participant");action.type="button";action.disabled=!eligible;action.setAttribute("aria-label",(withdrawn?"Restore ":"Withdraw ")+team.name+" ("+team.id+")");const games=counts.get(team.id);row.append(el("span",team.name+" ("+team.id+") · "+(team.withdrawn||withdrawn?"Withdrawn":eligible?"Not withdrawn":"Not in final stage")+" · "+games.played+" played ("+games.voidPlayed+" void), "+games.forfeits+" forfeits, "+games.walkovers+" walkovers"),action);
-     action.onclick=()=>{try{const next=structuredClone(t),cleared=stage?setStageWithdrawn(next,team.id,!withdrawn):setWithdrawn(next,team.id,!withdrawn);const before=resolve(t),after=resolve(next),changed=next.matches.filter(m=>before.get(m.id)?.state!==after.get(m.id)?.state||before.get(m.id)?.winner!==after.get(m.id)?.winner).map(m=>m.id);if(!confirm((withdrawn?"Restore ":"Withdraw ")+team.name+"? "+(changed.length?"Changed matches: "+changed.slice(0,24).join(", ")+(changed.length>24?" and "+(changed.length-24)+" more":"")+". ":"")+(cleared.length?"Affected dependent matches to clear: "+cleared.join(", ")+". ":"")+"Schedule must be revalidated. Undo is available."))return;applyTournament(next);msg(withdrawn?"Participant restored.":"Participant withdrawn.");err("");}catch(e){err(e.message)}};management.append(row);}
+     action.onclick=()=>{try{const next=structuredClone(t),cleared=stage?setStageWithdrawn(next,team.id,!withdrawn):setWithdrawn(next,team.id,!withdrawn);const before=resolve(t),after=resolve(next),changed=next.matches.filter(m=>before.get(m.id)?.state!==after.get(m.id)?.state||before.get(m.id)?.winner!==after.get(m.id)?.winner).map(m=>m.id);if(!confirm((withdrawn?"Restore ":"Withdraw ")+team.name+"? "+(changed.length?"Changed matches: "+changed.slice(0,24).join(", ")+(changed.length>24?" and "+(changed.length-24)+" more":"")+". ":"")+(cleared.length?"Affected dependent matches to clear: "+cleared.join(", ")+". ":"")+"Schedule must be revalidated. Undo is available."))return;applyTournament(next,withdrawn?"restore":"withdraw",[team.id]);msg(withdrawn?"Participant restored.":"Participant withdrawn.");err("");}catch(e){err(e.message)}};management.append(row);}
    host.append(management);
  }
  if(!stages.length&&!["round-robin","league-schedule","swiss-system","3-game-guarantee"].includes(t.mode)){
@@ -180,7 +184,7 @@ function syncFields(){const m=mode.value;$("third-place-field").hidden=m!=="sing
 mode.value=root.dataset.mode;count.value=root.dataset.count;cycles.value=root.dataset.cycles;fill();generate(true);syncFields();mode.addEventListener("change",syncFields);
 $("fill").onclick=()=>{try{fill();err("")}catch(e){err(e.message)}};
 $("shuffle").onclick=()=>{const a=names.value.split(/\r?\n/).filter(x=>x.trim());for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}names.value=a.join("\n");msg("Names shuffled; generate to apply the order.")};
-$("generate").onclick=()=>{if(generate(false,true)){$("setup-dialog").close();setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false)}};$("undo").onclick=()=>{if(!undo.length)return;redo.push(t);t=undo.pop();invalidateSchedule();sync();render();markDirty()};$("redo").onclick=()=>{if(!redo.length)return;undo.push(t);t=redo.pop();invalidateSchedule();sync();render();markDirty()};
+$("generate").onclick=()=>{if(generate(false,true)){$("setup-dialog").close();setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false)}};$("undo").onclick=()=>{if(!undo.length)return;redo.push(t);const prior=t;t=undo.pop();logEvent("undo",prior,t);invalidateSchedule();sync();render();markDirty()};$("redo").onclick=()=>{if(!redo.length)return;undo.push(t);const prior=t;t=redo.pop();logEvent("redo",prior,t);invalidateSchedule();sync();render();markDirty()};
 function setView(next){const prior=view;$("view-options").open=false;if($("score-dialog").open)$("score-dialog").close();view=next;document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.view===view)));render();if(prior!==next&&root.classList.contains("editor-open"))enterUI(next==="bracket"?($("round-sheet").getClientRects().length?$("round-sheet"):$("canvas")):$(next==="matches"?"match-list":next),"view",1,190)}
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{selectedMatch=null;setView(b.dataset.view)});
 let scoreReturn=null;
@@ -314,10 +318,10 @@ $("search").oninput=$("match-filter").onchange=()=>{matchPage=0;renderMatches()}
 $("match-prev").onclick=()=>{matchPage--;renderMatches()};
 $("match-next").onclick=()=>{matchPage++;renderMatches()};
 $("zoom-out").onclick=()=>{if(view!=="bracket")setView("bracket");zoomBoard(-.15)};$("zoom-in").onclick=()=>{if(view!=="bracket")setView("bracket");zoomBoard(.15)};
-$("advance-groups").onclick=()=>{try{const q=t.mode==="3-game-guarantee"?2:Number(prompt("Qualifiers per group", "2"));if(!q)return;const orders={};for(let i=0;i<t.groups.length;i++){const rows=standings(t,"Group "+(i+1)).filter(x=>t.groups[i].includes(x.id)&&!x.withdrawn);for(let j=0;j<rows.length;){let k=j+1;while(k<rows.length&&["points","diff","wins"].every(x=>rows[j][x]===rows[k][x]))k++;if(k-j>1){const tied=rows.slice(j,k),ids=tied.map(x=>x.id);const answer=prompt("Resolve tied teams using your event's tie-break rule. Enter IDs in rank order: "+tied.map(x=>x.id+" "+x.name).join(", "),ids.join(","));if(answer===null)return;orders[ids.slice().sort().join("|")]=answer.split(",").map(x=>x.trim())}j=k}}change(c=>advanceGroups(c,q,"single-elimination",orders));msg("Next stage generated. Verify seeding before playing.")}catch(e){err(e.message)}};
+$("advance-groups").onclick=()=>{try{const q=t.mode==="3-game-guarantee"?2:Number(prompt("Qualifiers per group", "2"));if(!q)return;const orders={};for(let i=0;i<t.groups.length;i++){const rows=standings(t,"Group "+(i+1)).filter(x=>t.groups[i].includes(x.id)&&!x.withdrawn);for(let j=0;j<rows.length;){let k=j+1;while(k<rows.length&&["points","diff","wins"].every(x=>rows[j][x]===rows[k][x]))k++;if(k-j>1){const tied=rows.slice(j,k),ids=tied.map(x=>x.id);const answer=prompt("Resolve tied teams using your event's tie-break rule. Enter IDs in rank order: "+tied.map(x=>x.id+" "+x.name).join(", "),ids.join(","));if(answer===null)return;orders[ids.slice().sort().join("|")]=answer.split(",").map(x=>x.trim())}j=k}}change(c=>advanceGroups(c,q,"single-elimination",orders),"advance");msg("Next stage generated. Verify seeding before playing.")}catch(e){err(e.message)}};
 $("presentation").onclick=()=>{const on=document.body.classList.toggle("presentation");$("presentation").setAttribute("aria-pressed",String(on));if(on){setView("bracket");$("view-options").open=false}};
 $("blank-svg").onclick=()=>{try{download(diagram(t,{blank:true}),"blank-bracket.svg","image/svg+xml")}catch(e){err(e.message)}};
-$("next-round").onclick=()=>{try{change(nextSwiss);msg("Swiss round generated.")}catch(e){err(e.message)}};
+$("next-round").onclick=()=>{try{change(nextSwiss,"pair");msg("Swiss round generated.")}catch(e){err(e.message)}};
 function currentCalendar(){return parseCalendar($("event-windows").value,$("event-zone").value)}
 function scheduleSettings(){const calendar=currentCalendar(),anchor=calendarKey(calendar);if(locks.some(l=>(l.calendarKey||"relative")!==anchor))throw Error("Event date or time zone changed. Unlock existing matches before replanning.");const blackouts=$("blackouts").value.split(/\r?\n/).filter(s=>s.trim()).map(s=>{const a=s.split(",").map(x=>Number(x.trim()));if(a.length!==3)throw Error("Use court,start,end for each blackout.");return {court:a[0],start:a[1],end:a[2]}});const rows=(id,convert)=>$(id).value.split(/\r?\n/).filter(s=>s.trim()).map(s=>{const p=s.split(",").map(x=>x.trim());if(p.length!==3||p.some(x=>!x))throw Error("Use three comma-separated values per line in "+id+".");return convert(p)});
  const unavailable=rows("participant-unavailable",p=>({team:p[0],start:Number(p[1]),end:Number(p[2])})),travel=rows("court-travel",p=>({from:Number(p[0]),to:Number(p[1]),minutes:Number(p[2])}));
@@ -329,13 +333,13 @@ function moveScheduledMatch(id){try{
  const answer=prompt("Edit "+id+": court,start minute,referee. Use minutes from event opening; 0 means no referee.",[row.court,row.start,row.referee||0].join(","));if(answer===null)return;
  const p=answer.split(",").map(x=>x.trim());if(p.length!==3||p.some(x=>!x))throw Error("Enter court,start minute,referee.");
  const [court,start,referee]=p.map(Number),candidate=slots.map(s=>s.id===id?{...s,court,start,end:start+Number($("duration").value),referee}:s);
- checkSchedule(candidate);stopSchedule();slots=candidate.sort((a,b)=>a.start-b.start||a.court-b.court);lastSchedule={...lastSchedule,slots};showSchedule(lastSchedule);err("");markDirty();msg("Schedule updated.");
+ checkSchedule(candidate);stopSchedule();slots=candidate.sort((a,b)=>a.start-b.start||a.court-b.court);lastSchedule={...lastSchedule,slots};showSchedule(lastSchedule);logEvent("move",null,null,[id]);err("");markDirty();msg("Schedule updated.");
  }catch(e){err(e.message);$("schedule-feedback").textContent=e.message;}}
 
-function showSchedule(result){const div=$("schedule-results");div.replaceChildren();const metrics=el("div",undefined,"schedule-metrics");for(const [title,value] of [["Scheduled",result.slots.length],["Unscheduled",result.unscheduled],["Not placed",result.omitted?.length||0]]){const cell=el("div");cell.append(el("strong",String(value)),el("span",title));metrics.append(cell)}div.append(metrics);$("schedule-feedback").textContent="Schedule planned.";const scroll=el("div",undefined,"data-scroll");scroll.tabIndex=0;scroll.setAttribute("role","region");scroll.setAttribute("aria-label","Scheduled matches table");const calendar=currentCalendar(),table=el("table"),head=el("tr");["Match","Court","Referee",calendar?"Start ("+calendar.zone+")":"Start minute",calendar?"End ("+calendar.zone+")":"End minute","Locked","Edit"].forEach(x=>head.append(el("th",x)));table.append(head);for(const s of result.slots){const tr=el("tr");[s.id,s.court,s.referee||"—",calendar?calendarTime(calendar,s.start):s.start,calendar?calendarTime(calendar,s.end):s.end].forEach(x=>tr.append(el("td",x)));const td=el("td"),check=el("input");check.type="checkbox";check.checked=locks.some(l=>l.id===s.id);check.setAttribute("aria-label","Lock "+s.id);check.onchange=()=>{locks=locks.filter(l=>l.id!==s.id);if(check.checked)locks.push({...s,locked:true,calendarKey:calendarKey(calendar)});markDirty()};td.append(check);const editCell=el("td"),edit=el("button","Edit");edit.type="button";edit.setAttribute("aria-label","Edit schedule "+s.id);edit.disabled=check.checked;edit.onclick=()=>moveScheduledMatch(s.id);check.addEventListener("change",()=>edit.disabled=check.checked);editCell.append(edit);tr.append(td,editCell);table.append(tr)}scroll.append(table);div.append(scroll)}
-$("make-schedule").onclick=()=>{try{stopSchedule();const payload={t,courts:Number($("courts").value),duration:Number($("duration").value),rest:Number($("rest").value),options:scheduleSettings()};const worker=new Worker("/assets/schedule-worker.mjs",{type:"module"});scheduleWorker=worker;$("make-schedule").disabled=true;$("cancel-schedule").disabled=false;$("schedule-feedback").textContent="Planning locally…";$("schedule-results").setAttribute("aria-busy","true");msg("Planning schedule in the background on this device…");worker.onmessage=e=>{if(scheduleWorker!==worker)return;stopSchedule();if(e.data.error){err(e.data.error);$("schedule-feedback").textContent="Planning failed. Existing schedule unchanged.";msg("Schedule not changed.");return}const result=e.data.result;try{checkSchedule(result.slots)}catch(error){err(error.message);return}slots=result.slots;lastSchedule=result;showSchedule(result);err("");markDirty();msg("Schedule planned.")};worker.onerror=()=>{if(scheduleWorker!==worker)return;stopSchedule();err("Schedule worker failed. Existing schedule unchanged.");$("schedule-feedback").textContent="Planning failed. Existing schedule unchanged."};scheduleTimeout=setTimeout(()=>{if(scheduleWorker!==worker)return;stopSchedule();err("Search reached its 15-second budget. Reduce the event size, courts or time window.");$("schedule-feedback").textContent="Search time limit reached. Existing schedule unchanged.";msg("Schedule not changed.")},15000);worker.postMessage(payload)}catch(e){stopSchedule();err(e.message)}};
+function showSchedule(result){const div=$("schedule-results");div.replaceChildren();const metrics=el("div",undefined,"schedule-metrics");for(const [title,value] of [["Scheduled",result.slots.length],["Unscheduled",result.unscheduled],["Not placed",result.omitted?.length||0]]){const cell=el("div");cell.append(el("strong",String(value)),el("span",title));metrics.append(cell)}div.append(metrics);$("schedule-feedback").textContent="Schedule planned.";const scroll=el("div",undefined,"data-scroll");scroll.tabIndex=0;scroll.setAttribute("role","region");scroll.setAttribute("aria-label","Scheduled matches table");const calendar=currentCalendar(),table=el("table"),head=el("tr");["Match","Court","Referee",calendar?"Start ("+calendar.zone+")":"Start minute",calendar?"End ("+calendar.zone+")":"End minute","Locked","Edit"].forEach(x=>head.append(el("th",x)));table.append(head);for(const s of result.slots){const tr=el("tr");[s.id,s.court,s.referee||"—",calendar?calendarTime(calendar,s.start):s.start,calendar?calendarTime(calendar,s.end):s.end].forEach(x=>tr.append(el("td",x)));const td=el("td"),check=el("input");check.type="checkbox";check.checked=locks.some(l=>l.id===s.id);check.setAttribute("aria-label","Lock "+s.id);check.onchange=()=>{locks=locks.filter(l=>l.id!==s.id);if(check.checked)locks.push({...s,locked:true,calendarKey:calendarKey(calendar)});logEvent(check.checked?"lock":"unlock",null,null,[s.id]);markDirty()};td.append(check);const editCell=el("td"),edit=el("button","Edit");edit.type="button";edit.setAttribute("aria-label","Edit schedule "+s.id);edit.disabled=check.checked;edit.onclick=()=>moveScheduledMatch(s.id);check.addEventListener("change",()=>edit.disabled=check.checked);editCell.append(edit);tr.append(td,editCell);table.append(tr)}scroll.append(table);div.append(scroll)}
+$("make-schedule").onclick=()=>{try{stopSchedule();const payload={t,courts:Number($("courts").value),duration:Number($("duration").value),rest:Number($("rest").value),options:scheduleSettings()};const worker=new Worker("/assets/schedule-worker.mjs",{type:"module"});scheduleWorker=worker;$("make-schedule").disabled=true;$("cancel-schedule").disabled=false;$("schedule-feedback").textContent="Planning locally…";$("schedule-results").setAttribute("aria-busy","true");msg("Planning schedule in the background on this device…");worker.onmessage=e=>{if(scheduleWorker!==worker)return;stopSchedule();if(e.data.error){err(e.data.error);$("schedule-feedback").textContent="Planning failed. Existing schedule unchanged.";msg("Schedule not changed.");return}const result=e.data.result;try{checkSchedule(result.slots)}catch(error){err(error.message);return}slots=result.slots;lastSchedule=result;showSchedule(result);logEvent("schedule",null,null,slots.map(s=>s.id));err("");markDirty();msg("Schedule planned.")};worker.onerror=()=>{if(scheduleWorker!==worker)return;stopSchedule();err("Schedule worker failed. Existing schedule unchanged.");$("schedule-feedback").textContent="Planning failed. Existing schedule unchanged."};scheduleTimeout=setTimeout(()=>{if(scheduleWorker!==worker)return;stopSchedule();err("Search reached its 15-second budget. Reduce the event size, courts or time window.");$("schedule-feedback").textContent="Search time limit reached. Existing schedule unchanged.";msg("Schedule not changed.")},15000);worker.postMessage(payload)}catch(e){stopSchedule();err(e.message)}};
 $("cancel-schedule").onclick=()=>{stopSchedule();$("schedule-feedback").textContent="Planning canceled. Existing schedule unchanged.";msg("Scheduling canceled. Existing schedule unchanged.")};
-$("unlock-all").onclick=()=>{stopSchedule();locks=[];slots=[];lastSchedule=null;render();markDirty();msg("All schedule locks released.")};
+$("unlock-all").onclick=()=>{stopSchedule();logEvent("unlock-all",null,null,locks.map(l=>l.id));locks=[];slots=[];lastSchedule=null;render();markDirty();msg("All schedule locks released.")};
 $("svg").onclick=()=>{try{download(diagram(t),"bracket.svg","image/svg+xml")}catch(e){err(e.message)}};
 $("png").onclick=()=>{let url;try{url=URL.createObjectURL(new Blob([diagram(t)],{type:"image/svg+xml"}));const im=new Image();im.onload=()=>{try{if(im.width*im.height>16000000)throw Error("Use SVG for large diagrams.");const c=document.createElement("canvas");c.width=im.width;c.height=im.height;c.getContext("2d").drawImage(im,0,0);c.toBlob(b=>b?download(b,"bracket.png","image/png"):err("PNG unavailable."),"image/png")}catch(e){err(e.message)}finally{URL.revokeObjectURL(url)}};im.onerror=()=>{URL.revokeObjectURL(url);err("PNG rendering failed.")};im.src=url}catch(e){err(e.message)}};
 $("csv").onclick=()=>{try{download(csv(t,slots,slots.length?currentCalendar():null),"matches.csv","text/csv;charset=utf-8")}catch(e){err(e.message)}};$("json").onclick=()=>download(JSON.stringify(snapshot()),"tournament.json","application/json");const printRoot=el("div");printRoot.id="print-output";printRoot.hidden=true;document.body.append(printRoot);const printToolbar=el("div",undefined,"print-toolbar");const backPrint=el("button","Close preview"),printAgain=el("button","Print / Save PDF");printToolbar.append(el("strong","Print preview"),backPrint,printAgain);backPrint.onclick=()=>{printRoot.hidden=true;$("print").focus({preventScroll:true});$("print").scrollIntoView({block:"center",behavior:"auto"})};printAgain.onclick=()=>$("print-now").click();
@@ -384,11 +388,11 @@ $("import").onchange=async()=>{
   const f=$("import").files[0];
   if(!f)return;
   if(f.size>3000000)throw Error("Backup exceeds 3 MB.");
-  const raw=JSON.parse(await f.text()),next=readBackup(raw);
+  const raw=JSON.parse(await f.text()),next=readBackup(raw),history=readHistory(raw.history);
   if((dirty||t.matches.some(m=>m.result))&&!confirm("Replace the current tournament with this backup?"))return;
   restoreSchedule(raw);
   resetMatchSelection();
-  applyTournament(next);
+  eventHistory=history;undo=[];redo=[];t=next;logEvent("import");invalidateSchedule();markDirty();
   restoreScheduleResult(raw);
   sync();
   showEditor(false);
@@ -396,7 +400,7 @@ $("import").onchange=async()=>{
  }catch(e){err(e.message)}finally{$("import").value=""}
 };
 function snapshot(){
- return {version:1,project:t,locks,schedule:lastSchedule?{slots,calendarKey:calendarKey(currentCalendar())}:null,settings:Object.fromEntries(scheduleFields.map(id=>[id,$(id).value]))};
+ return {version:1,project:t,history:eventHistory,locks,schedule:lastSchedule?{slots,calendarKey:calendarKey(currentCalendar())}:null,settings:Object.fromEntries(scheduleFields.map(id=>[id,$(id).value]))};
 }
 function showSaveState(){
  const status=$("project-state");
@@ -471,14 +475,14 @@ async function loadProject(target,ask=true){
  try{
   const x=await storage.load(target);
   if(!x)throw Error("No saved tournament for this project.");
-  const next=readBackup(x.data);
+  const next=readBackup(x.data),history=readHistory(x.data.history);
   if(dirty&&(!ask||!confirm("Discard unsaved changes and open the saved tournament?")))return false;
   clearTimeout(saveTimer);
   restoreSchedule(x.data);
   resetMatchSelection();
   undo=[];
   redo=[];
-  t=next;
+  t=next;eventHistory=history;
   key=target;
   revision=x.revision;
   dirty=false;
@@ -564,8 +568,8 @@ if($("wizard-next")){
 }
 $("save").onclick=$("quick-save").onclick=()=>persist();
 for(const id of scheduleFields)$(id).addEventListener("change",()=>{
- invalidateSchedule();
- if(view==="schedule")render();
+ logEvent("settings");invalidateSchedule();
+  if(view==="schedule")render();
  markDirty();
 });
 $("load").onclick=async()=>{try{await loadProject(key)}catch(e){err(e.message)}};
