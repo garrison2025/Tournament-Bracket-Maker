@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "status": "NOT APPROVED",
+  "status": "APPROVED",
   "purpose": "Owner review packet for exact candidate, not canonical design lock or deployment authorization",
   "candidate_commit": "e55fa9d5de73dc163860e221a07129a3d7ae2262",
   "review_date": "2026-12-11",
   "direction": "A / Arena Match Control",
   "designer": "ChatGPT",
-  "reviewer": null,
-  "approved_date": null,
-  "owner_decision": null,
+  "reviewer": "Project owner (conversation)",
+  "approved_date": "2026-12-11",
+  "owner_decision": "APPROVE",
   "tests": {
     "real_pages": {
       "run": 48745801152,
@@ -77,7 +77,6 @@
     }
   ],
   "open_gates": [
-    "Owner approval of actual candidate and mobile modal deviation",
     "Permission-aware 5/3/2 live reference evidence",
     "Approved art direction and exact original locked asset bytes committed",
     "Independent final visual review",
@@ -90,5 +89,8 @@
     "original_lock_artifacts_verified": 23,
     "archive_count": 4,
     "location": "Conversation attachment arena-release-review-packet.zip; original archive bytes retained; NOT APPROVED"
-  }
+  },
+  "owner_approval_scope": "Exact Arena candidate e55fa9d5; desktop and mobile design, including mobile score modal. No deployment authorization, canonical lock approval or independent final review inferred.",
+  "mobile_score_modal_accepted": true,
+  "owner_approval_statement": "批准当前 Arena 候选设计，并确认接受手机端比分弹窗。"
 }

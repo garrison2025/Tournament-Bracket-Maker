@@ -12,3 +12,6 @@ After actual design approval and required reference/lock evidence:
 4. Complete canonical UI evidence, independent review, performance, SEO and advertising/privacy gate. Recheck lock integrity. Publish only the full approved scope; do not deploy dist-arena-experiment.
 
 No owner approval inferred. Current deployment remains unchanged.
+
+## Owner decision update — 2026-12-11
+The owner has now explicitly approved the exact e55fa9d5 candidate design and accepted the mobile score modal. The first owner review gate is closed. Canonical Design Lock, art direction approval/binding, research evidence, independent final review and native production integration remain unresolved. Do not deploy the postprocessed preview. The preflight regression now verifies the approved-but-blocked state.

@@ -26,6 +26,7 @@ def main():
     try: date.fromisoformat(candidate.get("approved_date") or "")
     except ValueError: errors.append("Recorded approval date required")
     need(candidate.get("owner_decision")=="APPROVE","Explicit owner decision for candidate required")
+    need(candidate.get("mobile_score_modal_accepted") is True,"Mobile score modal approval required")
     # The two canonical manifests are intentionally not created from incomplete evidence.
     lock="tests/design-lock.json"
     evidence="tests/ui-evidence.json"
