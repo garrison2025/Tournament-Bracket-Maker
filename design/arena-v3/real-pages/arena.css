@@ -67,3 +67,15 @@
  :root[data-arena-experiment] .aurora-mini-stats>div{border-radius:6px;box-shadow:none}
  :root[data-arena-experiment] .landing .landing-kicker{letter-spacing:1.6px}
 }
+
+@media screen and (min-width:1051px){
+ :root[data-arena-experiment] #score-dialog.arena-inline[open]{position:static;inset:auto;margin:0;width:100%;max-width:100%;max-height:none;overflow:visible;display:block;padding:16px;border:1px solid var(--c-line);border-top:3px solid var(--c-accent);border-radius:8px;box-shadow:none;background:var(--c-surface)}
+ :root[data-arena-experiment] .aurora-inspector:has(#score-dialog.arena-inline[open]) #match-command{display:none}
+ :root[data-arena-experiment] #score-dialog.arena-inline .section-title{gap:8px;align-items:start}
+ :root[data-arena-experiment] #score-dialog.arena-inline .section-title h2{font-size:19px;letter-spacing:-.5px;line-height:1.2}
+ :root[data-arena-experiment] #score-dialog.arena-inline .score-hint{font-size:12px;color:var(--c-muted)}
+ :root[data-arena-experiment] #score-dialog.arena-inline .score-field{grid-template-columns:minmax(0,1fr) 64px;gap:8px;padding:12px 0}
+ :root[data-arena-experiment] #score-dialog.arena-inline .score-field input{width:100%;min-width:0}
+ :root[data-arena-experiment] #score-dialog.arena-inline .score-actions{grid-template-columns:1fr}
+ :root[data-arena-experiment] #score-dialog.arena-inline details{margin-top:10px}
+}

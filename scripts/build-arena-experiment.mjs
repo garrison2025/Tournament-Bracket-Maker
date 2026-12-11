@@ -27,6 +27,25 @@ assert.ok(source.includes(oldTitle),"round title anchor missing");
 source=source.replace(oldTitle,'interactive&&!blank&&t.mode==="single-elimination"?(winnerGroups.length-i===1?"Final":winnerGroups.length-i===2?"Semifinals":winnerGroups.length-i===3?"Quarterfinals":"Round "+(i+1)):'+oldTitle);
 source=source.replace('avatar=dark&&compact&&!preview&&id!=null','avatar=false');
 await writeFile(ep,source);
+// Reuse the actual score editor and all its controls, rather than duplicate score handling.
+const ap=out+"/assets/app.mjs";let app=await readFile(ap,"utf8");
+function replaceOnce(s,a,b){assert.ok(s.includes(a)&&s.indexOf(a)===s.lastIndexOf(a),"Missing or ambiguous app anchor: "+a);return s.replace(a,b);}
+app=replaceOnce(app,'let scoreReturn=null;',`let scoreReturn=null,arenaScoreModel=null,arenaScoreSaving=false;
+const arenaScoreHome=document.createComment("Score editor origin");
+$("score-dialog").before(arenaScoreHome);
+const arenaDesktop=matchMedia("(min-width:1051px)");
+function arenaCloseInline(){const d=$("score-dialog");if(d.open&&d.classList.contains("arena-inline")){scoreReturn=null;d.close();}}
+arenaDesktop.addEventListener("change",arenaCloseInline);
+`);
+app=replaceOnce(app,'function render(){if(!t)return;', 'function render(){if(!t)return;if($("score-dialog").open&&$("score-dialog").classList.contains("arena-inline")&&!arenaScoreSaving&&arenaScoreModel!==t)arenaCloseInline();');
+app=replaceOnce(app,'if(!dialog.open)scoreReturn={element:document.activeElement,id};selectedMatch=id;', 'if(!dialog.open)scoreReturn={element:document.activeElement,id};arenaScoreModel=t;selectedMatch=id;');
+app=replaceOnce(app,'if(!saveResult(id,Number(scores[0].value),Number(scores[1].value),winner,forfeit))return;',`if(arenaScoreModel!==t)throw Error("Tournament changed. Reopen the match before saving.");
+   let saved;arenaScoreSaving=true;try{saved=saveResult(id,Number(scores[0].value),Number(scores[1].value),winner,forfeit)}finally{arenaScoreSaving=false}if(!saved)return;`);
+app=replaceOnce(app,'if(!dialog.open)dialog.showModal();','if(!dialog.open){if(arenaDesktop.matches&&view==="bracket"&&!document.body.classList.contains("presentation")){document.querySelector(".aurora-inspector").insertBefore(dialog,$("aurora-overview"));dialog.classList.add("arena-inline");dialog.show()}else{arenaScoreHome.after(dialog);dialog.classList.remove("arena-inline");dialog.showModal()}}');
+app=replaceOnce(app,'dialog.classList.remove("inspector-open");if(dialog.open)return;','if(dialog.open)return;dialog.classList.remove("inspector-open","arena-inline");arenaScoreHome.after(dialog);arenaScoreModel=null;');
+await writeFile(ap,app);
+execFileSync(process.execPath,["--check",ap],{stdio:"inherit"});
+
 let pages=0;async function walk(dir){for(const entry of await readdir(dir,{withFileTypes:true})){const p=dir+"/"+entry.name;if(entry.isDirectory())await walk(p);else if(entry.name.endsWith(".html")){let h=await readFile(p,"utf8");h=h.replace('<html lang="en">','<html lang="en" data-arena-experiment="true">').replaceAll("AURORA TOURNAMENT STUDIO","MATCH CONTROL / COMPETITION SETUP");await writeFile(p,h);pages++;}}}
 await walk(out);
 const orig=await readFile("dist/assets/engine.mjs"),copy=await readFile(out+"/assets/engine.mjs");assert.equal(sha(orig),sha(copy));
