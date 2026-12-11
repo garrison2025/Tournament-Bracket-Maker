@@ -43,6 +43,14 @@ app=replaceOnce(app,'if(!saveResult(id,Number(scores[0].value),Number(scores[1].
    let saved;arenaScoreSaving=true;try{saved=saveResult(id,Number(scores[0].value),Number(scores[1].value),winner,forfeit)}finally{arenaScoreSaving=false}if(!saved)return;`);
 app=replaceOnce(app,'if(!dialog.open)dialog.showModal();','if(!dialog.open){if(arenaDesktop.matches&&view==="bracket"&&!document.body.classList.contains("presentation")){document.querySelector(".aurora-inspector").insertBefore(dialog,$("aurora-overview"));dialog.classList.add("arena-inline");dialog.show()}else{arenaScoreHome.after(dialog);dialog.classList.remove("arena-inline");dialog.showModal()}}');
 app=replaceOnce(app,'dialog.classList.remove("inspector-open");if(dialog.open)return;','if(dialog.open)return;dialog.classList.remove("inspector-open","arena-inline");arenaScoreHome.after(dialog);arenaScoreModel=null;');
+// Creator preview uses the actual seeded roster; the full tree is capped only visually.
+app=replaceOnce(app,'const sampleNames=roster.slice(0,8),sample=createTournament(sampleNames,format,options);','const sampleNames=roster,sample=createTournament(sampleNames,format,options);');
+app=replaceOnce(app,'if(roster.length>8)$("plan-note").textContent+=" Diagram illustrates 8 entrants; figures use all "+roster.length+".";','if(roster.length>8)$("plan-note").textContent+=" Full seeded tree · "+roster.length+" entrants. Expand or scroll to inspect every match.";');
+app=replaceOnce(app,'const size=list().length,min=routeMode==="3-game-guarantee"?4:2,valid=size>=min&&size<=64;','const roster=list(),size=roster.length,min=routeMode==="3-game-guarantee"?4:2,valid=size>=min&&size<=64&&roster.every(n=>n.length<=100);');
+app=replaceOnce(app,'size<min?"Add "+(min-size)+" more participant"+(min-size===1?"":"s")+" to continue.":"Remove "+(size-64)+" participant"+(size-64===1?"":"s")+" to continue."','size<min?"Add "+(min-size)+" more participant"+(min-size===1?"":"s")+" to continue.":size>64?"Remove "+(size-64)+" participant"+(size-64===1?"":"s")+" to continue.":"Each name must be at most 100 characters."');
+app=replaceOnce(app,'if(step<3){step++;updateStep(1);return}', 'validateRoster(roster);if(step<3){step++;updateStep(1);return}');
+app=replaceOnce(app,'if($("wizard-next")){','if($("wizard-next")){\n const wizardClear=el("button","Clear names");wizardClear.type="button";wizardClear.id="arena-wizard-clear";$("wizard-fill").after(wizardClear);wizardClear.onclick=()=>{$("wizard-names").value="";$("wizard-names").dispatchEvent(new Event("input"));$("wizard-names").focus()};');
+
 await writeFile(ap,app);
 execFileSync(process.execPath,["--check",ap],{stdio:"inherit"});
 

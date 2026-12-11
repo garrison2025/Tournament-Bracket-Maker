@@ -30,5 +30,23 @@ try{
  await p.locator("#score-next").click();await p.locator("#close-score").click();await p.locator("#score-dialog").waitFor({state:"hidden"});
  await p.locator("#score-next").click();await p.setViewportSize({width:390,height:900});await p.locator("#score-dialog").waitFor({state:"hidden"});await p.locator("#score-next").click();assert.equal(await p.locator("#score-dialog").evaluate(d=>d.matches(":modal")),true);await p.keyboard.press("Escape");await p.locator("#score-dialog").waitFor({state:"hidden"});assert.deepEqual(errors,[]);scenarios.push({scope:"inline-continuous-undo-resize",pass:true});
  }catch(e){scenarios.push({scope:"inline-continuous-undo-resize",pass:false,error:e.message});console.log("Inline lifecycle",e.message);await p.screenshot({path:dest+"/inline-lifecycle-error.png"}).catch(()=>{})}finally{await p.close()}
- assert.equal(results.length,228);assert.equal(scenarios.length,9);assert.equal(results.filter(r=>!r.pass).length+scenarios.filter(r=>!r.pass).length,0);
+ // Full production wizard, six approved public formats, both screen widths.
+ for(const mode of ["single-elimination","double-elimination","round-robin","league-schedule","swiss-system","3-game-guarantee"])for(const width of [390,1440]){
+ const p=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce",serviceWorkers:"block"}),errors=[];p.on("pageerror",e=>errors.push(e.message));const name="wizard-"+mode+"-"+width;
+ try{
+ await p.goto(base+"/"+mode+"/?teams=10");await p.locator("#wizard-names").waitFor();await p.locator("#arena-wizard-clear").click();await p.locator("#wizard-next").click();assert.match(await p.locator("#wizard-error").innerText(),/participant names/);
+ const n=mode==="3-game-guarantee"?6:10;
+ const roster=Array.from({length:n},(_,i)=>"Entrant "+(i+1));
+ await p.locator("#wizard-names").fill(roster.join("\n"));assert.match(await p.locator("#wizard-count").innerText(),new RegExp(n+" participants"));
+ if(mode.includes("elimination")){assert.match(await p.locator("#plan-diagram svg").innerHTML(),/Entrant 10/);assert.match(await p.locator("#plan-note").innerText(),/Full seeded tree/);}
+ await p.screenshot({path:dest+"/"+name+"-roster.png",fullPage:true});await p.locator("#wizard-next").click();await p.locator('[data-wizard-step="1"]').waitFor();
+ if(mode==="round-robin"||mode==="league-schedule"){await p.locator("#wizard-cycles").selectOption("2");assert.equal(await p.locator("#plan-metrics strong").first().innerText(),"90");}
+ if(mode==="swiss-system"){await p.locator("#wizard-rounds").fill("2");await p.locator("#wizard-rounds").blur();assert.equal(await p.locator("#plan-metrics strong").first().innerText(),"10");}
+ await p.locator("#wizard-next").click();await p.locator('[data-wizard-step="2"]').waitFor();await p.locator("#wizard-courts").fill("3");
+ await p.locator("#wizard-next").click();await p.locator('[data-wizard-step="3"]').waitFor();await p.locator("#wizard-name").fill("Arena Winter Open");await p.locator("#wizard-next").click();
+ await p.locator(".workspace").waitFor();assert.equal(await p.locator("#result-title").textContent(),"Arena Winter Open");assert.equal(await p.locator("#metric-teams").innerText(),String(n));assert.equal(await p.locator("#courts").inputValue(),"3");
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));assert.deepEqual(errors,[]);await p.screenshot({path:dest+"/"+name+"-created.png"});scenarios.push({scope:"production-wizard",mode,width,pass:true});
+ }catch(e){scenarios.push({scope:"production-wizard",mode,width,pass:false,error:e.message});console.log(name,e.message);await p.screenshot({path:dest+"/"+name+"-error.png"}).catch(()=>{})}finally{await p.close()}
+ }
+ assert.equal(results.length,228);assert.equal(scenarios.length,21);assert.equal(results.filter(r=>!r.pass).length+scenarios.filter(r=>!r.pass).length,0);
 }finally{await browser?.close();server.kill();await writeFile(dest+"/report.json",JSON.stringify({scope:"real pages isolated preview, not design lock or production acceptance",results,scenarios},null,2))}

@@ -5,3 +5,6 @@ This is an opt-in, non-production visual integration exercise. The regular build
 
 
 Next isolated revision: desktop bracket score editor reuses the real dialog and form in a non-modal inspector; mobile and non-bracket views retain modal editing. Close stale editor on tournament replacement or crossing desktop breakpoint. Retain engine-side score validation and confirmation logic. Added continuous scoring, undo, resize, escape checks; no claim of completion until new CI passes.
+
+
+Creator revision: preserve six public format entries and original four-step production wizard. Use 440px input rail and live preview, actual full seeded knockout roster instead of first-eight substitute, clear action and long-name validation. Blind draw preview still shows seeded order before actual draw; no separate group-stage SEO route added. New twelve real wizard scenarios include full roster preview and actual named tournament creation. Full visual fidelity and formal lock remain separate.

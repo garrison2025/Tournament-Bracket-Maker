@@ -79,3 +79,51 @@
  :root[data-arena-experiment] #score-dialog.arena-inline .score-actions{grid-template-columns:1fr}
  :root[data-arena-experiment] #score-dialog.arena-inline details{margin-top:10px}
 }
+
+/* Creator surface: keep the production four-step wizard and its validation. */
+@media screen{
+ :root[data-arena-experiment] .landing-inner{gap:12px}
+ :root[data-arena-experiment] .landing-kicker{margin:0;font-size:10px}
+ :root[data-arena-experiment] .landing-copy h1{font-size:clamp(28px,3vw,40px);line-height:1.1;margin:0;letter-spacing:-1.4px}
+ :root[data-arena-experiment] .landing-description{margin:0;line-height:1.55;max-width:900px}
+ :root[data-arena-experiment] .all-formats{margin:0 0 4px}
+ :root[data-arena-experiment] .landing-panel{padding:18px;align-self:start}
+ :root[data-arena-experiment] .format-choices button{border-radius:7px;background:var(--c-canvas)}
+ :root[data-arena-experiment] .format-choices button[aria-pressed=true]{background:var(--c-accent-soft);box-shadow:inset 3px 0 var(--c-accent)}
+ :root[data-arena-experiment] .format-choices button[aria-pressed=true] strong{color:var(--c-accent)}
+ :root[data-arena-experiment] .choice-icon{width:27px;min-width:27px}
+ :root[data-arena-experiment] .preview-head{border-bottom:1px solid var(--c-line)}
+ :root[data-arena-experiment] .plan-preview .preview-head h2{font-size:18px;letter-spacing:-.4px}
+ :root[data-arena-experiment] .plan-preview .preview-kicker i{background:var(--c-accent)}
+ :root[data-arena-experiment] .plan-preview .plan-metrics{gap:1px;background:var(--c-line);padding:0;border-bottom:1px solid var(--c-line)}
+ :root[data-arena-experiment] .plan-preview .plan-metrics>div{border:0;border-radius:0;background:var(--c-canvas);padding:14px 12px}
+ :root[data-arena-experiment] .plan-preview .plan-metrics strong{font-size:clamp(18px,2vw,27px);font-variant-numeric:tabular-nums}
+ :root[data-arena-experiment] .plan-preview .plan-note{padding:12px 14px}
+ :root[data-arena-experiment] .plan-diagram:not(.fixture-preview){min-height:260px;max-height:480px;overflow:auto}
+ :root[data-arena-experiment] .plan-diagram.preview-expanded{max-height:520px}
+ :root[data-arena-experiment] #wizard .wizard-steps{margin:0 0 18px}
+ :root[data-arena-experiment] #wizard .wizard-steps .current span{color:var(--arena-on)}
+ :root[data-arena-experiment] #wizard .wizard-steps .done span{color:var(--c-page)}
+ :root[data-arena-experiment] #wizard h2{font-size:20px;letter-spacing:-.4px}
+ :root[data-arena-experiment] #wizard textarea{min-height:156px;line-height:1.5;background:var(--c-canvas);border-color:var(--c-control);resize:vertical}
+ :root[data-arena-experiment] .roster-helper{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+ :root[data-arena-experiment] .roster-helper #wizard-count{margin-right:auto}
+ :root[data-arena-experiment] .roster-helper button{min-height:34px}
+ :root[data-arena-experiment] .participant-type button[aria-pressed=true]{background:var(--c-accent);color:var(--arena-on)}
+ :root[data-arena-experiment] #wizard [data-wizard-step] input:not([type=checkbox]),:root[data-arena-experiment] #wizard select{background:var(--c-canvas);border-color:var(--c-control)}
+ :root[data-arena-experiment] .landing-secondary-actions{border-top:1px solid var(--c-line);padding-top:12px}
+}
+@media screen and (min-width:1051px){
+ :root[data-arena-experiment] .landing-inner{grid-template-columns:minmax(0,440px) minmax(0,1fr);column-gap:16px}
+ :root[data-arena-experiment] .is-home .format-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :root[data-arena-experiment] .is-home .format-choices button{min-height:82px;padding:9px}
+ :root[data-arena-experiment] .is-home .format-choices strong{font-size:12px}
+ :root[data-arena-experiment] .plan-preview{align-self:start;position:sticky;top:12px}
+}
+@media screen and (max-width:700px){
+ :root[data-arena-experiment] .landing-panel{padding:12px}
+ :root[data-arena-experiment] .plan-preview{position:static}
+ :root[data-arena-experiment] .plan-preview .plan-metrics>div{padding:9px 8px}
+ :root[data-arena-experiment] .plan-diagram:not(.fixture-preview){min-height:190px;max-height:360px}
+ :root[data-arena-experiment] .landing-copy h1{font-size:28px}
+}
