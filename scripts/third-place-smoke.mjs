@@ -17,6 +17,7 @@ const server=spawn("python3",["-m","http.server","4184","--directory","dist"],{s
     await page.locator("#score-content input").nth(0).fill("2");await page.locator("#score-content input").nth(1).fill("1");
     await page.getByRole("button",{name:"Save result",exact:true}).click();
     await page.locator('[data-view="standings"]').click();
+    const panel1=page.locator("#participant-management");if(!(await panel1.evaluate(x=>x.open)))await panel1.locator(":scope > summary").click();
     await page.getByRole("button",{name:"Withdraw Team 2 (T2)",exact:true}).click();
     assert.match(await page.locator("#summary").innerText(),/1 completed.*1 withdrawn/);
     await page.locator('[data-view="matches"]').click();
@@ -31,6 +32,7 @@ const server=spawn("python3",["-m","http.server","4184","--directory","dist"],{s
     await page.getByRole("button",{name:"Save result",exact:true}).click();
     assert.match(await page.locator("#summary").innerText(),/Champion:/);
     await page.locator('[data-view="standings"]').click();
+    const panel2=page.locator("#participant-management");if(!(await panel2.evaluate(x=>x.open)))await panel2.locator(":scope > summary").click();
     await page.getByRole("button",{name:"Restore Team 2 (T2)",exact:true}).click();
     const summary=await page.locator("#summary").innerText();assert.match(summary,/1 completed/);assert.doesNotMatch(summary,/Champion:|withdrawn/);
     assert.deepEqual(errors,[]);console.log("Withdrawal, reload and dependent result restoration",width,"passed");
