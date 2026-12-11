@@ -1,0 +1,26 @@
+import {chromium} from "playwright";
+import {routes} from "../src/routes.mjs";
+import {spawn} from "node:child_process";
+import {mkdir,writeFile} from "node:fs/promises";
+import assert from "node:assert/strict";
+const dest="release-evidence/arena-real-pages",base="http://127.0.0.1:4218",results=[],scenarios=[];
+await mkdir(dest,{recursive:true});
+const server=spawn("python3",["-m","http.server","4218","--directory","dist-arena-experiment"],{stdio:"ignore"});let browser;
+try{
+ for(let i=0;i<40;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,250))}
+ browser=await chromium.launch();
+ for(const width of [390,1440])for(const theme of ["dark","light"]){
+ const context=await browser.newContext({viewport:{width,height:900},reducedMotion:"reduce",serviceWorkers:"block"});
+ await context.addInitScript(v=>localStorage.setItem("bracketlab-ui-theme",v),theme);const page=await context.newPage();let errors=[];page.on("pageerror",e=>errors.push(e.message));
+ for(const route of routes){errors=[];const name=theme+"-"+width+"-"+(route.path==="/"?"home":route.path.replace(/^\/|\/$/g,"").replaceAll("/","-"));
+ try{const response=await page.goto(base+route.path);assert.equal(response.status(),200);await page.locator("#plan-metrics strong").first().waitFor();
+ const evidence=await page.evaluate(()=>{const root=document.documentElement,s=getComputedStyle(root),rail=[".landing-inner",".guide",".related"].map(sel=>{const r=document.querySelector(sel).getBoundingClientRect();return {left:r.left,right:r.right}});return {marker:root.dataset.arenaExperiment,theme:root.dataset.uiTheme,page:s.getPropertyValue("--c-page").trim(),accent:s.getPropertyValue("--c-accent").trim(),body:getComputedStyle(document.body).backgroundImage,overflow:root.scrollWidth>innerWidth+2,aligned:rail.every(r=>Math.abs(r.left-rail[0].left)<=1&&Math.abs(r.right-rail[0].right)<=1),h1:document.querySelector("h1").textContent,robots:document.querySelector('meta[name="robots"]').content};});
+ await page.screenshot({path:dest+"/"+name+".png"});assert.equal(evidence.marker,"true");assert.equal(evidence.theme,theme);assert.equal(evidence.page,theme==="dark"?"#141817":"#f0f2ec");assert.equal(evidence.body,"none");assert.ok(!evidence.overflow&&evidence.aligned,JSON.stringify(evidence));assert.match(evidence.robots,/noindex/);assert.equal(evidence.h1,route.h1);assert.deepEqual(errors,[]);results.push({path:route.path,width,theme,pass:true,...evidence});}catch(e){results.push({path:route.path,width,theme,pass:false,error:e.message});console.log(name,e.message)}
+ }
+ for(const path of ["/single-elimination/8-team/","/round-robin/"]){errors=[];const name=theme+"-"+width+"-"+path.replace(/^\/|\/$/g,"").replaceAll("/","-");
+ try{await page.goto(base+path);await page.locator("#open-example").click();await page.locator("#score-next").click();await page.screenshot({path:dest+"/"+name+"-score.png"});await page.locator("#score-content input").nth(0).fill("3");await page.locator("#score-content input").nth(1).fill("1");await page.getByRole("button",{name:"Save result",exact:true}).click();assert.equal(await page.locator("#metric-played").innerText(),"1");await page.screenshot({path:dest+"/"+name+"-editor.png"});if(path.includes("round-robin")){await page.locator('[data-view="standings"]').click();await page.locator("#standings .standings-table").first().waitFor();await page.screenshot({path:dest+"/"+name+"-standings.png"});}assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));assert.deepEqual(errors,[]);scenarios.push({path,width,theme,pass:true});}catch(e){scenarios.push({path,width,theme,pass:false,error:e.message});console.log(name,e.message)}
+ }
+ await context.close();
+ }
+ assert.equal(results.length,228);assert.equal(scenarios.length,8);assert.equal(results.filter(r=>!r.pass).length+scenarios.filter(r=>!r.pass).length,0);
+}finally{await browser?.close();server.kill();await writeFile(dest+"/report.json",JSON.stringify({scope:"real pages isolated preview, not design lock or production acceptance",results,scenarios},null,2))}

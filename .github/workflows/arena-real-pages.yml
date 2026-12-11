@@ -1,0 +1,32 @@
+name: Arena real-page experiment
+on:
+  push:
+    branches: ['design/arena-match-control-v3']
+    paths:
+      - 'design/arena-v3/real-pages/**'
+      - 'scripts/build-arena-experiment.mjs'
+      - 'scripts/arena-real-pages.mjs'
+      - '.github/workflows/arena-real-pages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/build-arena-experiment.mjs
+      - run: node scripts/arena-real-pages.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-real-pages-evidence
+          path: release-evidence/arena-real-pages/
+          retention-days: 14
