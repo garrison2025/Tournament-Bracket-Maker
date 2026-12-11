@@ -3,6 +3,7 @@ import {diagram,csv,label,printTiles,needsNameKey} from "./export.mjs";
 import * as storage from "./storage.mjs";
 import {drawRoster,validateDraw,parseDrawSeed} from "./draw.mjs";
 import {parseRosterCSV,rosterColumn,validateRoster,duplicateNames,moveSeed} from "./roster.mjs";
+import {makeSnapshot,encodeSnapshot,blankSetup} from "./snapshot.mjs";
 import {initOffline} from "./offline.mjs";
 import {appendEvent,readHistory} from "./history.mjs";
 import {formatPlan} from "./format-plan.mjs";
@@ -385,7 +386,15 @@ $("cancel-schedule").onclick=()=>{stopSchedule();$("schedule-feedback").textCont
 $("unlock-all").onclick=()=>{if(t?.finalizedAt||archiveBusy)return;stopSchedule();logEvent("unlock-all",null,null,locks.map(l=>l.id));locks=[];slots=[];lastSchedule=null;render();markDirty();msg("All schedule locks released.")};
 $("svg").onclick=()=>{try{download(diagram(t),"bracket.svg","image/svg+xml")}catch(e){err(e.message)}};
 $("png").onclick=()=>{let url;try{url=URL.createObjectURL(new Blob([diagram(t)],{type:"image/svg+xml"}));const im=new Image();im.onload=()=>{try{if(im.width*im.height>16000000)throw Error("Use SVG for large diagrams.");const c=document.createElement("canvas");c.width=im.width;c.height=im.height;c.getContext("2d").drawImage(im,0,0);c.toBlob(b=>b?download(b,"bracket.png","image/png"):err("PNG unavailable."),"image/png")}catch(e){err(e.message)}finally{URL.revokeObjectURL(url)}};im.onerror=()=>{URL.revokeObjectURL(url);err("PNG rendering failed.")};im.src=url}catch(e){err(e.message)}};
-$("csv").onclick=()=>{try{download(csv(t,slots,slots.length?currentCalendar():null),"matches.csv","text/csv;charset=utf-8")}catch(e){err(e.message)}};$("json").onclick=()=>download(JSON.stringify(snapshot()),"tournament.json","application/json");const printRoot=el("div");printRoot.id="print-output";printRoot.hidden=true;document.body.append(printRoot);const printToolbar=el("div",undefined,"print-toolbar");const backPrint=el("button","Close preview"),printAgain=el("button","Print / Save PDF");printToolbar.append(el("strong","Print preview"),backPrint,printAgain);backPrint.onclick=()=>{printRoot.hidden=true;$("print").focus({preventScroll:true});$("print").scrollIntoView({block:"center",behavior:"auto"})};printAgain.onclick=()=>$("print-now").click();
+$("csv").onclick=()=>{try{download(csv(t,slots,slots.length?currentCalendar():null),"matches.csv","text/csv;charset=utf-8")}catch(e){err(e.message)}};$("json").onclick=()=>download(JSON.stringify(snapshot()),"tournament.json","application/json");
+$("share-setup").onclick=()=>{try{download(JSON.stringify(blankSetup(t)),"blank-tournament-setup.json","application/json");msg("Anonymous setup exported. Import it on another device to create a new event without real names or results.");}catch(e){err(e.message)}};
+$("share-snapshot").onclick=()=>{try{
+ if(!confirm("Create a read-only snapshot link containing your tournament name, participant names and scores? Anyone with the link can read or forward them. It is not encrypted or access-controlled. Use an anonymous setup or file export instead if needed."))return;
+ const fragment=encodeSnapshot(makeSnapshot(t)),link=location.origin+"/snapshot/"+fragment;
+ const dialog=$("share-dialog");$("share-url").value=link;$("share-size").textContent=link.length+" characters · Fixed snapshot, not live.";dialog.showModal();$("share-url").focus();$("share-url").select();
+ }catch(e){err(e.message)}};
+$("copy-share").onclick=async()=>{try{await navigator.clipboard.writeText($("share-url").value);$("share-size").textContent="Link copied. Review before sending.";}catch{$("share-url").focus();$("share-url").select();$("share-size").textContent="Select and copy the link manually.";}};
+$("share-dialog").addEventListener("close",()=>{$("share-url").value="";});const printRoot=el("div");printRoot.id="print-output";printRoot.hidden=true;document.body.append(printRoot);const printToolbar=el("div",undefined,"print-toolbar");const backPrint=el("button","Close preview"),printAgain=el("button","Print / Save PDF");printToolbar.append(el("strong","Print preview"),backPrint,printAgain);backPrint.onclick=()=>{printRoot.hidden=true;$("print").focus({preventScroll:true});$("print").scrollIntoView({block:"center",behavior:"auto"})};printAgain.onclick=()=>$("print-now").click();
 $("print-layout").append(new Option("Filtered schedule","schedule"),new Option("Standings","standings"));
 function preparePrint(){const paper=$("paper").value,orientation=$("orientation").value,layout=$("print-layout").value,blank=$("print-blank").checked;printRoot.replaceChildren();document.getElementById("paper-rule")?.remove();const style=el("style");style.id="paper-rule";style.textContent="@page {size: "+paper+" "+orientation+"; margin: 10mm;}";document.head.append(style);
  if(layout==="schedule"||layout==="standings"){
