@@ -75,3 +75,23 @@ dialog .actions{justify-content:end}
 progress{appearance:none;border:0;background:var(--line);height:5px;border-radius:6px;overflow:hidden}
 progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--accent)}progress::-moz-progress-bar{background:var(--accent)}
 @media(min-width:1100px){.canvas{max-height:calc(100vh - 365px);min-height:460px}.arena-bracket{max-width:none}}
+
+/* Shared Arena language; distinct task surfaces for rounds and bracket paths. */
+#format{display:block;width:100%;background:var(--canvas);color:var(--ink);border:1px solid var(--control);border-radius:6px;padding:10px;font:inherit}
+.stage-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}.stage-controls:has(button[hidden]){display:none}
+#stage-error{color:var(--error);overflow-wrap:anywhere}
+.board[data-kind=fixtures] .canvas{min-height:0;max-height:none;background:var(--surface)}
+.fixture-board{padding:16px;min-width:0}.fixture-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fixture-heading h3,.standings-panel h3{font-size:14px;margin:0}
+.fixture-tabs{margin-bottom:10px}
+.fixture{display:grid;grid-template-columns:minmax(72px,.8fr) minmax(0,1fr) 64px minmax(0,1fr);align-items:center;gap:8px;text-align:left;width:100%;margin-bottom:7px;min-height:54px}
+.fixture[aria-current=true]{border-color:var(--focus);box-shadow:inset 3px 0 var(--accent)}
+.fixture-id{font-size:10px;color:var(--muted)}.fixture-name{overflow-wrap:anywhere;min-width:0}.fixture-score{text-align:center;font-variant-numeric:tabular-nums}
+.fixture[data-state=completed] .fixture-score{color:var(--win)}
+.standings-panel{margin-top:20px;min-width:0}.table-scroll{overflow:auto;margin-top:8px}
+.standings-panel table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:12px}
+.standings-panel :is(th,td){padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.standings-panel :is(th,td):nth-child(2){text-align:left;white-space:normal;min-width:100px;overflow-wrap:anywhere}
+.standings-panel th{color:var(--muted);font-size:10px;text-transform:uppercase}
+.standings-panel td:last-child{font-weight:800;color:var(--win)}
+@media(max-width:600px){.fixture-board{padding:10px}.fixture{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:5px;padding:9px}.fixture-id{grid-column:1/-1}.fixture-name{font-size:12px}.fixture-score{font-size:12px}}

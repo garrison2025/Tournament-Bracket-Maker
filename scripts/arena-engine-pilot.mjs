@@ -26,5 +26,33 @@ try{
  await page.locator("#edit").click();await page.locator("#names").fill(["Équipe São Paulo "+ "W".repeat(35),...Array.from({length:63},(_,i)=>"Team "+(i+2))].join("\n"));await page.locator("#generate").click();assert.match(await page.locator("#summary").innerText(),/64 participants/);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"large roster overflow");assert.deepEqual(errors,[]);await page.screenshot({path:dest+"/"+name+"-64.png"});results.push({width,theme,pass:true});
  }catch(e){results.push({width,theme,pass:false,error:e.message});console.log(name,e.message);await page.screenshot({path:dest+"/"+name+"-error.png"}).catch(()=>{})}finally{await page.close()}
- }assert.equal(results.length,14);assert.equal(results.filter(r=>!r.pass).length,0);
+ }
+// All other supported format families use actual engine score and stage rules.
+// 6 modes x 2 widths x 2 themes. The single-elimination checks above stay unchanged.
+for(const mode of ["double-elimination","round-robin","league-schedule","swiss-system","group-stage","3-game-guarantee"])for(const width of [390,1440])for(const theme of ["dark","light"]){
+ const page=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"}),errors=[];page.on("pageerror",e=>errors.push(e.message));const name=mode+"-"+theme+"-"+width;
+ try{
+ await page.goto(base);await page.locator("#count").filter({hasText:"2 / 7 complete"}).waitFor();if(theme==="light")await page.locator("#theme").click();
+ const n=["group-stage","3-game-guarantee"].includes(mode)?6:4;
+ await page.locator("#edit").click();await page.locator("#format").selectOption(mode);await page.locator("#names").fill(Array.from({length:n},(_,i)=>"Team "+(i+1)).join("\n"));await page.locator("#generate").click();await page.locator("#summary").filter({hasText:n+" participants"}).waitFor();
+ if(width===390)await page.locator("#toggle").click();await page.screenshot({path:dest+"/"+name+".png"});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+ if(mode==="double-elimination"){assert.ok(await page.locator(".round-title").filter({hasText:"LOSERS"}).count()>0);assert.ok(await page.locator(".round-title").filter({hasText:"RESET FINAL"}).count()>0);}
+ else{assert.ok(await page.locator(".standings-panel table").count()>0);if(mode==="round-robin"||mode==="league-schedule"){await page.locator("#sa").fill("1");await page.locator("#sb").fill("1");await page.locator("#save").click();assert.match(await page.locator("#count").innerText(),/^1 \/ 6/);}}
+ let scores=0,advances=0;for(let step=0;step<24;step++){
+ if(await page.locator("#champ").isVisible())break;
+ if(await page.locator("#save").isEnabled()){const a=await page.locator("#team-a").innerText(),b=await page.locator("#team-b").innerText(),title=await page.locator("#match-title").innerText();const left=Number(a.split(" ").at(-1)),right=Number(b.split(" ").at(-1)),forceReset=mode==="double-elimination"&&title.includes("Grand final");const awin=!forceReset&&left<right;await page.locator("#sa").fill(awin?"3":"0");await page.locator("#sb").fill(awin?"0":"3");await page.locator("#save").click();assert.equal(await page.locator("#error").innerText(),"");scores++;}
+ else if(await page.locator("#advance").isVisible()&&await page.locator("#advance").isEnabled()){await page.locator("#advance").click();assert.equal(await page.locator("#stage-error").innerText(),"");advances++;}
+ else break;
+ // If no ready match is left, the previous completed match remains editable; stage action has priority.
+ if(await page.locator("#advance").isVisible()&&await page.locator("#advance").isEnabled()){await page.locator("#advance").click();assert.equal(await page.locator("#stage-error").innerText(),"");advances++;}
+ }
+ assert.equal(await page.locator("#champ").isVisible(),true,"Event never reached completion");
+ if(mode==="double-elimination")assert.match(await page.locator("#count").innerText(),/^7 \/ 7/);
+ if(mode==="swiss-system"){assert.equal(advances,2);assert.match(await page.locator("#count").innerText(),/^6 \/ 6/);}
+ if(mode==="3-game-guarantee"){assert.equal(advances,1);assert.match(await page.locator("#count").innerText(),/^9 \/ 9/);}
+ if(mode==="group-stage")assert.equal(advances,1);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));assert.deepEqual(errors,[]);await page.screenshot({path:dest+"/"+name+"-complete.png"});results.push({mode,width,theme,pass:true,scores,advances});
+ }catch(e){results.push({mode,width,theme,pass:false,error:e.message});console.log(name,e.message);await page.screenshot({path:dest+"/"+name+"-error.png"}).catch(()=>{})}finally{await page.close()}
+}
+assert.equal(results.length,38);assert.equal(results.filter(r=>!r.pass).length,0);
 }finally{await browser?.close();server.kill();await writeFile(dest+"/report.json",JSON.stringify({scope:"isolated real-engine pilot; not production",results},null,2))}
