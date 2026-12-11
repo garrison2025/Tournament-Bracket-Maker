@@ -7,7 +7,7 @@
   "approved_date": "2026-12-11",
   "owner_decision": "APPROVE",
   "candidate_commit": "e55fa9d5de73dc163860e221a07129a3d7ae2262",
-  "scope_note": "Dated owner approval applies to real-page candidate. Formal lock not approved as complete. All included first-party assets use original frozen bytes; initial offline prototype ZIP still external.",
+  "scope_note": "Dated owner approval applies to real-page candidate. Formal lock not approved as complete. All included first-party assets use original frozen bytes; initial offline prototype ZIP still external. Owner accepted project-specific offline retention of historical prototypes; prior references to mandatory upload in frozen documents are superseded by this exception. Current approved assets and hashes are unchanged.",
   "artifacts": [
     {
       "role": "design",
@@ -221,10 +221,31 @@
     }
   ],
   "pending": [
-    "Import original historical prototype and three-direction evidence without changing original bytes",
     "Approve completed art-direction brief",
     "Permission-aware current external reference evidence",
     "Independent final review",
     "Native release integration and production verification"
+  ],
+  "exceptions": [
+    {
+      "id": "ARENA-2026-12-11-HISTORICAL-ARCHIVE",
+      "status": "OWNER_ACCEPTED_PROJECT_EXCEPTION",
+      "date": "2026-12-11",
+      "scope": "This project only: early A/B/C prototype archives may be retained offline; importing historical originals into GitHub is no longer a mandatory release prerequisite.",
+      "owner_response": "可以",
+      "context": "Owner accepted the recommendation to retain historical evidence offline instead of requiring upload; retain all substantive release gates.",
+      "archive": {
+        "filename": "arena-original-evidence.zip",
+        "sha256": "4af6df10d646321088568c36334de4a982d59e6dc5ba7b9ceae41a7fd4f6eb2c",
+        "bytes": 2097715,
+        "source": "Conversation attachment; historical evidence not committed"
+      },
+      "limitations": [
+        "Not a change to Website-Starter-Standard shared repository",
+        "Not full unmodified V3 compliance",
+        "No waiver of current design asset integrity, art direction, external research, independent final visual review, native release and production checks",
+        "No deployment authorization"
+      ]
+    }
   ]
 }

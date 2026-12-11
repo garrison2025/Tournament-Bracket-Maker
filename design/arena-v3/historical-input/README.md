@@ -1,3 +1,9 @@
+# Historical evidence — offline retention accepted
+
+On 2026-12-11 the project owner accepted offline retention instead of mandatory repository upload of the early design prototypes. See `ARENA-2026-12-11-HISTORICAL-ARCHIVE` in `tests/design-lock.json`. No user upload is required. The 42 current frozen assets remain unchanged. Import remains optional; historical instructions below are retained only for provenance, not a release prerequisite. This project-specific exception does not waive current reference, art direction, independent final review, or deployment checks.
+
+---
+
 # Historical evidence import — one-time owner handoff
 
 Current approved candidate: e55fa9d. The original offline A archive and all three initial design directions remain available in conversation. The local runtime cannot resolve github.com and the GitHub connector cannot consume local archive bytes directly. Both original archives were verified locally (exact original A SHA and 23 file entries; exact three-direction ZIP SHA and 12 prior cases). They were combined, unmodified, into arena-original-evidence.zip, 2,097,715 bytes, SHA256 4af6df10d646321088568c36334de4a982d59e6dc5ba7b9ceae41a7fd4f6eb2c.
