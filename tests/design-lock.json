@@ -7,7 +7,7 @@
   "approved_date": "2026-12-11",
   "owner_decision": "APPROVE",
   "candidate_commit": "e55fa9d5de73dc163860e221a07129a3d7ae2262",
-  "scope_note": "Dated owner approval applies to real-page candidate. Formal lock not approved as complete. All included first-party assets use original frozen bytes; initial offline prototype ZIP still external. Owner accepted project-specific offline retention of historical prototypes; prior references to mandatory upload in frozen documents are superseded by this exception. Current approved assets and hashes are unchanged.",
+  "scope_note": "Dated owner approval applies to real-page candidate. Formal lock not approved as complete. All included first-party assets use original frozen bytes; initial offline prototype ZIP still external. Owner accepted project-specific offline retention of historical prototypes; prior references to mandatory upload in frozen documents are superseded by this exception. Current approved assets and hashes are unchanged. Owner accepted project-specific exceptions for written reference evidence and owner final actual-page review. Native integration now underway. Art-direction derivative approved by owner under exception; canonical manifest binding pending.",
   "artifacts": [
     {
       "role": "design",
@@ -221,10 +221,8 @@
     }
   ],
   "pending": [
-    "Approve completed art-direction brief",
-    "Permission-aware current external reference evidence",
-    "Independent final review",
-    "Native release integration and production verification"
+    "Native release integration and production verification",
+    "Final owner actual-page acceptance of native build"
   ],
   "exceptions": [
     {
@@ -245,6 +243,23 @@
         "Not full unmodified V3 compliance",
         "No waiver of current design asset integrity, art direction, external research, independent final visual review, native release and production checks",
         "No deployment authorization"
+      ]
+    },
+    {
+      "id": "ARENA-2026-12-11-FINAL-REVIEW-EXCEPTIONS",
+      "status": "OWNER_ACCEPTED_PROJECT_EXCEPTION",
+      "date": "2026-12-11",
+      "owner_response": "可以",
+      "scope": [
+        "Art direction included in owner-approved Arena design",
+        "Written reference research retained; permitted external live capture evidence unavailable, not claimed complete",
+        "Owner's actual-page acceptance substitutes for independent final visual review; final native page review still required"
+      ],
+      "limitations": [
+        "Project-specific, not full unmodified V3 compliance",
+        "No fabricated external screenshot or independent reviewer",
+        "All technical integrity, SEO, accessibility, privacy, native build and deployment checks retained",
+        "No automatic indexing, domain purchase or production deployment from this decision alone"
       ]
     }
   ]

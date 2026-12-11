@@ -77,10 +77,9 @@
     }
   ],
   "open_gates": [
-    "Permission-aware 5/3/2 live reference evidence",
-    "Approve completed art direction and bind it to the current frozen design assets",
-    "Independent final visual review",
-    "Native release build, offline integrity, production SEO/deployment checks"
+    "Bind owner-accepted art direction to canonical lock and validate",
+    "Native integrated source and production SEO/deployment checks",
+    "Owner final actual-page acceptance of native build"
   ],
   "deployment_allowed": false,
   "offline_review_packet": {
@@ -156,6 +155,23 @@
       "Not full unmodified V3 compliance",
       "No waiver of current design asset integrity, art direction, external research, independent final visual review, native release and production checks",
       "No deployment authorization"
+    ]
+  },
+  "project_review_exception": {
+    "id": "ARENA-2026-12-11-FINAL-REVIEW-EXCEPTIONS",
+    "status": "OWNER_ACCEPTED_PROJECT_EXCEPTION",
+    "date": "2026-12-11",
+    "owner_response": "可以",
+    "scope": [
+      "Art direction included in owner-approved Arena design",
+      "Written reference research retained; permitted external live capture evidence unavailable, not claimed complete",
+      "Owner's actual-page acceptance substitutes for independent final visual review; final native page review still required"
+    ],
+    "limitations": [
+      "Project-specific, not full unmodified V3 compliance",
+      "No fabricated external screenshot or independent reviewer",
+      "All technical integrity, SEO, accessibility, privacy, native build and deployment checks retained",
+      "No automatic indexing, domain purchase or production deployment from this decision alone"
     ]
   }
 }

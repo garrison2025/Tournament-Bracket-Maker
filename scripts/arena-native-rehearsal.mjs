@@ -28,15 +28,8 @@ async function verifyOffline(target){
 try{
  for(const p of ["src","scripts","design","package.json"])await cp(join(root,p),join(scratch,p),{recursive:true});
  run("scripts/build-arena-experiment.mjs");
- // Transfer the exact tested candidate source bytes into disposable source modules.
+ // Native src/ is now the actual integrated candidate, not a generated disposable patch.
  const candidate=join(scratch,"dist-arena-experiment");
- for(const p of ["app.mjs","export.mjs"])await cp(join(candidate,"assets",p),join(scratch,"src",p));
- const css=join(scratch,"src/style.css");
- await writeFile(css,await readFile(css,"utf8")+"\n"+await readFile(join(scratch,"design/arena-v3/real-pages/arena.css"),"utf8"));
- const build=join(scratch,"scripts/build.mjs");let body=await readFile(build,"utf8");
- assert.ok(body.includes('<html lang="en">')&&body.includes("AURORA TOURNAMENT STUDIO"));
- body=body.replace('<html lang="en">','<html lang="en" data-arena-experiment="true">').replaceAll("AURORA TOURNAMENT STUDIO","MATCH CONTROL / COMPETITION SETUP");
- await writeFile(build,body);
  run("scripts/build.mjs",{BRACKET_TARGET:"preview"});
  // Compare every artifact (except regenerated SW) to exact visual experiment.
  const native=join(scratch,"dist"),a=await files(candidate),b=await files(native);
