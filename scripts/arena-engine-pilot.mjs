@@ -65,10 +65,13 @@ for(const mode of ["single-elimination","double-elimination","round-robin","leag
  if(mode==="group-stage")await page.locator("#create-groups").fill("4");
  await page.locator("#event-name").fill("Winter Open");assert.equal(await page.locator("#create-submit").isEnabled(),true);
  const expected={"single-elimination":"7","double-elimination":"14–15","round-robin":"56","league-schedule":"56","swiss-system":"8","group-stage":"4","3-game-guarantee":"9"}[mode];
- assert.equal(await page.locator(".create-metric strong").first().innerText(),expected);assert.ok(await page.locator(".preview-fixture").count()>0);
- assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.screenshot({path:dest+"/"+name+".png",fullPage:true});
- await page.locator("#create-submit").click();assert.equal(await page.locator("#workspace-title").innerText(),"Winter Open");assert.match(await page.locator("#count").innerText(),/^0 \/ /);assert.match(await page.locator("#summary").innerText(),new RegExp(n+" participants"));
- await page.locator("#undo").click();assert.equal(await page.locator("#workspace-title").innerText(),"Saturday Cup");assert.match(await page.locator("#count").innerText(),/^2 \/ 7/);assert.deepEqual(errors,[]);results.push({scope:"create",mode,width,pass:true});
+ assert.equal(await page.locator(".create-metric strong").first().innerText(),expected);
+ if(["single-elimination","double-elimination"].includes(mode)){assert.ok(await page.locator(".preview-tree svg .node").count()>0);assert.equal(await page.locator(".preview-tree [data-match]").count(),0);}else assert.ok(await page.locator(".preview-fixture").count()>0);
+ const geometry=await page.evaluate(()=>{window.scrollTo(0,0);const a=document.querySelector(".create-controls").getBoundingClientRect(),b=document.querySelector(".create-preview").getBoundingClientRect(),c=document.querySelector(".create-actions").getBoundingClientRect();return{a:a.top,b:b.top,previewBottom:b.bottom,actionTop:c.top,overflow:document.documentElement.scrollWidth>innerWidth+2}});
+ if(width===1440)assert.ok(Math.abs(geometry.a-geometry.b)<=1,"Unaligned creator columns: "+JSON.stringify(geometry));assert.ok(geometry.actionTop>=geometry.previewBottom&&!geometry.overflow);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:dest+"/"+name+".png",fullPage:true});await page.screenshot({path:dest+"/"+name+"-viewport.png"});
+ await page.locator("#create-submit").click();assert.equal(await page.locator("#workspace-title").textContent(),"Winter Open");assert.equal(await page.locator("#workspace-title").innerText(),"WINTER OPEN");assert.match(await page.locator("#count").innerText(),/^0 \/ /);assert.match(await page.locator("#summary").innerText(),new RegExp(n+" participants"));
+ await page.locator("#undo").click();assert.equal(await page.locator("#workspace-title").textContent(),"Saturday Cup");assert.match(await page.locator("#count").innerText(),/^2 \/ 7/);assert.deepEqual(errors,[]);results.push({scope:"create",mode,width,pass:true});
  }catch(e){results.push({scope:"create",mode,width,pass:false,error:e.message});console.log(name,e.message);await page.screenshot({path:dest+"/"+name+"-error.png",fullPage:true}).catch(()=>{})}finally{await page.close()}
 }
 assert.equal(results.length,52);assert.equal(results.filter(r=>!r.pass).length,0);

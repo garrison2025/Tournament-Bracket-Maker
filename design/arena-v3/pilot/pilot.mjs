@@ -2,6 +2,7 @@ import {createTournament,resolve,record,standings,nextSwiss,advanceGroups,canFin
 import {csv,label} from "../../../src/export.mjs";
 import {formatPlan} from "../../../src/format-plan.mjs";
 import {validateRoster,duplicateNames} from "../../../src/roster.mjs";
+import {arenaTree,roundTitle,fitNames} from "./arena-tree.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
 const sample=["Northstar","Ironwood","Coastal FC","Red Hawks","Blue Harbor","Summit Club","River City","Westfield"];
@@ -11,7 +12,7 @@ const playable=p=>["ready","completed"].includes(p.state);
 const formats={"single-elimination":"Single elimination","double-elimination":"Double elimination","round-robin":"Round robin","league-schedule":"League schedule","swiss-system":"Swiss system","group-stage":"Group stage + playoffs","3-game-guarantee":"3 game guarantee"};
 const key=m=>m.stage+" / "+m.round;
 const treeMode=()=>["single-elimination","double-elimination"].includes(t.mode);
-const title=m=>{if(t.mode!=="single-elimination"){return /^(Grand final|Reset final|Placement )/.test(m.stage)?m.stage:m.stage+" · R"+m.round;}const remaining=Math.max(...t.matches.map(x=>x.round))-m.round;return remaining===0?"Final":remaining===1?"Semifinals":remaining===2?"Quarterfinals":"Round "+m.round};
+const title=m=>roundTitle(t,m);
 const groups=()=>[...new Set(t.matches.map(key))].map(k=>t.matches.filter(m=>key(m)===k));
 function setNext(){const m=t.matches.find(x=>resolve(t).get(x.id).state==="ready")||t.matches.find(x=>x.id===selected)||t.matches[0];selected=m?.id;round=m?key(m):"";}
 function progressStage(){const copy=structuredClone(t);try{if(t.mode==="swiss-system")nextSwiss(copy);else advanceGroups(copy,2);snapshot();t=copy;setNext();render();$("feedback").textContent="Next stage generated";}catch(e){$("stage-error").textContent=e.message;}}
@@ -27,24 +28,9 @@ function snapshot(){history.push({t:structuredClone(t),selected,round,eventName}
 function select(id,focus=true){const m=t.matches.find(x=>x.id===id);if(!m||!playable(resolve(t).get(id)))return;selected=id;round=key(m);render();if(focus)$("sa").focus();}
 // Screen-only geometry from approved A composition; actual pairings, scores and winners come exclusively from the production engine.
 function draw(){
- const canvas=$("canvas"),oldLeft=canvas.scrollLeft,oldTop=canvas.scrollTop,st=resolve(t),ns="http://www.w3.org/2000/svg",make=(tag,attrs={},value)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(value!==undefined)e.textContent=value;return e};
- if(!treeMode()){drawFixtures(st);return}
- const all=groups(),upper=all.filter(ms=>ms[0].stage==="Winners"),lower=all.filter(ms=>ms[0].stage==="Losers"),finals=all.filter(ms=>["Grand final","Reset final"].includes(ms[0].stage)),W=210,H=58,C=294,step=98,pad=22,upperN=Math.max(1,...upper.map(ms=>ms.length)),lowerN=Math.max(0,...lower.map(ms=>ms.length)),lowerTop=60+(upperN-1)*step+H+112;
- const columns=Math.max(upper.length,lower.length),width=Math.max(350,pad*2+(columns+finals.length-1)*C+W),height=Math.max(220,lowerN?lowerTop+(lowerN-1)*step+H+28:60+(upperN-1)*step+H+28);
- const svg=make("svg",{width,height,viewBox:"0 0 "+width+" "+height,role:"group","aria-label":formats[t.mode]+" tournament bracket",class:"arena-bracket"}),positions=new Map();
- const column=(ms,i,top,max)=>{const x=pad+i*C;svg.append(make("text",{x,y:top-36,class:"round-title"},title(ms[0]).toUpperCase()),make("path",{d:"M"+x+" "+(top-25)+"h"+W,class:"edge"}));ms.forEach((m,j)=>positions.set(m.id,[x,top+((j+.5)*max/ms.length-.5)*step]));};
- upper.forEach((ms,i)=>column(ms,i,60,upperN));lower.forEach((ms,i)=>column(ms,i,lowerTop,lowerN));finals.forEach((ms,i)=>column(ms,columns+i,60,upperN));
- for(const m of t.matches){const [tx,ty]=positions.get(m.id);for(const ref of [m.a,m.b])if(ref&&typeof ref==="object"&&positions.has(ref.id)){const [x,y]=positions.get(ref.id),p=st.get(ref.id),sx=x+W,mid=(sx+tx)/2;svg.append(make("path",{d:"M"+sx+" "+(y+H/2)+" H"+mid+" V"+(ty+H/2)+" H"+tx,class:"edge"+(p.winner?" done":"")}));}}
- for(const m of t.matches){const p=st.get(m.id),[x,y]=positions.get(m.id),done=p.state==="completed",ready=p.state==="ready",status=done?"FINAL":ready?"READY":p.state.toUpperCase(),name=id=>id===undefined?"To be decided":label(t,id),fullA=name(p.a),fullB=name(p.b),g=make("g",{class:"node "+(done?"final":ready?"ready":"pending"),"data-node-id":m.id,"data-selected":String(m.id===selected)});
- if(playable(p)){g.setAttribute("data-match",m.id);g.setAttribute("role","button");g.setAttribute("tabindex","0");g.setAttribute("aria-label",m.id+" "+fullA+" versus "+fullB+" · "+status);}
- g.append(make("title",{},fullA+" vs "+fullB),make("rect",{x,y,width:W,height:H,rx:6,class:"base"}),make("text",{x,y:y-8,class:"match-id"},m.id),make("text",{x:x+W,y:y-8,"text-anchor":"end",class:"match-status"},status));
- [p.a,p.b].forEach((id,i)=>{if(id&&p.winner===id)g.append(make("rect",{x:x+2,y:y+2+i*28,width:W-4,height:26,rx:4,class:"winner"}));const txt=make("text",{x:x+10,y:y+19+i*28,class:"name"},name(id));g.append(txt,make("text",{x:x+W-14,y:y+19+i*28,"text-anchor":"end",class:"score"},done?String((i?m.result?.sb:m.result?.sa)??"–"):"–"));});
- g.append(make("line",{x1:x+1,y1:y+29,x2:x+W-1,y2:y+29,class:"separator"}));svg.append(g);
- }
- canvas.replaceChildren(svg);const available=canvas.clientWidth||width,normal=Math.max(width,available);svg.style.width=normal*zoom+"px";
- // Measure actual rendered font rather than assume character count fits. Full names remain in accessible labels and title.
- for(const n of svg.querySelectorAll(".name")){const raw=n.textContent;let text=raw;while(text.length>1&&n.getComputedTextLength()>W-57){text=Array.from(text).slice(0,-1).join("");n.textContent=text+"…";}if(!text)n.textContent="…";}
- canvas.scrollLeft=oldLeft;canvas.scrollTop=oldTop;
+ const canvas=$("canvas"),oldLeft=canvas.scrollLeft,oldTop=canvas.scrollTop;
+ if(!treeMode()){drawFixtures(resolve(t));return}
+ const svg=arenaTree(t,{selected,interactive:true});canvas.replaceChildren(svg);const width=Number(svg.getAttribute("width")),available=canvas.clientWidth||width,normal=Math.max(width,available);svg.style.width=normal*zoom+"px";fitNames(svg);canvas.scrollLeft=oldLeft;canvas.scrollTop=oldTop;
 }
 function render(){$("workspace-title").textContent=eventName;const st=resolve(t),completed=t.matches.filter(m=>st.get(m.id).state==="completed").length,ready=t.matches.filter(m=>st.get(m.id).state==="ready").length,total=t.matches.filter(m=>st.get(m.id).state!=="bye").length;
  $("summary").textContent=formats[t.mode]+" · "+t.teams.length+" participants · "+total+" generated matches";$("board").dataset.kind=treeMode()?"tree":"fixtures";$("board-title").textContent=treeMode()?"Road to the final":"Fixtures and standings";$("board-kicker").textContent=treeMode()?"Competition tree":"Competition schedule";$("fit").hidden=$("zoom").hidden=!treeMode();$("legend").hidden=!treeMode();$("toggle").textContent=(document.body.classList.contains("show-board")?"Hide ":"Show ")+(treeMode()?"bracket":"standings and fixtures");const stageAction=t.mode==="swiss-system"&&!canFinalize(t)||t.groups&&!t.groupLocked;$("advance").hidden=!stageAction;$("advance").disabled=ready>0;$("advance").textContent=t.mode==="swiss-system"?"Pair next round":t.mode==="3-game-guarantee"?"Create placement matches":"Create playoffs";$("stage-error").textContent="";$("count").textContent=completed+" / "+total+" complete";$("progress").max=total;$("progress").value=completed;$("ready").textContent=ready+" ready to score";$("undo").disabled=!history.length;
@@ -80,10 +66,12 @@ function preview(){
  const {model,opts}=createOptions(),st=resolve(model),generated=model.matches.filter(m=>st.get(m.id).state!=="bye").length;
  const p=draftFormat==="group-stage"?{games:String(generated),rounds:String(model.groups.length)+" groups",minimum:"Group stage",note:"Generated group games only. Playoff count depends on advancement."}:formatPlan(n,draftFormat,opts);
  for(const [v,l] of [[p.games,draftFormat==="group-stage"?"Group games":"Planned games"],[p.rounds,"Rounds / stages"],[p.minimum,"Minimum games"]]){const item=el("div",undefined,"create-metric");item.append(el("strong",v),el("span",l,"muted"));$("create-metrics").append(item);}
- const initial=model.matches.filter(m=>st.get(m.id).state==="ready"),stage=initial[0]?.stage,round=initial[0]?.round,rows=initial.filter(m=>m.stage===stage&&m.round===round),head=el("div",undefined,"preview-heading");head.append(el("h3","Opening matches"),el("span",stage?stage+" · R"+round:"No playable match","muted"));$("create-diagram").append(head);
+ const initial=model.matches.filter(m=>st.get(m.id).state==="ready"),stage=initial[0]?.stage,round=initial[0]?.round,rows=initial.filter(m=>m.stage===stage&&m.round===round),head=el("div",undefined,"preview-heading"),isTree=["single-elimination","double-elimination"].includes(draftFormat)&&n<=16;
+ head.append(el("h3",isTree?"Competition tree":"Opening matches"),el("span",isTree?"Scroll to explore":stage?stage+" · R"+round:"No playable match","muted"));$("create-diagram").append(head);
+ if(isTree){const wrap=el("div",undefined,"preview-tree"),svg=arenaTree(model);wrap.append(svg);$("create-diagram").append(wrap);fitNames(svg);}else{
  for(const m of rows.slice(0,8)){const state=st.get(m.id),row=el("div",undefined,"preview-fixture");row.append(el("span",m.id,"muted"),el("strong",label(model,state.a)),el("span","VS","muted"),el("strong",label(model,state.b)));$("create-diagram").append(row);}
- if(rows.length>8)$("create-diagram").append(el("p",(rows.length-8)+" more opening matches","muted"));
- $("preview-note").textContent=p.note+" Preview shows the first playable stage/round; actual matchups use the entered names and seed order.";$("create-submit").disabled=false;
+ if(rows.length>8)$("create-diagram").append(el("p",(rows.length-8)+" more opening matches","muted"));}
+ $("preview-note").textContent=p.note+(isTree?" Bracket uses entered names and seed order.":" Preview shows the first playable stage/round; matchups use entered names and seed order.");$("create-submit").disabled=false;
  }catch(e){$("create-error").textContent=e.message;$("create-diagram").append(el("p","Enter valid participants and rules to preview the tournament.","preview-empty"));}
 }
 function showCreate(){draftFormat=t.mode;$("create-names").value=t.teams.map(x=>x.name).join("\n");$("event-name").value=eventName;$("create-cycles").value=String(t.options.cycles??1);$("create-rounds").value=String(t.options.rounds??3);$("create-groups").value=String(t.options.groups??2);$("create-bestof").value=String(t.options.bestOf??1);$("workspace").hidden=true;$("create-screen").hidden=false;for(const b of $("format-options").children)b.setAttribute("aria-pressed",String(b.dataset.format===draftFormat));preview();window.scrollTo(0,0);}

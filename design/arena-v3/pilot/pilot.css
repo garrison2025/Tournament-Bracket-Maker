@@ -123,3 +123,21 @@ progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress
 .preview-note{padding:14px 18px;font-size:12px;border-top:1px solid var(--line)}
 @media(max-width:900px){.create-layout{grid-template-columns:minmax(0,1fr)}.create-preview{position:static}.create-controls{padding:14px}}
 @media(max-width:390px){.create-metric{padding:10px 8px}.create-diagram{padding:10px}.preview-fixture{padding:7px;gap:5px;grid-template-columns:25px minmax(0,1fr) 19px minmax(0,1fr)}.format-option{padding:8px;min-height:85px}.format-option strong{font-size:12px}.create-controls{padding:12px}}
+
+/* Rework the creator after inspecting the actual first implementation. No sticky screenshot displacement. */
+.create-format{padding:14px 16px;margin-bottom:14px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.create-format h2{margin:4px 0 9px}
+.create-format .format-options{grid-template-columns:repeat(7,minmax(0,1fr))}
+.create-format .format-option{min-height:82px;align-content:start}
+.create-layout{grid-template-columns:minmax(0,400px) minmax(0,1fr);align-items:stretch}
+.create-preview{position:static;display:flex;flex-direction:column}
+.create-diagram{flex:1;min-height:0;padding:12px}
+.preview-tree{overflow:auto;max-height:480px;min-width:0;scrollbar-width:thin}
+.preview-tree svg{display:block;width:100%;min-width:620px;height:auto}
+.create-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:12px}
+.create-actions .primary{min-width:210px}
+.create-controls .create-section:last-of-type{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.create-controls{padding:14px}
+.create-intro{margin-bottom:14px}
+@media(max-width:1100px){.create-format .format-options{grid-template-columns:repeat(4,minmax(0,1fr))}.create-layout{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+@media(max-width:900px){.create-layout{grid-template-columns:minmax(0,1fr)}.create-format .format-options{grid-template-columns:repeat(2,minmax(0,1fr))}.create-actions{display:grid;grid-template-columns:minmax(0,1fr)}.create-actions .primary{min-width:0}.create-format .format-option{min-height:52px}.create-format .format-option span{display:none}.create-format .format-option[aria-pressed=true] span{display:block}.create-format .format-option[aria-pressed=true]{grid-column:1/-1}.create-diagram{padding:10px}.preview-tree{max-height:340px}.preview-tree svg{min-width:620px}}
