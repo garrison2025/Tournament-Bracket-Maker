@@ -566,3 +566,29 @@ main[data-active-view]:not([data-active-view=bracket]) #score-next{width:auto}
  .match-command[data-state=champion] .command-info strong{font-size:18px;color:var(--c-success);overflow-wrap:anywhere}
  .match-command[data-state=complete] .command-info strong{overflow-wrap:anywhere}
 }
+
+/* Navigation refinement: larger hit areas, clearly grouped menu, no extra header height. */
+@media screen{
+ .header-inner{max-width:1320px;min-width:0;width:100%}
+ .header-inner .desktop-nav{gap:8px}
+ .header-inner .desktop-nav>a,.header-inner .desktop-nav summary{
+  display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:8px
+ }
+ .header-inner .desktop-nav>a:hover,.header-inner .desktop-nav summary:hover,.header-inner .desktop-nav details[open]>summary{
+  background:var(--c-subtle);color:var(--c-ink);text-decoration:none
+ }
+ .header-inner .desktop-nav details>div,.header-inner .mobile-menu>div{
+  border-color:var(--c-control);border-radius:12px;padding:8px;min-width:235px
+ }
+ .header-inner .desktop-nav details>div a,.header-inner .mobile-menu>div a{
+  min-height:42px;display:flex;align-items:center;padding:10px;border-radius:7px
+ }
+ .header-inner .desktop-nav details>div a:focus-visible,.header-inner .mobile-menu>div a:focus-visible{
+  background:var(--c-accent-soft);outline-offset:-2px
+ }
+ .header-inner .create-link{min-height:36px;display:inline-flex;align-items:center;justify-content:center}
+ .header-inner .mobile-menu summary{display:flex;align-items:center;min-height:42px;padding:0 8px;border:1px solid var(--c-line);border-radius:8px;background:var(--c-subtle)}
+}
+@media screen and (max-width:700px){
+ .header-inner .mobile-menu>div{width:min(280px,calc(100vw - 24px));max-height:70vh;overflow:auto}
+}

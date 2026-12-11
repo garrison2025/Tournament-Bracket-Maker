@@ -25,5 +25,16 @@ for(let attempt=1;attempt<=12;attempt++){
  if(synced||attempt===12)break;await new Promise(r=>setTimeout(r,10000));
 }
 for(let i=0;i<jobs.length;i+=8)results.push(...await Promise.all(jobs.slice(i,i+8).map(verify)));
+// Different edge responses can briefly disagree even after probes match.
+// Recheck only failing resources, retaining the original evidence and exact checks.
+const retries=[];
+for(let attempt=1;attempt<=6;attempt++){
+ const failed=results.map((r,i)=>({r,i})).filter(x=>!x.r.pass);
+ if(!failed.length)break;
+ await new Promise(r=>setTimeout(r,10000));
+ const previous=failed.map(x=>x.r),after=[];
+ for(let i=0;i<failed.length;i+=8){const batch=failed.slice(i,i+8);const checked=await Promise.all(batch.map(x=>verify(jobs[x.i])));for(const [k,r] of checked.entries()){results[batch[k].i]=r;after.push(r);}}
+ retries.push({attempt,previous,after});console.log("Resource retry",attempt,after.filter(r=>r.pass).length+"/"+after.length);
+}
 for(const path of ["/sitemap.xml","/__missing_preview_probe__/"]){try{const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(15000)});results.push({path,status:r.status,pass:r.status===404});}catch(e){results.push({path,pass:false,error:e.message});}}
-const report={origin:base,commit:process.env.GITHUB_SHA||null,deploymentSync:{synced,attempts:syncAttempts},checked:results.length,passed:results.filter(x=>x.pass).length,results};await mkdir("release-evidence",{recursive:true});await writeFile("release-evidence/preview-http.json",JSON.stringify(report,null,2));console.log("Preview HTTP gate",report.passed+"/"+report.checked);for(const r of results.filter(x=>!x.pass).slice(0,20))console.log(JSON.stringify(r));assert.equal(report.passed,report.checked,"Preview not identical to this build or HTTP gate failed");
+const report={origin:base,commit:process.env.GITHUB_SHA||null,deploymentSync:{synced,attempts:syncAttempts},resourceRetries:retries,checked:results.length,passed:results.filter(x=>x.pass).length,results};await mkdir("release-evidence",{recursive:true});await writeFile("release-evidence/preview-http.json",JSON.stringify(report,null,2));console.log("Preview HTTP gate",report.passed+"/"+report.checked);for(const r of results.filter(x=>!x.pass).slice(0,20))console.log(JSON.stringify(r));assert.equal(report.passed,report.checked,"Preview not identical to this build or HTTP gate failed");
