@@ -8,3 +8,6 @@ Next isolated revision: desktop bracket score editor reuses the real dialog and 
 
 
 Creator revision: preserve six public format entries and original four-step production wizard. Use 440px input rail and live preview, actual full seeded knockout roster instead of first-eight substitute, clear action and long-name validation. Blind draw preview still shows seeded order before actual draw; no separate group-stage SEO route added. New twelve real wizard scenarios include full roster preview and actual named tournament creation. Full visual fidelity and formal lock remain separate.
+
+
+Visual review of d50f5d actual artifact 16499674830: all 249 assertions passed. Desktop home/creator and dark/light score screenshots reviewed, plus 390px score modal. Found blue metrics and secondary history buttons remaining from Aurora, and dark-only creation preview. Corrected shared semantic colors and creation preview appearance while preserving independent workspace canvas theme; removed visual number spinners without changing native score validation. Add computed-color assertions. This is same-agent visual review, not independent acceptance. The archive has 274 entries and build evidence confirms engine and seven-mode print/CSV/SVG checks. Formal lock remains incomplete.

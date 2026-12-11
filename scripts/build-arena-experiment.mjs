@@ -51,6 +51,8 @@ app=replaceOnce(app,'size<min?"Add "+(min-size)+" more participant"+(min-size===
 app=replaceOnce(app,'if(step<3){step++;updateStep(1);return}', 'validateRoster(roster);if(step<3){step++;updateStep(1);return}');
 app=replaceOnce(app,'if($("wizard-next")){','if($("wizard-next")){\n const wizardClear=el("button","Clear names");wizardClear.type="button";wizardClear.id="arena-wizard-clear";$("wizard-fill").after(wizardClear);wizardClear.onclick=()=>{$("wizard-names").value="";$("wizard-names").dispatchEvent(new Event("input"));$("wizard-names").focus()};');
 
+// Creation preview follows appearance. Actual competition canvas keeps independent control.
+app=replaceOnce(app,'panel.innerHTML=diagram(sample,{interactive:true,theme:"dark",layout:"preview"});','panel.innerHTML=diagram(sample,{interactive:true,theme:document.documentElement.dataset.uiTheme==="light"?"light":"dark",layout:"preview"});');
 await writeFile(ap,app);
 execFileSync(process.execPath,["--check",ap],{stdio:"inherit"});
 

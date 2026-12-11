@@ -127,3 +127,21 @@
  :root[data-arena-experiment] .plan-diagram:not(.fixture-preview){min-height:190px;max-height:360px}
  :root[data-arena-experiment] .landing-copy h1{font-size:28px}
 }
+
+/* Screenshot review corrections: remove the residual Aurora status strip and button colors. */
+@media screen{
+ :root[data-arena-experiment] .metrics{background:var(--c-subtle);border-color:var(--c-line);border-radius:0 0 8px 8px;color:var(--c-ink)}
+ :root[data-arena-experiment] .metrics strong{color:var(--c-ink)}
+ :root[data-arena-experiment] .metrics :is(span,small){color:var(--c-muted)}
+ :root[data-arena-experiment] .metrics progress{accent-color:var(--c-accent)}
+ :root[data-arena-experiment] .result-head .history button:not(.edit-tournament){background:var(--c-subtle);border-color:var(--c-control);color:var(--c-ink);border-radius:7px;box-shadow:none}
+ :root[data-arena-experiment] .result-head .history button:not(.edit-tournament):hover:not(:disabled){background:var(--c-accent-soft);color:var(--c-ink)}
+ :root[data-arena-experiment] .canvas-caption .legend-dot.ready{background:var(--c-accent);border-color:var(--c-accent)}
+ :root[data-arena-experiment] .canvas-caption .legend-dot.winner{background:var(--c-success);border-color:var(--c-success)}
+ :root[data-arena-experiment] .canvas-caption .legend-dot.pending{background:transparent;border-color:var(--c-control)}
+ :root[data-arena-experiment] .plan-diagram:not(.fixture-preview){background-color:var(--c-canvas);background-image:radial-gradient(var(--c-line) .8px,transparent .8px)}
+ :root[data-arena-experiment] .plan-diagram svg{font-family:system-ui,sans-serif}
+ :root[data-arena-experiment] .plan-diagram:not(.preview-expanded) svg{width:min(100%,var(--diagram-width));height:auto;max-height:420px}
+ :root[data-arena-experiment] .score-field input{appearance:textfield;-moz-appearance:textfield}
+ :root[data-arena-experiment] .score-field input::-webkit-inner-spin-button,:root[data-arena-experiment] .score-field input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+}
