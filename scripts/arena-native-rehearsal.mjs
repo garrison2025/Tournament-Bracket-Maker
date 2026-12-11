@@ -61,6 +61,18 @@ try{
  report.checks.push({scope:"synthetic roster and score isolation, 3 browser engines, local origins only",pass:true});
  run("scripts/offline-smoke.mjs");
  report.checks.push({scope:"Chromium offline installation, reload, score, schedule, backup and route navigation",pass:true});
+ // Test actual native Arena output using the existing production task suites.
+ // Keep every original assertion. Old appearance-only baselines are handled separately.
+ const suites=["audit.mjs","seo-task-audit.mjs","browser-smoke.mjs","schedule-retention-smoke.mjs","calendar-smoke.mjs","third-place-smoke.mjs","withdrawal-smoke.mjs","motion-smoke.mjs","large-board-smoke.mjs","release-width-smoke.mjs","final-ui-audit.mjs","storage-failure-smoke.mjs","project-sync-smoke.mjs","snapshot-smoke.mjs","roster-smoke.mjs","event-lock-smoke.mjs","draw-smoke.mjs","keyword-intent-smoke.mjs","seo-route-smoke.mjs"];
+ const failed=[];
+ for(const suite of suites){
+  try{run("scripts/"+suite);report.checks.push({suite,pass:true})}
+  catch(e){failed.push(suite);report.checks.push({suite,pass:false,error:String(e?.message||e)})}
+ }
+ const evidenceRoot=join(scratch,"release-evidence/ui");
+ try{await cp(evidenceRoot,join(dest,"native-ui"),{recursive:true})}catch(e){if(e.code!=="ENOENT")throw e}
+ report.nativeRegression={total:suites.length,passed:suites.length-failed.length,failed};
+ assert.deepEqual(failed,[],"Native regression failures; investigate original assertions rather than removing them");
  report.status="PASS";
 }catch(e){report.error=String(e?.stack||e);throw e}finally{
  await writeFile(join(dest,"report.json"),JSON.stringify(report,null,2)+"\n");

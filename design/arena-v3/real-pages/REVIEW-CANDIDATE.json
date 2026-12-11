@@ -92,5 +92,26 @@
   },
   "owner_approval_scope": "Exact Arena candidate e55fa9d5; desktop and mobile design, including mobile score modal. No deployment authorization, canonical lock approval or independent final review inferred.",
   "mobile_score_modal_accepted": true,
-  "owner_approval_statement": "批准当前 Arena 候选设计，并确认接受手机端比分弹窗。"
+  "owner_approval_statement": "批准当前 Arena 候选设计，并确认接受手机端比分弹窗。",
+  "first_party_evidence": {
+    "status": "ARCHIVED",
+    "commit": "36d8b6af68a61ae14ad656d4c1a80e12539e41ae",
+    "run": 48750987683,
+    "receipt": "design/arena-v3/real-pages/approved-evidence/receipt.json",
+    "source_hashes": 22,
+    "evidence_files": 9
+  },
+  "native_rehearsal": {
+    "status": "PASS",
+    "run": 48750710301,
+    "artifact": 16503171271,
+    "archive_sha256": "e5e29f98bfa55f494bf7451604c863ea0ed3aa31eb69803897264b90e9508bef",
+    "byte_equal_files": 251,
+    "preview_offline_entries": 248,
+    "app_offline_entries": 248,
+    "public_files": 235,
+    "local_isolation_browsers": 3,
+    "offline_chromium": true,
+    "scope": "disposable native build only; not production"
+  }
 }
