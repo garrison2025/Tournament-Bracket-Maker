@@ -15,6 +15,15 @@ async function verify({path,local}){
  return {path,pass:Object.values(checks).every(Boolean),expected,actual,status:r.status,checks};
  }catch(e){return {path,pass:false,error:e.message};}
 }
+// GitHub push and Cloudflare build are independent. Check key bytes before the full gate.
+// Bounded retries do not relax any required status, header or file digest.
+const probes=jobs.filter(j=>["/","/assets/app.mjs","/assets/style.css","/sw.js"].includes(j.path));
+const syncAttempts=[];let synced=false;
+for(let attempt=1;attempt<=12;attempt++){
+ const checks=await Promise.all(probes.map(verify));synced=checks.length===4&&checks.every(r=>r.pass);
+ syncAttempts.push({attempt,at:new Date().toISOString(),checks});console.log("Deployment sync attempt",attempt,checks.map(r=>({path:r.path,pass:r.pass,hash:r.checks?.hash,status:r.status})));
+ if(synced||attempt===12)break;await new Promise(r=>setTimeout(r,10000));
+}
 for(let i=0;i<jobs.length;i+=8)results.push(...await Promise.all(jobs.slice(i,i+8).map(verify)));
 for(const path of ["/sitemap.xml","/__missing_preview_probe__/"]){try{const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(15000)});results.push({path,status:r.status,pass:r.status===404});}catch(e){results.push({path,pass:false,error:e.message});}}
-const report={origin:base,commit:process.env.GITHUB_SHA||null,checked:results.length,passed:results.filter(x=>x.pass).length,results};await mkdir("release-evidence",{recursive:true});await writeFile("release-evidence/preview-http.json",JSON.stringify(report,null,2));console.log("Preview HTTP gate",report.passed+"/"+report.checked);for(const r of results.filter(x=>!x.pass).slice(0,20))console.log(JSON.stringify(r));assert.equal(report.passed,report.checked,"Preview not identical to this build or HTTP gate failed");
+const report={origin:base,commit:process.env.GITHUB_SHA||null,deploymentSync:{synced,attempts:syncAttempts},checked:results.length,passed:results.filter(x=>x.pass).length,results};await mkdir("release-evidence",{recursive:true});await writeFile("release-evidence/preview-http.json",JSON.stringify(report,null,2));console.log("Preview HTTP gate",report.passed+"/"+report.checked);for(const r of results.filter(x=>!x.pass).slice(0,20))console.log(JSON.stringify(r));assert.equal(report.passed,report.checked,"Preview not identical to this build or HTTP gate failed");

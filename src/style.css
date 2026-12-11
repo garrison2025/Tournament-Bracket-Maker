@@ -553,3 +553,16 @@ main[data-active-view]:not([data-active-view=bracket]) #score-next{width:auto}
  .score-field span{line-height:1.4}
  .score-field input{font-variant-numeric:tabular-nums}
 }
+
+/* Completed events have a distinct, non-interactive outcome treatment on every viewport. */
+@media screen{
+ .aurora-overview .aurora-champion{display:flex;align-items:center;gap:10px;padding:14px 12px;border-radius:11px;margin:12px 0;background:var(--c-success-soft);color:var(--c-success)}
+ .aurora-champion .aurora-champion-mark{display:grid;place-items:center;flex:0 0 36px;height:36px;border:1px solid var(--c-success-border);border-radius:50%;font-size:22px;letter-spacing:0}
+ .aurora-champion-copy{display:grid;gap:3px;min-width:0}
+ .aurora-champion-copy strong{font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+ .aurora-inspector .match-command:is([data-state=champion],[data-state=complete]){background:var(--c-success-soft);border-color:var(--c-success-border)}
+ .match-command:is([data-state=champion],[data-state=complete]) .command-state{color:var(--c-success)}
+ .match-command:is([data-state=champion],[data-state=complete]) .command-info{min-width:0}
+ .match-command[data-state=champion] .command-info strong{font-size:18px;color:var(--c-success);overflow-wrap:anywhere}
+ .match-command[data-state=complete] .command-info strong{overflow-wrap:anywhere}
+}
