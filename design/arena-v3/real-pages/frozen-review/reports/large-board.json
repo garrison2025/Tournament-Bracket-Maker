@@ -1,0 +1,30 @@
+[
+  {
+    "format": "single-elimination",
+    "n": 32,
+    "width": 390,
+    "nodes": 31,
+    "passed": true
+  },
+  {
+    "format": "single-elimination",
+    "n": 32,
+    "width": 1440,
+    "nodes": 31,
+    "passed": true
+  },
+  {
+    "format": "double-elimination",
+    "n": 64,
+    "width": 390,
+    "nodes": 127,
+    "passed": true
+  },
+  {
+    "format": "double-elimination",
+    "n": 64,
+    "width": 1440,
+    "nodes": 127,
+    "passed": true
+  }
+]

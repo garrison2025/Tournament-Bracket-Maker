@@ -1,0 +1,110 @@
+{
+  "deployment": [],
+  "prints": [
+    {
+      "name": "a4-landscape-fit",
+      "route": "/single-elimination/8-team/",
+      "paper": "A4",
+      "orientation": "landscape",
+      "layout": "fit",
+      "blank": false,
+      "size": [
+        841.89,
+        595.28
+      ],
+      "planned": 1,
+      "actual": 1,
+      "sizeOK": true,
+      "textOK": true,
+      "passed": true
+    },
+    {
+      "name": "letter-portrait-blank",
+      "route": "/double-elimination/6-team/",
+      "paper": "Letter",
+      "orientation": "portrait",
+      "layout": "tiles",
+      "blank": true,
+      "size": [
+        612,
+        792
+      ],
+      "planned": 3,
+      "actual": 3,
+      "sizeOK": true,
+      "textOK": true,
+      "passed": true
+    },
+    {
+      "name": "a3-landscape-matches",
+      "route": "/round-robin/",
+      "paper": "A3",
+      "orientation": "landscape",
+      "layout": "matches",
+      "blank": false,
+      "size": [
+        1190.55,
+        841.89
+      ],
+      "planned": 1,
+      "actual": 1,
+      "sizeOK": true,
+      "textOK": true,
+      "passed": true
+    },
+    {
+      "name": "letter-long-names-64",
+      "route": "/double-elimination/",
+      "paper": "Letter",
+      "orientation": "landscape",
+      "layout": "tiles",
+      "blank": false,
+      "size": [
+        792,
+        612
+      ],
+      "long": true,
+      "planned": 40,
+      "actual": 40,
+      "sizeOK": true,
+      "textOK": true,
+      "passed": true
+    },
+    {
+      "name": "a4-filtered-schedule",
+      "route": "/round-robin/4-team/",
+      "paper": "A4",
+      "orientation": "landscape",
+      "layout": "schedule",
+      "blank": false,
+      "size": [
+        841.89,
+        595.28
+      ],
+      "planned": 1,
+      "actual": 1,
+      "sizeOK": true,
+      "textOK": true,
+      "passed": true
+    },
+    {
+      "name": "letter-standings",
+      "route": "/round-robin/4-team/",
+      "paper": "Letter",
+      "orientation": "portrait",
+      "layout": "standings",
+      "blank": false,
+      "size": [
+        612,
+        792
+      ],
+      "planned": 1,
+      "actual": 1,
+      "sizeOK": true,
+      "textOK": true,
+      "passed": true
+    }
+  ],
+  "physicalPrinter": "not tested",
+  "deploymentMatch": null
+}

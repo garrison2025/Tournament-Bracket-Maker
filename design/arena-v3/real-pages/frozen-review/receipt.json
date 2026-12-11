@@ -1,0 +1,134 @@
+{
+  "status": "FROZEN_OWNER_APPROVED_SOURCE_AND_NATIVE_REPORTS",
+  "candidate_commit": "e55fa9d5de73dc163860e221a07129a3d7ae2262",
+  "source_count": 22,
+  "reports": 8,
+  "native_runs": [
+    48751550445,
+    48751992657
+  ],
+  "files": [
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/reports/large-board.json",
+      "sha256": "e5711ef07dfea6fdba6e4406997e84cd2afdf5d00586c711e64670c5c4a8f4bc"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/reports/motion.json",
+      "sha256": "2804bcc0bf7ae8f99dac4ba53882b39e495e37735551b80c66ea0eaf680374e9"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/reports/native-pdf-performance.json",
+      "sha256": "8ff8fe6229b17a32c9f000d654bbb2a362af545b34570e6d2dd2493f202efb62"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/reports/native-regression.json",
+      "sha256": "2f2b59aa3c9d5f7385f2ca3cf31f7d7745a863f61434349379d81fdd55ee1478"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/reports/native-ui.json",
+      "sha256": "439ba9b5fe53e00053e247ee0bbe5c37c0b6f44ed8207f00b5774a292194e949"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/reports/pdf.json",
+      "sha256": "cfcbef43a5e4b87c6672402f7002ba548529a34ec3eda7543ac900b8e70cf363"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/reports/performance.json",
+      "sha256": "12b4b26f7538f6a43ce6a0fb66d13339e4271d1396f151bd3a7556060ff26ace"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/reports/release-widths.json",
+      "sha256": "7fa9824b44bd80a5de225b9d6963173fa639eeae7ad4c325e9cccc2543727848"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/design/arena-v3/real-pages/arena.css",
+      "sha256": "70ac90df8f9592db2ab9d4ab40bd9a59659fd38d021c95a8f4206d7815235de0"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/package.json",
+      "sha256": "550259f3f2387d51ac2119137203f84a4ff6a5731cc6d241e2b5494d69463f8a"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/scripts/build-arena-experiment.mjs",
+      "sha256": "1c36a5d86f32e252d7aa9c3eb4b6a6bc19672af754fa7da840da2861495b55cd"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/scripts/build.mjs",
+      "sha256": "cc2ff728e6f66900f54662b1e17334ee74bdfa83852524184e2344298399e53e"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/app.mjs",
+      "sha256": "c6d5f0e19422a6f5a74292ab7d98b9fd57c34198626cd88c25087de99e3787c1"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/calendar.mjs",
+      "sha256": "6428a9f496df1259d81a5e49bf0bc70f82b45e1daa792109941b59e166c554e3"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/draw.mjs",
+      "sha256": "2253650de3c01d05260925204c36319477851603f96eb08ee02bbf5104dee28c"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/engine.mjs",
+      "sha256": "601e4ae852737e208b4f574652343a03a2cb5788c4c3fb2093f1bcad3e77e4c9"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/export.mjs",
+      "sha256": "fe022a1b6db1ea0c6d1f832ff2a5ec234768fffbb7faaa491a27b3f32c4515e7"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/format-plan.mjs",
+      "sha256": "ba3c156e7ed267547db63bd0e2fa17b607cace54b034bbfac52f1464d649e806"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/history.mjs",
+      "sha256": "9475f5c8379c14fd1ddae7a0a74ff502e60984bfe15fe4adba3d29062d1b865b"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/offline.mjs",
+      "sha256": "17524e930f52f2f863d495dfacf74a07147c5e9f3bca2f4d972bc6878b783f72"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/page-contract.mjs",
+      "sha256": "d916240505cb422f741abcafc4c9a0cfe54b7b5491358045a60c457f2d14446a"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/roster.mjs",
+      "sha256": "cdab2fc6b2315b90425bfd09a35a01a9773280dc1be7571172c1732a538e6578"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/routes.mjs",
+      "sha256": "290c7c918247c2fcfded4aee450bb6bd247f06f2a89b6a3f3313693b68603173"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/schedule-worker.mjs",
+      "sha256": "d93286ea404b9c792f6049c9f305293f0a13d9c33bf599fd470c0eb9758982f6"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/snapshot-view.mjs",
+      "sha256": "3173a690b4473a5b9215a26066265018913fc26ca1c2e5461342bb3f5acda05f"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/snapshot.mjs",
+      "sha256": "d911233c07a082ca4d4304fc844443a116eac5e5ea54559b920a356d6d907ed3"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/storage.mjs",
+      "sha256": "7d7bf25e480d9b5e519d0b373febfb76f5ebc5794a0a37a710c166bdfa2682bc"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/style.css",
+      "sha256": "64e0b39c5937ca5e51f69e52702408a71b4840f22ed3f94e8fb700d1af9ef832"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/sw-runtime.js",
+      "sha256": "a9663794711777eca73e10355c47535d6814e315206835f6a4c5cbad5bddbc3a"
+    },
+    {
+      "path": "design/arena-v3/real-pages/frozen-review/source/src/theme.mjs",
+      "sha256": "5d14cf38422b487c5578eebda79cb59b2cc5aaa8ba8bcec495801a39e7ea1bd6"
+    }
+  ],
+  "canonical_lock": "PENDING",
+  "deployment_authorized": false
+}

@@ -1,0 +1,118 @@
+{
+  "scope": "pre-lock isolated native-build rehearsal; not release or deployment",
+  "status": "PASS",
+  "checks": [
+    {
+      "target": "preview",
+      "filesCompared": 251,
+      "pass": true
+    },
+    {
+      "target": "dist",
+      "offlineManifestEntries": 248,
+      "cacheName": "bracketlab-static-153760343b89e28bd3fe04ca",
+      "pass": true
+    },
+    {
+      "target": "dist-app",
+      "offlineManifestEntries": 248,
+      "cacheName": "bracketlab-static-3ba12d0628b4ec018f454693",
+      "pass": true
+    },
+    {
+      "target": "public/app",
+      "publicFiles": 235,
+      "engineIdentical": true,
+      "pass": true
+    },
+    {
+      "scope": "synthetic roster and score isolation, 3 browser engines, local origins only",
+      "pass": true
+    },
+    {
+      "scope": "Chromium offline installation, reload, score, schedule, backup and route navigation",
+      "pass": true
+    },
+    {
+      "suite": "audit.mjs",
+      "pass": true
+    },
+    {
+      "suite": "seo-task-audit.mjs",
+      "pass": true
+    },
+    {
+      "suite": "browser-smoke.mjs",
+      "pass": true
+    },
+    {
+      "suite": "schedule-retention-smoke.mjs",
+      "pass": true
+    },
+    {
+      "suite": "calendar-smoke.mjs",
+      "pass": true
+    },
+    {
+      "suite": "third-place-smoke.mjs",
+      "pass": true
+    },
+    {
+      "suite": "withdrawal-smoke.mjs",
+      "pass": true
+    },
+    {
+      "suite": "motion-smoke.mjs",
+      "pass": true
+    },
+    {
+      "suite": "large-board-smoke.mjs",
+      "pass": true
+    },
+    {
+      "suite": "release-width-smoke.mjs",
+      "pass": true
+    },
+    {
+      "suite": "final-ui-audit.mjs",
+      "pass": true
+    },
+    {
+      "suite": "storage-failure-smoke.mjs",
+      "pass": true
+    },
+    {
+      "suite": "project-sync-smoke.mjs",
+      "pass": true
+    },
+    {
+      "suite": "snapshot-smoke.mjs",
+      "pass": true
+    },
+    {
+      "suite": "roster-smoke.mjs",
+      "pass": true
+    },
+    {
+      "suite": "event-lock-smoke.mjs",
+      "pass": true
+    },
+    {
+      "suite": "draw-smoke.mjs",
+      "pass": true
+    },
+    {
+      "suite": "keyword-intent-smoke.mjs",
+      "pass": true
+    },
+    {
+      "suite": "seo-route-smoke.mjs",
+      "pass": true
+    }
+  ],
+  "nativeRegression": {
+    "total": 19,
+    "passed": 19,
+    "failed": []
+  }
+}
