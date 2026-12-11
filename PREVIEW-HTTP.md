@@ -1,0 +1,3 @@
+# Preview deployment gate
+
+The existing five-path comparison on main 0e70043 run 48678150156 reported 5/5 SHA-256 matches and all six actual PDF scenarios passed. Full preview gate enumerates the built dist files, checks remote exact SHA-256, MIME, noindex, referrer policy, nosniff, CSP and absence of cookies, and negative probes for sitemap and missing route. Workflow runs on manual dispatch, relevant main changes and monthly. It may fail if Cloudflare is still deploying: rerun against the deployed commit rather than weakening the gate. This is only the ad-free preview, not the distinct production public/app origins. No index authorization.
