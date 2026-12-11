@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: node scripts/verify-arena-cloudflare-preview.mjs
       - uses: actions/upload-artifact@v4
@@ -24,8 +24,11 @@ jobs:
           name: arena-native-review-site
           path: dist/
           retention-days: 14
+          if-no-files-found: error
+          include-hidden-files: true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: arena-cloudflare-preview-report
           path: release-evidence/arena-cloudflare-preview/
+          if-no-files-found: error
