@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "status": "NOT APPROVED",
+  "purpose": "Owner review packet for exact candidate, not canonical design lock or deployment authorization",
+  "candidate_commit": "e55fa9d5de73dc163860e221a07129a3d7ae2262",
+  "review_date": "2026-12-11",
+  "direction": "A / Arena Match Control",
+  "designer": "ChatGPT",
+  "reviewer": null,
+  "approved_date": null,
+  "owner_decision": null,
+  "tests": {
+    "real_pages": {
+      "run": 48745801152,
+      "pass": 249,
+      "total": 249
+    },
+    "matched": {
+      "run": 48745801101,
+      "pass": 24,
+      "total": 24,
+      "axe_scans": 48,
+      "axe_violations": 0
+    },
+    "original_quality": {
+      "run": 48745801214,
+      "status": "in_progress",
+      "conclusion": null
+    }
+  },
+  "archives": [
+    {
+      "id": 16500997135,
+      "sha256": "cf3b7337d247b5e966c011449ba054fb47d402ef737cdc0e76ebba6d332e9a4f",
+      "entries": 73,
+      "expires": "2027-01-10",
+      "verified_local": true
+    },
+    {
+      "id": 16499624908,
+      "sha256": "c847edf92215a4e3886dd8d52ed52d42b526f7b6c79049112791d351f662d1a2",
+      "entries": 274,
+      "expires": "2026-12-25",
+      "verified_local": true
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "chromium-1440-dark-reduce-score.png",
+      "sha256": "32a10e8a91fef2d1c9f04271e57a2db5e74d1ee2fa1c9d0cc76d0fd7e7febbb2",
+      "archive_id": 16500997135
+    },
+    {
+      "path": "chromium-1440-light-reduce-score.png",
+      "sha256": "50187e168d6771b09f59b2e73dbb11351c319448a1e26a530c80240727e6d7ea",
+      "archive_id": 16500997135
+    },
+    {
+      "path": "chromium-390-dark-reduce-round-or-board.png",
+      "sha256": "789233589d4560a9890a9dbd14869f71b78f4d262c2819a5e6b402737f4a2aa6",
+      "archive_id": 16500997135
+    },
+    {
+      "path": "chromium-390-dark-reduce-score.png",
+      "sha256": "1f008f864d8facdff5f954fc5658f47bf950dea39c3e7dd188aca562741f1378",
+      "archive_id": 16500997135
+    },
+    {
+      "path": "chromium-390-light-reduce-round-or-board.png",
+      "sha256": "303007707a7c375afda2d3f59971546fef447042930d04a5d05fa97aca8ad634",
+      "archive_id": 16500997135
+    },
+    {
+      "path": "chromium-390-light-reduce-score.png",
+      "sha256": "2604c1b23258a5a1130ae5517ec4ef60be851330d3b8a9ec584d568f45d39d0a",
+      "archive_id": 16500997135
+    }
+  ],
+  "open_gates": [
+    "Owner approval of actual candidate and mobile modal deviation",
+    "Permission-aware 5/3/2 live reference evidence",
+    "Approved art direction and exact original locked asset bytes committed",
+    "Independent final visual review",
+    "Native release build, offline integrity, production SEO/deployment checks"
+  ],
+  "deployment_allowed": false
+}
