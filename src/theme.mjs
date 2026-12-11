@@ -25,16 +25,16 @@ export const palette=Object.freeze({
   "shadow": "#33241b12",
   "shadowStrong": "#33241b26",
   "overlay": "#33241b75",
-  "darkBg": "#101923",
-  "darkCard": "#182332",
-  "darkLine": "#354254",
-  "darkInk": "#eff3f8",
-  "darkMuted": "#aab8c9",
-  "darkConnector": "#52677d",
-  "darkReady": "#8eafff",
-  "darkWin": "#1b3d30",
-  "darkWinInk": "#9de5b9",
-  "darkSeed": "#202d3e",
-  "darkSuccess": "#71d5a3"
+  "darkBg": "#11162f",
+  "darkCard": "#232b51",
+  "darkLine": "#505e91",
+  "darkInk": "#f2f4ff",
+  "darkMuted": "#b8c3e8",
+  "darkConnector": "#7c75c8",
+  "darkReady": "#c1a1ff",
+  "darkWin": "#263b65",
+  "darkWinInk": "#ffffff",
+  "darkSeed": "#363f68",
+  "darkSuccess": "#49e6e8"
 });
 export const themeCSS=':root{'+Object.entries(palette).map(([k,v])=>'--c-'+k.replace(/[A-Z]/g,x=>'-'+x.toLowerCase())+':'+v).join(';')+';}\n';
