@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "status": "NOT APPROVED",
+  "scope": "major-ui",
+  "direction": "A / Match Control",
+  "candidate_archive": "arena-lock-candidate.zip",
+  "archive_sha256": "86e0adc416b7adb4f60b5d3ca4735bf35f4d887a591a69a666bf6190d4d53f84",
+  "manifest_sha256": "f1c7c2e3b5346f5bc275c055bbc7a7611cc619f943f01e92e9a473ebbe9271e9",
+  "integrity_report_sha256": "3023ee14572bcd300eff9a6364432afa6cb1539b415723bd79bba56b5b1e5367",
+  "local_integrity": {
+    "passed": 23,
+    "total": 23
+  },
+  "repository_artifacts": "NOT IMPORTED",
+  "formal_validator": "NOT RUN",
+  "production": "UNCHANGED"
+}
