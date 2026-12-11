@@ -54,5 +54,22 @@ for(const mode of ["double-elimination","round-robin","league-schedule","swiss-s
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));assert.deepEqual(errors,[]);await page.screenshot({path:dest+"/"+name+"-complete.png"});results.push({mode,width,theme,pass:true,scores,advances});
  }catch(e){results.push({mode,width,theme,pass:false,error:e.message});console.log(name,e.message);await page.screenshot({path:dest+"/"+name+"-error.png"}).catch(()=>{})}finally{await page.close()}
 }
-assert.equal(results.length,38);assert.equal(results.filter(r=>!r.pass).length,0);
+// Creator: real preview and actual generated workspace, not a separate mock engine.
+for(const mode of ["single-elimination","double-elimination","round-robin","league-schedule","swiss-system","group-stage","3-game-guarantee"])for(const width of [390,1440]){
+ const page=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"}),errors=[];page.on("pageerror",e=>errors.push(e.message));const name="create-"+mode+"-"+width;
+ try{await page.goto(base+"?create=1");await page.locator("#create-screen").waitFor();await page.locator('#format-options [data-format="'+mode+'"]').click();
+ await page.locator("#create-clear").click();assert.equal(await page.locator("#create-submit").isDisabled(),true);
+ const n=mode==="3-game-guarantee"?6:8;await page.locator("#create-names").fill(Array.from({length:n},(_,i)=>"Team "+(i+1)).join("\n"));
+ if(mode==="league-schedule"||mode==="round-robin")await page.locator("#create-cycles").selectOption("2");
+ if(mode==="swiss-system")await page.locator("#create-rounds").fill("2");
+ if(mode==="group-stage")await page.locator("#create-groups").fill("4");
+ await page.locator("#event-name").fill("Winter Open");assert.equal(await page.locator("#create-submit").isEnabled(),true);
+ const expected={"single-elimination":"7","double-elimination":"14–15","round-robin":"56","league-schedule":"56","swiss-system":"8","group-stage":"4","3-game-guarantee":"9"}[mode];
+ assert.equal(await page.locator(".create-metric strong").first().innerText(),expected);assert.ok(await page.locator(".preview-fixture").count()>0);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.screenshot({path:dest+"/"+name+".png",fullPage:true});
+ await page.locator("#create-submit").click();assert.equal(await page.locator("#workspace-title").innerText(),"Winter Open");assert.match(await page.locator("#count").innerText(),/^0 \/ /);assert.match(await page.locator("#summary").innerText(),new RegExp(n+" participants"));
+ await page.locator("#undo").click();assert.equal(await page.locator("#workspace-title").innerText(),"Saturday Cup");assert.match(await page.locator("#count").innerText(),/^2 \/ 7/);assert.deepEqual(errors,[]);results.push({scope:"create",mode,width,pass:true});
+ }catch(e){results.push({scope:"create",mode,width,pass:false,error:e.message});console.log(name,e.message);await page.screenshot({path:dest+"/"+name+"-error.png",fullPage:true}).catch(()=>{})}finally{await page.close()}
+}
+assert.equal(results.length,52);assert.equal(results.filter(r=>!r.pass).length,0);
 }finally{await browser?.close();server.kill();await writeFile(dest+"/report.json",JSON.stringify({scope:"isolated real-engine pilot; not production",results},null,2))}

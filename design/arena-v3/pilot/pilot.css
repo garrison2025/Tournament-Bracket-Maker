@@ -95,3 +95,31 @@ progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress
 .standings-panel th{color:var(--muted);font-size:10px;text-transform:uppercase}
 .standings-panel td:last-child{font-weight:800;color:var(--win)}
 @media(max-width:600px){.fixture-board{padding:10px}.fixture{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:5px;padding:9px}.fixture-id{grid-column:1/-1}.fixture-name{font-size:12px}.fixture-score{font-size:12px}}
+
+/* Arena creation surface: input first, real live plan second; same content rail and semantic palette. */
+.create-intro{margin-bottom:22px}.create-intro h1{font-size:clamp(26px,3vw,40px);letter-spacing:-1.6px;line-height:1.12;margin:6px 0 9px}
+.create-layout{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:16px;align-items:start}
+.create-controls,.create-preview{min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.create-controls{padding:18px}.create-section{padding-bottom:15px;margin-bottom:15px;border-bottom:1px solid var(--line)}.create-section h2{margin:5px 0 10px}
+.format-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.format-option{display:grid;gap:4px;text-align:left;align-content:start;min-height:76px;padding:10px;overflow-wrap:anywhere}
+.format-option span{font-size:11px;font-weight:400;line-height:1.4}.format-option[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent);background:var(--canvas)}
+.format-option[aria-pressed=true] strong{color:var(--accent)}
+.roster-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+#create-count{font-size:12px;color:var(--accent)}#create-names{display:block;width:100%;resize:vertical;line-height:1.5;margin:5px 0 8px}
+#create-roster-help,#rule-note{font-size:12px;margin:8px 0 0}
+.create-section label{display:grid;gap:5px;font-weight:650;margin:8px 0}
+.create-section input,.create-section select{width:100%;min-width:0;color:var(--ink);background:var(--canvas);border:1px solid var(--control);border-radius:6px;padding:10px;font:inherit}
+.create-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#create-error{color:var(--error);font-size:12px;margin-bottom:8px}
+.create-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.create-actions button{min-height:44px}
+.create-preview{overflow:hidden;position:sticky;top:16px}.preview-badge{border:1px solid var(--control);border-radius:5px;padding:5px 8px;font-size:11px;color:var(--muted);white-space:nowrap}
+.create-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.create-metric{background:var(--canvas);padding:14px 16px;min-width:0;display:grid;gap:3px}.create-metric strong{font-size:clamp(17px,2vw,28px);line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.create-metric span{font-size:11px}
+.create-diagram{padding:20px;min-height:270px;background-color:var(--canvas);background-image:radial-gradient(var(--line) .8px,transparent .8px);background-size:18px 18px}
+.preview-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.preview-heading h3{font-size:14px;margin:0}.preview-heading span{font-size:11px;text-align:right}
+.preview-fixture{display:grid;grid-template-columns:36px minmax(0,1fr) 26px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px;min-height:54px;border:1px solid var(--control);border-radius:6px;padding:9px 12px;background:var(--surface);font-size:13px;overflow-wrap:anywhere}
+.preview-fixture strong:last-child{text-align:right}.preview-fixture span{font-size:10px}.preview-empty{padding:20px 0;color:var(--muted)}
+.preview-note{padding:14px 18px;font-size:12px;border-top:1px solid var(--line)}
+@media(max-width:900px){.create-layout{grid-template-columns:minmax(0,1fr)}.create-preview{position:static}.create-controls{padding:14px}}
+@media(max-width:390px){.create-metric{padding:10px 8px}.create-diagram{padding:10px}.preview-fixture{padding:7px;gap:5px;grid-template-columns:25px minmax(0,1fr) 19px minmax(0,1fr)}.format-option{padding:8px;min-height:85px}.format-option strong{font-size:12px}.create-controls{padding:12px}}
