@@ -639,3 +639,19 @@ main[data-active-view]:not([data-active-view=bracket]) #score-next{width:auto}
  .result-head .history .edit-tournament{white-space:normal;line-height:1.25}
  .result-head .history button{min-height:42px}
 }
+
+/* Guided roster and form feedback: retain the four-step flow and keyboard semantics. */
+@media screen{
+ #wizard .wizard-steps>div{min-width:0;display:flex;align-items:center;gap:4px;white-space:normal;line-height:1.25}
+ #wizard .wizard-steps span{flex:0 0 19px;height:19px;align-items:center;border-radius:5px;margin:0}
+ #wizard .wizard-steps .current span{background:var(--c-accent);color:var(--c-surface)}
+ #wizard .wizard-steps .done span{background:var(--c-success);color:var(--c-surface)}
+ #wizard-count{padding:4px 8px;border:1px solid var(--c-success-border);border-radius:6px;background:var(--c-success-soft);color:var(--c-success);font-weight:700}
+ #wizard-count[data-valid=false]{background:var(--c-error-soft);color:var(--c-error);border-color:var(--c-error-line)}
+ #wizard [aria-invalid=true]{border-color:var(--c-error);outline:1px solid var(--c-error)}
+ #wizard-error:not(:empty){padding:9px 11px;border:1px solid var(--c-error-line);border-radius:8px;background:var(--c-error-soft);color:var(--c-error);line-height:1.45}
+ #wizard-review{padding:12px;border:1px solid var(--c-line);border-radius:9px;background:var(--c-subtle);color:var(--c-ink);font-weight:700}
+}
+@media screen and (max-width:360px){
+ #wizard .wizard-steps>div{flex-direction:column;align-items:flex-start;gap:4px}
+}

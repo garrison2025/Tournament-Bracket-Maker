@@ -1,6 +1,6 @@
 import {chromium} from "playwright";import {routes} from "../src/routes.mjs";import {createRequire} from "node:module";import {mkdir,writeFile} from "node:fs/promises";import {spawn} from "node:child_process";import assert from "node:assert/strict";
 const require=createRequire(import.meta.url),axePath=require.resolve("axe-core/axe.min.js"),dest="release-evidence/ui/final-audit";await mkdir(dest,{recursive:true});
-const server=spawn("python3",["-m","http.server","4181","--directory","dist"],{stdio:"ignore"}),base="http://127.0.0.1:4181",results=[],a11y=[];let browser;
+const server=spawn("python3",["-m","http.server","4181","--directory","dist"],{stdio:"ignore"}),base="http://127.0.0.1:4181",results=[],a11y=[],visual=[];let browser;
 async function scan(page,label){await page.addScriptTag({path:axePath});const report=await page.evaluate(async()=>{const result=await window.axe.run({runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}});return {passes:result.passes.length,violations:result.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))}});a11y.push({label,...report});console.log(label,report.violations.map(v=>v.id+":"+v.nodes.length).join(",")||"no automated violations");if(report.violations.length)console.log(JSON.stringify(report.violations,null,2));}
 try{
  for(let i=0;i<40;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,250))}
@@ -20,5 +20,17 @@ try{
    }
   }finally{await page.close()}
  }
+ // Capture every tool route in both themes at mobile and desktop widths, plus representative breakpoints.
+ const captureDir=dest+"/route-captures";await mkdir(captureDir,{recursive:true});
+ for(const theme of ["dark","light"])for(const width of [320,360,390,768,1024,1440,1920]){
+  const all=width===390||width===1440,selected=all?routes:routes.filter(r=>["/","/single-elimination/8-team/","/double-elimination/6-team/","/round-robin/","/swiss-system/","/league-schedule/","/3-game-guarantee/"].includes(r.path));
+  const ctx=await browser.newContext({viewport:{width,height:900},reducedMotion:"reduce"});await ctx.addInitScript(value=>{try{localStorage.setItem("bracketlab-ui-theme",value)}catch{}},theme);const page=await ctx.newPage();
+  try{for(const route of selected){const id=route.path==="/"?"home":route.path.replace(/^\/|\/$/g,"").replaceAll("/","-");const label=theme+"-"+width+"-"+id;const errors=[];const handler=e=>errors.push(e.message);page.on("pageerror",handler);
+   try{await page.goto(base+route.path);await page.locator("#plan-metrics strong").first().waitFor();await page.evaluate(()=>document.fonts.ready);const geometry=await page.evaluate(()=>{const rail=[".landing-inner",".guide",".related"].map(s=>{const b=document.querySelector(s).getBoundingClientRect();return {left:b.left,right:b.right}});return {theme:document.documentElement.dataset.uiTheme,overflow:document.documentElement.scrollWidth>innerWidth+2,aligned:rail.every(r=>Math.abs(r.left-rail[0].left)<=1&&Math.abs(r.right-rail[0].right)<=1),rail}});
+   await page.screenshot({path:captureDir+"/"+label+".png",fullPage:false});assert.equal(geometry.theme,theme);assert.ok(!geometry.overflow&&geometry.aligned,JSON.stringify(geometry));assert.deepEqual(errors,[]);visual.push({path:route.path,width,theme,pass:true,...geometry,screenshot:label+".png"});
+   }catch(e){visual.push({path:route.path,width,theme,pass:false,error:e.message});console.log("Visual capture failed",label,e.message);}finally{page.off("pageerror",handler)}
+  }}finally{await ctx.close()}
+ }
+ console.log("Visual route captures",visual.filter(r=>r.pass).length+"/"+visual.length);assert.equal(visual.length,298);assert.equal(visual.filter(r=>!r.pass).length,0,"Responsive/theme geometry gate failed");
  assert.equal(results.length,114);assert.equal(results.filter(x=>!x.pass).length,0);assert.equal(a11y.length,24);assert.equal(a11y.reduce((n,x)=>n+x.violations.length,0),0,"Automated accessibility findings must be resolved before release");
-}finally{await browser?.close();server.kill();await writeFile(dest+"/report.json",JSON.stringify({routes:results,a11y,automatedAccessibilityGate:"zero automated WCAG-tagged violations in 24 representative states; not a full accessibility certification"},null,2))}
+}finally{await browser?.close();server.kill();await writeFile(dest+"/report.json",JSON.stringify({routes:results,a11y,visual,automatedAccessibilityGate:"zero automated WCAG-tagged violations in 24 representative states; not a full accessibility certification"},null,2))}
