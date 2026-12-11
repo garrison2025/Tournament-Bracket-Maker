@@ -52,3 +52,26 @@ dialog .actions{justify-content:end}
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.rounds,#toggle{display:block}.board{display:none}body.show-board .board{display:block}.canvas{min-height:0;max-height:65vh}.inspector{grid-row:auto}.intro{align-items:start;flex-direction:column}}
 @media(max-width:600px){header{flex-wrap:wrap;gap:5px}.small{display:none}header button{font-size:12px}.intro{margin-bottom:12px}.actions button{font-size:12px;padding:8px}.statusline{gap:8px}.statusline #toggle{margin-left:auto}.layout{gap:12px}.inspector{padding:14px}.match{min-height:70px}.boardhead{padding:10px}.foot{font-size:11px}}
 @media(prefers-reduced-motion:no-preference){button{transition:border-color .15s,background-color .15s}}
+
+/* A fidelity corrections, isolated SVG only: no legacy Aurora literal colors. */
+.canvas{background-image:radial-gradient(var(--line) .8px,transparent .8px);background-size:18px 18px}
+.arena-bracket{font-family:system-ui,sans-serif}
+.arena-bracket .round-title{fill:var(--muted);font-weight:700;font-size:11px;letter-spacing:.8px}
+.arena-bracket .edge{fill:none;stroke:var(--control);stroke-width:1.8}
+.arena-bracket .edge.done{stroke:var(--win);stroke-width:2.5}
+.arena-bracket .base{fill:var(--surface);stroke:var(--control);stroke-width:1}
+.arena-bracket .ready .base{stroke:var(--accent);stroke-width:1.5}
+.arena-bracket .node[data-selected=true] .base,.arena-bracket [data-match]:focus-visible .base{stroke:var(--focus);stroke-width:3}
+.arena-bracket .match-id{fill:var(--muted);font-size:10px;font-weight:700}
+.arena-bracket .match-status{fill:var(--muted);font-size:9px;font-weight:800;letter-spacing:.55px}
+.arena-bracket .ready .match-status{fill:var(--accent)}
+.arena-bracket .final .match-status{fill:var(--win)}
+.arena-bracket .name{fill:var(--ink);font-size:12px;font-weight:650}
+.arena-bracket .score{fill:var(--ink);font-size:14px;font-weight:800}
+.arena-bracket .winner{fill:var(--wintint)}
+.arena-bracket .separator{stroke:var(--line)}
+.boardhead h2{font-size:14px}.boardhead .actions button{font-size:12px;min-height:36px;padding:5px 8px}
+.inspector h2{letter-spacing:-.6px}.hint{margin:14px 0 4px}
+progress{appearance:none;border:0;background:var(--line);height:5px;border-radius:6px;overflow:hidden}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--accent)}progress::-moz-progress-bar{background:var(--accent)}
+@media(min-width:1100px){.canvas{max-height:calc(100vh - 365px);min-height:460px}.arena-bracket{max-width:none}}

@@ -13,6 +13,7 @@ try{
  await page.goto(base);await page.locator("#count").filter({hasText:"2 / 7 complete"}).waitFor();
  if(theme==="light")await page.locator("#theme").click();
  await page.screenshot({path:dest+"/"+name+".png"});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"page overflow");
+ if(width===1440){const g=await page.evaluate(()=>{const svg=document.querySelector("#canvas svg"),canvas=document.querySelector("#canvas"),last=svg.querySelector('[data-node-id="M4"] .base').getBoundingClientRect(),r=canvas.getBoundingClientRect();return {lastBottom:last.bottom,canvasBottom:r.bottom,legacy:[...svg.querySelectorAll("[fill],[stroke]")].filter(n=>["#6d38c2","#713bc4","#703bc5"].includes(n.getAttribute("fill")||n.getAttribute("stroke"))).length,background:getComputedStyle(canvas).backgroundImage,title:svg.querySelector(".round-title").textContent}});assert.ok(g.lastBottom<=g.canvasBottom+1&&g.lastBottom<=900,"Fourth match clipped: "+JSON.stringify(g));assert.equal(g.legacy,0);assert.match(g.background,/radial-gradient/);assert.equal(g.title,"QUARTERFINALS");}
  // Tie invalid; valid score immediately advances actual engine.
  await page.locator("#sa").fill("1");await page.locator("#sb").fill("1");await page.locator("#save").click();assert.match(await page.locator("#error").innerText(),/winner/);
  await page.locator("#sa").fill("3");await page.locator("#sb").fill("0");await page.locator("#save").click();assert.match(await page.locator("#count").innerText(),/3 \/ 7/);
