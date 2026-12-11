@@ -21,3 +21,12 @@ export function guaranteeGroups(ids,sizes){
  }
  return groups;
 }
+
+// UI recommendation is distinct from the historical default of guaranteePlan().
+export function recommendedGuarantee(n,choice="recommended"){
+ if(!["recommended",LEGACY].includes(choice))throw Error("Unknown guarantee selection.");
+ return choice===LEGACY?LEGACY:n===6?PLACEMENT:COMPACT;
+}
+export function guaranteeChoice(n,template){
+ return guaranteePlan(n,template).template===LEGACY?LEGACY:"recommended";
+}
