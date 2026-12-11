@@ -13,7 +13,7 @@ let t,undo=[],redo=[],view="bracket",zoom=1,selectedMatch=null,canvasTheme="ligh
 const pageSize=24;
 let matchPage=0, editVersion=0,eventHistory=[],pendingDraw=null;let scheduleFilter={team:"",court:"",round:""};
 const scheduleFields=["courts","duration","rest","referees","schedule-limit","blackouts","event-zone","event-windows","participant-unavailable","court-travel"];
-const pageKey=location.pathname;let key=pageKey;
+const pageKey=location.pathname;let key=pageKey,remoteRevision=0,syncCheck=0;let projectChannel=null;try{if(typeof BroadcastChannel==="function")projectChannel=new BroadcastChannel("bracketlab-project-revisions-v1")}catch{}
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)"),motionRuns=new WeakMap(),motionCurve="cubic-bezier(.2,.8,.2,1)";
 let previousFrame=null,previousPlan=null;
 function animateUI(node,frames,duration=220,kind="transition",delay=0){
@@ -470,18 +470,37 @@ $("reopen-event").onclick=async()=>{try{
  if(!confirm("Reopen this tournament? A separate locked copy of the completed event will be saved first. If saving fails, the event stays locked."))return;
  archiveBusy=true;renderEventLock();showSaveState();
  const data=structuredClone(snapshot()),archiveKey="project:Completed "+t.finalizedAt+" "+crypto.getRandomValues(new Uint32Array(1))[0].toString(16);
- await storage.save(archiveKey,data,0);
+ const archivedRevision=await storage.save(archiveKey,data,0);announceRevision(archiveKey,archivedRevision);
  delete t.finalizedAt;undo=[];redo=[];logEvent("reopen-event");markDirty();msg("Tournament reopened. The completed version is available in Local projects.");
  await refreshProjects().catch(()=>{});
  }catch(e){err("Could not archive completed version: "+e.message);}
  finally{archiveBusy=false;render();showSaveState();flushPendingSave();}
 };
+function announceRevision(projectKey,rev){try{projectChannel?.postMessage({key:projectKey,revision:rev})}catch{}}
+function showRevisionNotice(){
+ const node=$("remote-revision"),stale=remoteRevision>revision;
+ node.hidden=!stale;$("remote-revision-text").textContent=stale?(dirty?"Another tab saved a newer version. Your edits remain local. Export JSON or save a new project before refreshing.":"A newer saved version is available in another tab."):"";
+ $("refresh-remote").disabled=saveBusy||projectLoading||archiveBusy;
+}
+async function checkRevision(){
+ const token=++syncCheck,target=key;try{const saved=await storage.load(target);
+ if(token!==syncCheck||target!==key||!saved||saved.revision<=revision)return;
+ remoteRevision=Math.max(remoteRevision,saved.revision);showRevisionNotice();
+ if(!dirty&&!saveBusy&&!projectLoading&&!archiveBusy&&document.body.classList.contains("presentation")&&!document.querySelector("dialog[open]")){
+  const priorView=view;await loadProject(target,false);setView(priorView);
+ }
+ }catch(e){console.warn("Local revision check failed:",e.message)}
+}
+if(projectChannel)projectChannel.onmessage=e=>{const d=e.data;if(!d||typeof d.key!=="string"||!Number.isSafeInteger(d.revision)||d.revision<1)return;if(d.key===key&&d.revision>revision)checkRevision();else refreshProjects().catch(()=>{});};
+window.addEventListener("focus",checkRevision);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkRevision()});
+$("refresh-remote").onclick=async()=>{try{await loadProject(key)}catch(e){err(e.message)}};
 function showSaveState(){
  const status=$("project-state");
  const busy=saveBusy||projectLoading||archiveBusy;for(const id of ["save","quick-save","load","new-project","projects","resume-local"])$(id).disabled=busy;
  const state=saveBusy?"Saving…":dirty?"Unsaved changes":revision?"Saved locally":"Local workspace";
  status.dataset.state=saveBusy?"saving":dirty?"dirty":revision?"saved":"local";
- status.textContent=key.startsWith("project:")?key.slice(8)+" · "+state:state;
+ status.textContent=key.startsWith("project:")?key.slice(8)+" · "+state:state;showRevisionNotice();
 }
 async function refreshProjects(){
  const rows=await storage.list(),picker=$("projects");
@@ -512,6 +531,7 @@ async function persist(target=key){
   const next=await storage.save(target,data,expected);
   key=target;
   revision=next;
+  remoteRevision=0;announceRevision(target,next);
   if(editVersion===version)dirty=false;
   rememberProject();
   err("");
@@ -520,7 +540,7 @@ async function persist(target=key){
   if(target===key){
    $("autosave").checked=false;
    try{localStorage.setItem("bracket-autosave","false")}catch{}
-   err(e.message+" Auto-save paused. Export JSON to keep a copy.");
+   err(e.message+" Auto-save paused. Export JSON to keep a copy.");await checkRevision();
   }else{
    err(e.message);
   }
@@ -558,7 +578,7 @@ async function loadProject(target,ask=true){
   redo=[];
   t=next;eventHistory=history;
   key=target;
-  revision=x.revision;
+  revision=x.revision;remoteRevision=0;
   dirty=false;
   rememberProject();
   invalidateSchedule();

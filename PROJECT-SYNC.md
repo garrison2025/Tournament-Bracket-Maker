@@ -1,0 +1,3 @@
+# Local project synchronization
+
+Same-origin BroadcastChannel announces project key and committed revision only (no roster, results or snapshots). IndexedDB remains the sole source of truth and transactional compare-and-save remains the concurrency guard. A newer revision prompts explicit refresh in normal editor; clean presentation mode may refresh automatically. Dirty tabs never auto-replace; export JSON or save a named copy before reloading. Focus/visibility checks provide fallback if BroadcastChannel is unavailable. No cross-device or public-origin synchronization. Tests verify two tabs, refresh, and rejection of conflicting writes.
