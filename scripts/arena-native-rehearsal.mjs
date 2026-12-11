@@ -1,0 +1,68 @@
+// Pre-lock native-build rehearsal: all changes happen in a disposable copy.
+// Never copy its output to Cloudflare. Normal source/build and main stay untouched.
+import {mkdtemp,cp,readFile,writeFile,readdir,mkdir,rm} from "node:fs/promises";
+import {resolve,join} from "node:path";
+import {execFileSync} from "node:child_process";
+import {createHash} from "node:crypto";
+import assert from "node:assert/strict";
+const root=process.cwd(),dest=resolve("release-evidence/arena-native-rehearsal");
+await mkdir(dest,{recursive:true});
+const scratch=await mkdtemp(join(root,".arena-rehearsal-"));
+const report={scope:"pre-lock isolated native-build rehearsal; not release or deployment",status:"FAIL",checks:[]};
+const sha=x=>createHash("sha256").update(x).digest("hex");
+const run=(path,env={})=>execFileSync(process.execPath,[path],{cwd:scratch,env:{...process.env,...env},stdio:"inherit"});
+async function files(dir,prefix=""){let out=[];for(const item of await readdir(join(dir,prefix),{withFileTypes:true})){const p=join(prefix,item.name);if(item.isDirectory())out.push(...await files(dir,p));else out.push(p);}return out.sort()}
+async function verifyOffline(target){
+ const dir=join(scratch,target),sw=await readFile(join(dir,"sw.js"),"utf8");
+ const m=sw.match(/^const CACHE_NAME=(.+?),STATIC_FILES=(\[.*\]);\n/);
+ assert.ok(m,"Missing generated offline manifest "+target);
+ const entries=JSON.parse(m[2]);assert.ok(entries.length>=240);const seen=new Set();
+ for(const [url,hash] of entries){
+  assert.ok(url.startsWith("/")&&!url.includes("?")&&!url.includes("..")&&!seen.has(url),url);seen.add(url);
+  const path=join(dir,url.slice(1),url.endsWith("/")?"index.html":"");
+  assert.equal(sha(await readFile(path)),hash,"Wrong cache hash: "+target+" "+url);
+ }
+ for(const item of ["assets/app.mjs","assets/export.mjs","assets/style.css"])assert.ok(seen.has("/"+item));
+ report.checks.push({target,offlineManifestEntries:entries.length,cacheName:JSON.parse(m[1]),pass:true});
+}
+try{
+ for(const p of ["src","scripts","design","package.json"])await cp(join(root,p),join(scratch,p),{recursive:true});
+ run("scripts/build-arena-experiment.mjs");
+ // Transfer the exact tested candidate source bytes into disposable source modules.
+ const candidate=join(scratch,"dist-arena-experiment");
+ for(const p of ["app.mjs","export.mjs"])await cp(join(candidate,"assets",p),join(scratch,"src",p));
+ const css=join(scratch,"src/style.css");
+ await writeFile(css,await readFile(css,"utf8")+"\n"+await readFile(join(scratch,"design/arena-v3/real-pages/arena.css"),"utf8"));
+ const build=join(scratch,"scripts/build.mjs");let body=await readFile(build,"utf8");
+ assert.ok(body.includes('<html lang="en">')&&body.includes("AURORA TOURNAMENT STUDIO"));
+ body=body.replace('<html lang="en">','<html lang="en" data-arena-experiment="true">').replaceAll("AURORA TOURNAMENT STUDIO","MATCH CONTROL / COMPETITION SETUP");
+ await writeFile(build,body);
+ run("scripts/build.mjs",{BRACKET_TARGET:"preview"});
+ // Compare every artifact (except regenerated SW) to exact visual experiment.
+ const native=join(scratch,"dist"),a=await files(candidate),b=await files(native);
+ assert.deepEqual(a,b,"Native output file list differs");
+ for(const p of a.filter(p=>p!=="sw.js"))assert.equal(sha(await readFile(join(native,p))),sha(await readFile(join(candidate,p))),"Native byte mismatch: "+p);
+ report.checks.push({target:"preview",filesCompared:a.length-1,pass:true});
+ await verifyOffline("dist");
+ run("scripts/build-isolation.mjs");
+ await verifyOffline("dist-app");
+ const publicFiles=await files(join(scratch,"dist-public"));
+ assert.ok(!publicFiles.some(p=>p==="sw.js"||p.endsWith(".mjs")),"Public output includes application code");
+ assert.equal(await readFile(join(scratch,"dist-app/assets/engine.mjs"),"utf8"),await readFile(join(root,"src/engine.mjs"),"utf8"));
+ report.checks.push({target:"public/app",publicFiles:publicFiles.length,engineIdentical:true,pass:true});
+ // Reuse native privacy test and add actual saved scores to the synthetic roster.
+ const isolationPath=join(scratch,"scripts/isolation-smoke.mjs");let isolation=await readFile(isolationPath,"utf8");
+ const before='await p.locator("#quick-save").click();';
+ assert.ok(isolation.includes(before)&&isolation.includes('assert.deepEqual(data?.data?.project?.teams?.map(x=>x.name),roster,"Saved roster must match input exactly");'));
+ isolation=isolation.replace(before,'await p.locator("#score-next").click();await p.locator("#score-content input").nth(0).fill("37");await p.locator("#score-content input").nth(1).fill("19");await p.getByRole("button",{name:"Save result",exact:true}).click();await p.locator("#score-dialog").waitFor({state:"hidden"});'+before);
+ isolation=isolation.replace('assert.deepEqual(data?.data?.project?.teams?.map(x=>x.name),roster,"Saved roster must match input exactly");','assert.deepEqual(data?.data?.project?.teams?.map(x=>x.name),roster,"Saved roster must match input exactly");assert.ok(data?.data?.project?.matches?.some(m=>m.result?.sa===37&&m.result?.sb===19),"Saved result absent");');
+ await writeFile(isolationPath,isolation);
+ run("scripts/isolation-smoke.mjs");
+ report.checks.push({scope:"synthetic roster and score isolation, 3 browser engines, local origins only",pass:true});
+ run("scripts/offline-smoke.mjs");
+ report.checks.push({scope:"Chromium offline installation, reload, score, schedule, backup and route navigation",pass:true});
+ report.status="PASS";
+}catch(e){report.error=String(e?.stack||e);throw e}finally{
+ await writeFile(join(dest,"report.json"),JSON.stringify(report,null,2)+"\n");
+ await rm(scratch,{recursive:true,force:true});
+}
