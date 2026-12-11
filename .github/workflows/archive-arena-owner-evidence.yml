@@ -1,0 +1,44 @@
+name: Archive approved Arena evidence
+on:
+  push:
+    branches: ['design/arena-match-control-v3']
+    paths:
+      - 'tools/archive_arena_owner_evidence.py'
+      - '.github/workflows/archive-arena-owner-evidence.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/design/arena-match-control-v3'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: arena-matched-state-evidence
+          run-id: 48745801101
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/arena-approved-matched
+      - uses: actions/download-artifact@v4
+        with:
+          name: arena-real-pages-evidence
+          run-id: 48745801152
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/arena-approved-pages
+      - run: python tools/archive_arena_owner_evidence.py --matched "${{ runner.temp }}/arena-approved-matched" --pages "${{ runner.temp }}/arena-approved-pages"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arena-approved-first-party-evidence
+          path: design/arena-v3/real-pages/approved-evidence/
+          retention-days: 30
+      - name: Preserve original verified captures on design branch only
+        run: |
+          git add -- design/arena-v3/real-pages/approved-evidence/
+          git diff --cached --name-only
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Archive verified first-party owner-approved Arena evidence"
+          git push origin HEAD:refs/heads/design/arena-match-control-v3
