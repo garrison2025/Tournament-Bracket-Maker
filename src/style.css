@@ -592,3 +592,50 @@ main[data-active-view]:not([data-active-view=bracket]) #score-next{width:auto}
 @media screen and (max-width:700px){
  .header-inner .mobile-menu>div{width:min(280px,calc(100vw - 24px));max-height:70vh;overflow:auto}
 }
+
+/* Keep appearance and canvas theme independent: light chrome, optional dark diagram. */
+@media screen{
+ :root[data-ui-theme=light] .result-head{
+  background:var(--c-surface);color:var(--c-ink);border-color:var(--c-line)
+ }
+ :root[data-ui-theme=light] .result-head h2{color:var(--c-ink)}
+ :root[data-ui-theme=light] .result-head .aurora-kicker{color:var(--c-accent)}
+ :root[data-ui-theme=light] .result-head :is(.aurora-event-meta,.calendar-note,#event-lock-state){color:var(--c-muted)}
+ :root[data-ui-theme=light] .result-head .history button{
+  background:var(--c-surface);color:var(--c-secondary);border-color:var(--c-control)
+ }
+ :root[data-ui-theme=light] .result-head .history button:hover:not(:disabled){
+  background:var(--c-accent-soft);color:var(--c-accent-hover);border-color:var(--c-accent-border)
+ }
+ :root[data-ui-theme=light] .result-head .history .edit-tournament{
+  background:var(--c-accent);color:#fff;border-color:var(--c-accent)
+ }
+ :root[data-ui-theme=light] .result-head .history .edit-tournament:hover:not(:disabled){
+  background:var(--c-accent-hover);color:#fff;border-color:var(--c-accent-hover)
+ }
+ :root[data-ui-theme=light] .metrics{background:var(--c-subtle);color:var(--c-ink);border-color:var(--c-line)}
+ :root[data-ui-theme=light] .metrics strong{color:var(--c-ink)}
+ :root[data-ui-theme=light] .metrics :is(span,small){color:var(--c-muted)}
+ :root[data-ui-theme=light] .metrics progress{accent-color:var(--c-success)}
+}
+@media screen and (max-width:700px){
+ .sheet-tabs{scrollbar-width:thin;scrollbar-color:var(--c-control) transparent}
+ .sheet-tabs button{min-height:42px;padding-inline:10px}
+ .sheet-tabs button[aria-pressed=true]{font-weight:750}
+ .sheet-match .sheet-meta{display:flex;align-items:center;justify-content:space-between;gap:6px}
+ .sheet-match .sheet-meta .sheet-state{padding:3px 7px;border:1px solid var(--c-line);border-radius:5px;background:var(--c-surface);color:var(--c-muted)}
+ .sheet-match[data-state=ready] .sheet-state{color:var(--c-accent);border-color:var(--c-accent-border)}
+ .sheet-match[data-state=completed] .sheet-state{color:var(--c-success);border-color:var(--c-success-border)}
+ .sheet-team strong{line-height:1.35}
+ .sheet-team .sheet-score{min-width:36px}
+ .sheet-team.sheet-winner strong{color:var(--c-success)}
+ .round-sheet{margin-inline:6px}
+}
+@media screen and (min-width:390px) and (max-width:700px){
+ .result-head .history{grid-template-columns:38px 38px minmax(0,1fr) 70px 44px;gap:4px}
+ .result-head .history .edit-tournament,.result-head .history #top-print,.result-head .history #top-download{grid-column:auto}
+ .result-head .history :is(#undo,#redo)>span{display:none}
+ .result-head .history :is(#undo,#redo){font-size:18px;line-height:1}
+ .result-head .history .edit-tournament{white-space:normal;line-height:1.25}
+ .result-head .history button{min-height:42px}
+}
