@@ -3,7 +3,7 @@ const base="http://127.0.0.1:4204",server=spawn("python3",["-m","http.server","4
 try{for(let i=0;i<40;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,250))}
  browser=await chromium.launch();for(const width of [390,1440]){const ctx=await browser.newContext({viewport:{width,height:900}});try{const p=await ctx.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message));
  for(const [path,counts] of Object.entries({"/single-elimination/":[26],"/double-elimination/":[17,18,22,32],"/round-robin/":[11,14,16],"/3-game-guarantee/":[5]})){
-  for(const n of counts){await p.goto(base+path);await p.locator("[data-extra-presets]").getByRole("link",{name:n+" participants",exact:true}).click();await p.waitForURL("**?teams="+n);assert.equal(await p.locator("#wizard-count").innerText(),n+" participants");for(let i=0;i<4;i++)await p.locator("#wizard-next").click();assert.equal(await p.locator("#metric-teams").innerText(),String(n));}
+  for(const n of counts){await p.goto(base+path);await p.locator("[data-extra-presets]").getByRole("link",{name:n+" participants",exact:true}).click();await p.waitForURL(url=>url.pathname===path&&url.searchParams.get("teams")===String(n));assert.equal(await p.locator("#wizard-count").innerText(),n+" participants");for(let i=0;i<4;i++)await p.locator("#wizard-next").click();assert.equal(await p.locator("#metric-teams").innerText(),String(n));}
  }
  // Conditional combination modes are exercised without creating another SEO path.
  for(const n of [4,5]){
