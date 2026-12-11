@@ -243,6 +243,25 @@ function validateSchedule(t,slots,courts=2,duration=30,rest=15,options={}){
  for(const s of slots){const m=matches.get(s.id);for(const ref of [m.a,m.b]){if(ref&&typeof ref==="object"){const prior=seen.get(ref.id);if(prior&&prior.end>s.start)throw Error("Match "+s.id+" starts before its prerequisite.");}}}
  return true;
 }
+function scheduleSummary(t,slots){
+ const state=resolve(t),placed=new Set(slots.map(s=>s.id)),omitted=t.matches.filter(m=>["ready","completed"].includes(state.get(m.id).state)&&m.result?.kind!=="walkover"&&!placed.has(m.id)).map(m=>m.id);
+ return {slots:slots.slice().sort((a,b)=>a.start-b.start||a.court-b.court),omitted,unscheduled:omitted.length+t.matches.filter(m=>["pending","conditional"].includes(state.get(m.id).state)).length};
+}
+function retainSchedule(t,oldSlots,courts=2,duration=30,rest=15,options={}){
+ const state=resolve(t),matches=new Map(t.matches.map(m=>[m.id,m])),locks=options.locks??[];
+ if(!Array.isArray(oldSlots)||oldSlots.length>4096)throw Error("Invalid previous schedule.");
+ const eligible=oldSlots.filter(s=>{const p=state.get(s.id),m=matches.get(s.id);return p&&m&&["ready","completed"].includes(p.state)&&m.result?.kind!=="walkover"&&p.a===s.a&&p.b===s.b});
+ const locked=eligible.filter(s=>locks.some(l=>l.id===s.id));
+ // All hard locks must still exist and agree. Never release them implicitly.
+ validateSchedule(t,locked,courts,duration,rest,options);
+ let kept=eligible;
+ try{validateSchedule(t,eligible,courts,duration,rest,options)}catch{
+  // If changed dependencies make the full subset inconsistent, retain the independently
+  // validated hard locks only. No expensive main-thread search or unverified export.
+  kept=locked;
+ }
+ const ids=new Set(kept.map(s=>s.id));return {...scheduleSummary(t,kept),dropped:oldSlots.filter(s=>!ids.has(s.id)).map(s=>s.id)};
+}
 function schedule(t,courts=2,duration=30,rest=15,options={}){
  if(!Number.isInteger(courts)||courts<1||courts>16||!Number.isSafeInteger(duration)||duration<1||duration>1440||!Number.isSafeInteger(rest)||rest<0||rest>1440)throw Error("Invalid scheduling settings.");
  const referees=options.referees??0,limit=options.limit??10080;
@@ -264,6 +283,13 @@ function schedule(t,courts=2,duration=30,rest=15,options={}){
  if(refs(b.id).includes(s.id)&&s.end>b.start)bad.push({end:limit,gap:0});}return bad;}
  const seen=new Set();
  for(const l of locks){const p=state.get(l.id);if(!byId.has(l.id)||seen.has(l.id)||l.a!==p.a||l.b!==p.b)throw Error("Locked match "+l.id+" no longer has the same participants. Review or unlock it.");if(!validCourt(l.court)||!validWindow(l)||!fitsWindow(l)||l.end-l.start!==duration||!Number.isInteger(l.referee??0)||(l.referee??0)<(referees?1:0)||(l.referee??0)>referees)throw Error("Locked match "+l.id+" does not fit current settings.");const row={id:l.id,a:p.a,b:p.b,court:l.court,start:l.start,end:l.end,referee:l.referee??0,locked:true};if(blockers(row).length)throw Error("Locked match "+l.id+" conflicts with another lock or blackout.");seen.add(l.id);out.push(row)}
+ // Existing validated slots are optional preferences, not additional user locks.
+ const preferred=options.preferred??[];
+ if(!Array.isArray(preferred)||preferred.length>4096)throw Error("Invalid preferred schedule slots.");
+ for(const s of preferred){const p=state.get(s.id);if(!byId.has(s.id)||seen.has(s.id)||s.a!==p.a||s.b!==p.b||!validCourt(s.court)||!validWindow(s)||!fitsWindow(s)||s.end-s.start!==duration||!Number.isInteger(s.referee??0)||(s.referee??0)<(referees?1:0)||(s.referee??0)>referees)continue;
+  const row={id:s.id,a:p.a,b:p.b,court:s.court,start:s.start,end:s.end,referee:s.referee??0,locked:false};
+  if(!blockers(row).length){out.push(row);seen.add(s.id);}
+ }
  const omitted=[];
  for(const m of ready){if(seen.has(m.id))continue;const p=state.get(m.id);let best=null;
  for(let c=1;c<=courts;c++)for(let r=referees?1:0;r<=referees;r++){let start=windows[0].start;
@@ -352,4 +378,4 @@ function finalizeEvent(t,at=new Date().toISOString()){
  if(typeof at!=="string"||!Number.isFinite(Date.parse(at))||new Date(at).toISOString()!==at)throw Error("Invalid completion timestamp.");
  t.finalizedAt=at;return t;
 }
-export { canFinalize,finalizeEvent,tieBreakRules, seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule, advanceGroups, setCanceled, clearLeagueResult, setWithdrawn, recordForfeit, setWithdrawalPolicy, reopenGroups, rePairSwiss, restoreSwiss, validateSchedule, setStageWithdrawn, participantGames };
+export { retainSchedule,canFinalize,finalizeEvent,tieBreakRules, seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule, advanceGroups, setCanceled, clearLeagueResult, setWithdrawn, recordForfeit, setWithdrawalPolicy, reopenGroups, rePairSwiss, restoreSwiss, validateSchedule, setStageWithdrawn, participantGames };
