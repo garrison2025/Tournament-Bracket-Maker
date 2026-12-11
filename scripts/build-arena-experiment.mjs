@@ -17,10 +17,30 @@ assert.ok(source.includes("let color=dark?"),"interactive palette anchor missing
 source=source.replace(marker,` if(interactive&&!blank)color=dark?{bg:"#111614",card:"#1c2220",border:"#55635a",ink:"#f2f4ee",muted:"#a6b1a9",line:"#758579",ready:"#dfed95",confirmed:"#a0e8bc",win:"#253c2d",winInk:"#a0e8bc",seed:"#242d27",header:"#a6b1a9"}:{bg:"#e8ece3",card:"#ffffff",border:"#77897b",ink:"#1e2922",muted:"#4c5d52",line:"#77897b",ready:"#405d1b",confirmed:"#176244",win:"#e0efe3",winInk:"#176244",seed:"#f4f6f0",header:"#35483a"};
 `+marker);
 source=source.replace('win?"#7141c8":color.seed','win&&interactive?color.win:color.seed').replace('const scoreBg=dark?P.darkSeed:P.subtle','const scoreBg=color.seed').replace('win&&dark?"#7541d1":win?color.win:scoreBg','win?color.win:scoreBg');
+// A's flat cards and compact rhythm, applied only to interactive standard trees.
+// Preserve original group/conditional/third-place topology and all navigation attributes.
+const oldGeometry='W=preview?174:compact?190:208,H=compact?62:interactive?88:66,C=preview?210:compact?242:256,G=preview?82:compact?102:interactive?126:100';
+assert.ok(source.includes(oldGeometry),"geometry anchor missing");
+source=source.replace(oldGeometry,'W=preview?174:compact&&!blank?210:compact?190:208,H=compact?62:interactive?88:66,C=preview?210:compact&&!blank?278:compact?242:256,G=preview?82:compact&&!blank?96:compact?102:interactive?126:100');
+const oldTitle='winnerGroups.length>1&&i===winnerGroups.length-1?"Final":"Round "+(i+1)';
+assert.ok(source.includes(oldTitle),"round title anchor missing");
+source=source.replace(oldTitle,'interactive&&!blank&&t.mode==="single-elimination"?(winnerGroups.length-i===1?"Final":winnerGroups.length-i===2?"Semifinals":winnerGroups.length-i===3?"Quarterfinals":"Round "+(i+1)):'+oldTitle);
+source=source.replace('avatar=dark&&compact&&!preview&&id!=null','avatar=false');
 await writeFile(ep,source);
 let pages=0;async function walk(dir){for(const entry of await readdir(dir,{withFileTypes:true})){const p=dir+"/"+entry.name;if(entry.isDirectory())await walk(p);else if(entry.name.endsWith(".html")){let h=await readFile(p,"utf8");h=h.replace('<html lang="en">','<html lang="en" data-arena-experiment="true">').replaceAll("AURORA TOURNAMENT STUDIO","MATCH CONTROL / COMPETITION SETUP");await writeFile(p,h);pages++;}}}
 await walk(out);
 const orig=await readFile("dist/assets/engine.mjs"),copy=await readFile(out+"/assets/engine.mjs");assert.equal(sha(orig),sha(copy));
-const {createTournament}=await import("../dist/assets/engine.mjs");const original=await import("../dist/assets/export.mjs"),arena=await import("../dist-arena-experiment/assets/export.mjs");const t=createTournament(Array.from({length:8},(_,i)=>"Team "+(i+1)));
-assert.equal(arena.csv(t),original.csv(t));assert.equal(arena.diagram(t,{blank:true}),original.diagram(t,{blank:true}));assert.equal(arena.diagram(t),original.diagram(t));assert.notEqual(arena.diagram(t,{interactive:true,theme:"dark"}),original.diagram(t,{interactive:true,theme:"dark"}));
-await mkdir("release-evidence/arena-real-pages",{recursive:true});await writeFile("release-evidence/arena-real-pages/build.json",JSON.stringify({scope:"isolated visual experiment; not release-ready",htmlFiles:pages,engineIdentical:true,csvIdentical:true,blankSvgIdentical:true,nonInteractiveSvgIdentical:true,originalStyleSha256:sha(oldCSS)},null,2));
+const {createTournament,record}=await import("../dist/assets/engine.mjs");const original=await import("../dist/assets/export.mjs"),arena=await import("../dist-arena-experiment/assets/export.mjs");const t=createTournament(Array.from({length:8},(_,i)=>"Team "+(i+1)));
+record(t,"M1",3,1);
+for(const mode of ["single-elimination","double-elimination","round-robin","league-schedule","swiss-system","group-stage","3-game-guarantee"]){
+ const sample=mode==="single-elimination"?t:createTournament(Array.from({length:8},(_,i)=>"Team "+(i+1)),mode);
+ assert.equal(arena.csv(sample),original.csv(sample),mode+" CSV changed");
+ assert.equal(arena.diagram(sample,{blank:true}),original.diagram(sample,{blank:true}),mode+" blank SVG changed");
+ assert.equal(arena.diagram(sample),original.diagram(sample),mode+" export SVG changed");
+ assert.deepEqual(arena.printTiles(sample),original.printTiles(sample),mode+" print changed");
+ assert.notEqual(arena.diagram(sample,{interactive:true,theme:"dark"}),original.diagram(sample,{interactive:true,theme:"dark"}));
+}
+assert.ok(arena.diagram(t,{interactive:true,theme:"dark"}).includes("Quarterfinals"));
+assert.ok(arena.diagram(t,{interactive:true,theme:"dark"}).includes('data-edge-from="M1"'));
+assert.ok(!/#7141c8|#7541d1/.test(arena.diagram(t,{interactive:true,theme:"dark"})));
+await mkdir("release-evidence/arena-real-pages",{recursive:true});await writeFile("release-evidence/arena-real-pages/build.json",JSON.stringify({scope:"isolated visual experiment; not release-ready",htmlFiles:pages,engineIdentical:true,csvIdentical:true,blankSvgIdentical:true,nonInteractiveSvgIdentical:true,printTilesIdentical:true,formatsChecked:7,originalStyleSha256:sha(oldCSS)},null,2));

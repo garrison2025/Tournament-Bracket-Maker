@@ -59,3 +59,11 @@
  :root[data-arena-experiment] main[data-active-view=bracket] .aurora-work-area{grid-template-columns:minmax(0,1fr) 300px;gap:16px}
  :root[data-arena-experiment] .is-home .format-choices button{min-height:84px}
 }
+
+@media screen{
+ :root[data-arena-experiment] .canvas svg{font-family:system-ui,sans-serif}
+ :root[data-arena-experiment] .aurora-board .diagram-controls{border-color:var(--c-line)}
+ :root[data-arena-experiment] .aurora-overview h4{letter-spacing:.4px}
+ :root[data-arena-experiment] .aurora-mini-stats>div{border-radius:6px;box-shadow:none}
+ :root[data-arena-experiment] .landing .landing-kicker{letter-spacing:1.6px}
+}
