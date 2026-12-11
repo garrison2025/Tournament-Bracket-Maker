@@ -1,0 +1,20 @@
+// Verify the deployed ad-free preview against the exact locally built commit.
+import {readFile,readdir,mkdir,writeFile} from "node:fs/promises";
+import {createHash} from "node:crypto";
+import assert from "node:assert/strict";
+const base="https://tournament-bracket-maker-64w.pages.dev",root="dist",jobs=[],results=[];
+const hash=b=>createHash("sha256").update(b).digest("hex");
+async function walk(dir=""){for(const e of await readdir(root+dir,{withFileTypes:true})){const p=dir+"/"+e.name;if(e.isDirectory())await walk(p);else if(!p.startsWith("/_")&&p!=="/404.html"){const path=p.endsWith("/index.html")?p.slice(0,-10):p;jobs.push({path,local:root+p});}}}
+await walk();jobs.sort((a,b)=>a.path.localeCompare(b.path));
+async function verify({path,local}){
+ try{const expected=hash(await readFile(local)),r=await fetch(base+path,{redirect:"manual",cache:"no-store",signal:AbortSignal.timeout(15000)}),bytes=Buffer.from(await r.arrayBuffer()),actual=hash(bytes);
+ const mime=r.headers.get("content-type")||"",kind=path.endsWith("/")?"html":path.endsWith(".png")?"png":path.endsWith(".svg")?"svg":path.endsWith(".css")?"css":/\.(?:js|mjs)$/.test(path)?"js":"txt",types={html:/text\/html/,png:/image\/png/,svg:/image\/svg\+xml/,css:/text\/css/,js:/javascript/,txt:/text\/plain/};
+ const checks={status:r.status===200,hash:expected===actual,mime:types[kind].test(mime),noindex:/noindex/i.test(r.headers.get("x-robots-tag")||""),referrer:r.headers.get("referrer-policy")==="no-referrer",nosniff:r.headers.get("x-content-type-options")==="nosniff",noCookies:!r.headers.has("set-cookie"),csp:/frame-ancestors 'none'/.test(r.headers.get("content-security-policy")||"")&&/connect-src 'self'/.test(r.headers.get("content-security-policy")||"")};
+ if(kind==="html")checks.meta=bytes.toString("utf8").includes('content="noindex,follow"');
+ if(path==="/sw.js")checks.workerCache=/no-cache/i.test(r.headers.get("cache-control")||"");
+ return {path,pass:Object.values(checks).every(Boolean),expected,actual,status:r.status,checks};
+ }catch(e){return {path,pass:false,error:e.message};}
+}
+for(let i=0;i<jobs.length;i+=8)results.push(...await Promise.all(jobs.slice(i,i+8).map(verify)));
+for(const path of ["/sitemap.xml","/__missing_preview_probe__/"]){try{const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(15000)});results.push({path,status:r.status,pass:r.status===404});}catch(e){results.push({path,pass:false,error:e.message});}}
+const report={origin:base,commit:process.env.GITHUB_SHA||null,checked:results.length,passed:results.filter(x=>x.pass).length,results};await mkdir("release-evidence",{recursive:true});await writeFile("release-evidence/preview-http.json",JSON.stringify(report,null,2));console.log("Preview HTTP gate",report.passed+"/"+report.checked);for(const r of results.filter(x=>!x.pass).slice(0,20))console.log(JSON.stringify(r));assert.equal(report.passed,report.checked,"Preview not identical to this build or HTTP gate failed");
