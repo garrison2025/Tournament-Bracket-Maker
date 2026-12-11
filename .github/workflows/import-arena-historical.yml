@@ -14,7 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python tools/import_arena_historical.py design/arena-v3/historical-input/arena-original-evidence.zip
+      - name: Verify complete frozen asset inventory without granting approval
+        run: python tests/arena_frozen_design_test.py
       - run: |
-          git add -f -- design/arena-v3/historical-evidence/
+          git add -f -- design/arena-v3/historical-evidence/ tests/design-lock.json
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Import exact historical Arena prototype evidence"
           git push origin HEAD:refs/heads/design/arena-match-control-v3

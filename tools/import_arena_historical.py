@@ -47,6 +47,20 @@ def main(root,bundle):
         path.write_bytes(content)
     receipt={"status":"IMPORTED_HISTORICAL_ORIGINALS","bundle_sha256":BUNDLE_HASH,"original_archives":{k:v[0] for k,v in ARCHIVES.items()},"initial_a_manifest_checks":23,"three_direction_report_cases":12,"files":[{"path":str((dest/name).relative_to(root)),"sha256":sha(data)} for name,data in sorted(outputs.items())],"limitations":["Historical source only; original provisional status retained","Current approved real-page candidate remains e55fa9d","No art direction, reference capture, independent review or deployment approval inferred"]}
     (dest/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf8")
-    print(json.dumps({"status":receipt["status"],"files":len(outputs),"original_checks":23,"historical_cases":12}))
+    # Add historical evidence using exact original bytes, never replace existing approved assets.
+    lock_path=root/"tests/design-lock.json"
+    lock=json.loads(lock_path.read_text(encoding="utf8"))
+    require(lock["status"]=="NOT APPROVED","Unexpected lock approval state")
+    previous=list(lock["artifacts"])
+    existing={item["path"] for item in previous}
+    added=[{"role":"historical-original",**item} for item in receipt["files"]]
+    receipt_path=dest/"receipt.json"
+    added.append({"role":"historical-import-receipt","path":str(receipt_path.relative_to(root)),"sha256":sha(receipt_path.read_bytes())})
+    require(not any(item["path"] in existing for item in added),"Historical path overlaps frozen assets")
+    lock["artifacts"]=previous+added
+    lock["pending"]=[item for item in lock.get("pending",[]) if item!="Import original historical prototype and three-direction evidence without changing original bytes"]
+    lock["scope_note"]+=" Historical source archives imported by exact bytes; original provisional decisions preserved."
+    lock_path.write_text(json.dumps(lock,indent=2)+"\n",encoding="utf8")
+    print(json.dumps({"status":receipt["status"],"files":len(outputs),"original_checks":23,"historical_cases":12,"total_lock_assets":len(lock["artifacts"]),"formal_lock":"NOT APPROVED"}))
 if __name__=="__main__":
     main(ROOT,Path(sys.argv[1]))
