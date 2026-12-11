@@ -67,6 +67,13 @@ export function diagram(t,{blank=false,interactive=false,theme="light",layout="s
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="'+color.bg+'"/>'+lines+boxes+'</svg>'
 }
+export function workbookRows(t,slots=[],calendar=null,blank=false){
+ const state=resolve(t),slotMap=new Map(slots.map(s=>[s.id,s]));
+ const rows=[["Match","Stage","Round","Participant A","Participant B","Score A","Score B","Status","Court","Start minute","End minute",...(calendar?["Start local","End local","Time zone"]:[])]];
+ for(const m of t.matches){const p=state.get(m.id),s=slotMap.get(m.id);
+ rows.push([m.id,m.stage,m.round,blank?"":label(t,p.a),blank?"":label(t,p.b),blank?"":m.result?.sa??"",blank?"":m.result?.sb??"",blank?"":p.state,s?.court??"",s?.start??"",s?.end??"",...(calendar?[calendarTime(calendar,s?.start),calendarTime(calendar,s?.end),calendar.zone]:[])])}
+ return [{name:"Matches",rows},{name:"Participants",rows:[["ID","Name"],...t.teams.map(q=>[q.id,blank?"":q.name])]}];
+}
 export function csv(t,slots=[],calendar=null){const q=v=>{let s=String(v??"");if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};const state=resolve(t);return [["Match","Stage","Round","Participant A","Participant B","Score A","Score B","Status","Court","Start minute","End minute",...(calendar?["Start local","End local","Event time zone"]:[])],...t.matches.map(m=>{const p=state.get(m.id),slot=slots.find(s=>s.id===m.id);return [m.id,m.stage,m.round,label(t,p.a),label(t,p.b),m.result?.sa,m.result?.sb,p.state==="completed"&&m.result?.kind==="walkover"?"forfeit":p.state,slot?.court,slot?.start,slot?.end,...(calendar?[calendarTime(calendar,slot?.start),calendarTime(calendar,slot?.end),calendar.zone]:[])]})].map(r=>r.map(q).join(",")).join("\r\n")}
 
 /** Tile a generated diagram into paper-sized viewports. Crop only at cell/column boundaries where practical. */
