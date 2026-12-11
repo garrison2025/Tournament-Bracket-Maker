@@ -15,6 +15,9 @@ try{for(let i=0;i<40;i++){try{if((await fetch(base)).ok)break}catch{}await new P
  await page.locator("#board-zoom-in").click();assert.equal(await page.locator("#board-zoom-value").innerText(),"115%");
  assert.equal(await page.locator("#canvas [data-node-id]").count(),nodes);
  await page.locator("#jump-round").selectOption("2");assert.equal(await page.locator("#jump-round").inputValue(),"2");
+ await page.locator("#board-find").click();await page.locator("#board-find-input").fill("M"+(n/2));const result=page.locator("#board-find-results button").filter({hasText:new RegExp("^M"+(n/2)+" ·")}).first();await result.click();
+ assert.equal(await page.locator("#canvas [data-board-highlight='match']").getAttribute("data-node-id"),"M"+(n/2));assert.ok(await page.locator("#canvas [data-board-highlight='edge']").count()>0);
+ 
  await page.locator("#locate-next").click();await page.locator("#score-next").click();await page.locator("#score-content input").nth(0).fill("3");await page.locator("#score-content input").nth(1).fill("1");await page.getByRole("button",{name:"Save result"}).click();assert.match(await page.locator("#summary").innerText(),/1 completed/);
  await page.locator("#locate-next").click();await page.screenshot({path:dest+"/"+format+"-"+n+"-"+width+".png"});assert.deepEqual(errors,[]);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));results.push({format,n,width,nodes,passed:true});
  }finally{await page.close()}

@@ -529,3 +529,27 @@ main[data-active-view]:not([data-active-view=bracket]) #score-next{width:auto}
  .is-home .open-example,.is-home .resume-local{font-size:11px;min-height:40px}
  main[data-mode] .guide{gap:14px}
 }
+
+/* Board interaction: persistent keyboard-focus path and native match finder. */
+@media screen{
+ .canvas svg [data-board-highlight="match"]>rect:first-of-type{stroke:var(--c-accent);stroke-width:3}
+ .canvas svg [data-board-highlight="edge"]{stroke:var(--c-accent);stroke-width:2.8;opacity:1}
+ .canvas[data-theme=dark] svg [data-board-highlight="match"]>rect:first-of-type{stroke:var(--c-dark-ready)}
+ .canvas[data-theme=dark] svg [data-board-highlight="edge"]{stroke:var(--c-dark-ready)}
+ .canvas svg [data-board-highlight="edge"][data-edge-confirmed=true]{stroke:var(--c-success)}
+ .canvas[data-theme=dark] svg [data-board-highlight="edge"][data-edge-confirmed=true]{stroke:var(--c-dark-success)}
+ #board-find{margin-inline-start:auto;min-height:36px;border-radius:7px;color:var(--c-accent);background:var(--c-subtle);border-color:var(--c-line)}
+ #board-find-dialog{width:min(540px,calc(100% - 24px));max-height:min(78vh,680px);overflow:auto;background:var(--c-surface);color:var(--c-ink);border:1px solid var(--c-control);border-radius:15px;padding:18px}
+ #board-find-dialog::backdrop{background:var(--c-overlay)}
+ #board-find-dialog h2{font-size:20px;margin:0}
+ #board-find-dialog label{color:var(--c-secondary)}
+ #board-find-input{min-height:44px}
+ #board-find-status{font-size:12px;color:var(--c-muted)}
+ #board-find-results{display:grid;gap:7px}
+ .board-search-result{display:grid;text-align:left;gap:4px;min-height:48px;padding:10px 12px;white-space:normal;overflow-wrap:anywhere;background:var(--c-subtle);color:var(--c-ink);border:1px solid var(--c-line);border-radius:8px}
+ .board-search-result:hover,.board-search-result:focus-visible{border-color:var(--c-accent);background:var(--c-accent-soft)}
+ .board-search-result span{font-size:12px;color:var(--c-muted)}
+ .score-field{padding:12px 4px}
+ .score-field span{line-height:1.4}
+ .score-field input{font-variant-numeric:tabular-nums}
+}

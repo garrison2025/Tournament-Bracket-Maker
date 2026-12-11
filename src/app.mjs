@@ -333,8 +333,29 @@ function locateMatch(id){
  if(!node)return;
  const a=canvas.getBoundingClientRect(),b=node.getBoundingClientRect();
  canvas.scrollTo({left:Math.max(0,canvas.scrollLeft+b.left-a.left+b.width/2-canvas.clientWidth/2),top:Math.max(0,canvas.scrollTop+b.top-a.top+b.height/2-canvas.clientHeight/2),behavior:reducedMotion.matches?"auto":"smooth"});
- const r=node.querySelector("rect");animateUI(r,[{stroke:P.accent,strokeWidth:"4px"},{stroke:P.accent,strokeWidth:"2px"}],620,"locate");node.focus?.({preventScroll:true});
+ highlightBoardMatch(id);if(!node.hasAttribute("tabindex"))node.setAttribute("tabindex","-1");const r=node.querySelector("rect");const color=canvasTheme==="dark"?P.darkReady:P.accent;animateUI(r,[{stroke:color,strokeWidth:"4px"},{stroke:color,strokeWidth:"2px"}],620,"locate");node.focus?.({preventScroll:true});
 }
+function highlightBoardMatch(id){
+ const svg=$("canvas").querySelector("svg");if(!svg)return;
+ for(const n of svg.querySelectorAll("[data-board-highlight]"))n.removeAttribute("data-board-highlight");
+ if(!id)return;
+ for(const n of svg.querySelectorAll("[data-node-id]"))if(n.dataset.nodeId===id)n.setAttribute("data-board-highlight","match");
+ for(const e of svg.querySelectorAll("[data-edge-from]"))if(e.dataset.edgeFrom===id||e.dataset.edgeTo===id)e.setAttribute("data-board-highlight","edge");
+}
+$("canvas").addEventListener("focusin",e=>highlightBoardMatch(e.target.closest?.("[data-node-id]")?.dataset.nodeId));
+$("canvas").addEventListener("focusout",e=>{if(!e.relatedTarget||!$("canvas").contains(e.relatedTarget))highlightBoardMatch(null)});
+const boardFind=$("board-find-dialog"),boardQuery=$("board-find-input");let boardFindReturn=null;
+function renderBoardSearch(){
+ const query=boardQuery.value.trim().toLowerCase(),st=resolve(t),results=$("board-find-results");results.replaceChildren();
+ const matches=query?t.matches.filter(m=>{const p=st.get(m.id);return [m.id,label(t,p.a),label(t,p.b)].some(v=>v.toLowerCase().includes(query))}):t.matches.filter(m=>st.get(m.id)?.state==="ready");
+ $("board-find-status").textContent=matches.length?(matches.length>24?"Showing first 24 of "+matches.length:matches.length+" matches")+(query?"":" ready to score"):"No matching matches. Try a participant name or match ID.";
+ for(const m of matches.slice(0,24)){const p=st.get(m.id),button=el("button",undefined,"board-search-result");button.type="button";button.append(el("strong",m.id+" · "+label(t,p.a)+" vs "+label(t,p.b)),el("span",roundTitle(m)+" · "+p.state));button.onclick=()=>{boardFindReturn=null;boardFind.close();locateMatch(m.id)};results.append(button)}
+}
+function openBoardSearch(){boardFindReturn=document.activeElement;$("view-options").open=false;boardQuery.value="";renderBoardSearch();boardFind.showModal();boardQuery.focus()}
+$("board-find").onclick=$("board-find-tools").onclick=openBoardSearch;
+boardQuery.oninput=renderBoardSearch;
+$("board-find-close").onclick=()=>boardFind.close();
+boardFind.addEventListener("close",()=>{if(boardFindReturn?.getClientRects().length)boardFindReturn.focus({preventScroll:true});else if(boardFindReturn)$("board-find").focus({preventScroll:true});boardFindReturn=null});
 function renderRoundNav(svg){
  const nav=$("round-nav"),select=$("jump-round"),prior=select.value;nav.replaceChildren();select.replaceChildren(new Option("Choose a round",""));
  const headings=[...svg.querySelectorAll("[data-round-x]")],targets=[];
