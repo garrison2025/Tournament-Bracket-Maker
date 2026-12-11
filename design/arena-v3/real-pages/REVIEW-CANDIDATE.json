@@ -113,5 +113,29 @@
     "local_isolation_browsers": 3,
     "offline_chromium": true,
     "scope": "disposable native build only; not production"
+  },
+  "native_regression": {
+    "status": "PASS",
+    "run": 48751550445,
+    "artifact": 16503941810,
+    "archive_sha256": "4e649f769cb05bf33e0b36ea43e7734bbe601a070b58216fb86ba1e9badecf7f",
+    "suites": 19,
+    "route_checks": 114,
+    "responsive_visual_checks": 298,
+    "axe_scans": 24,
+    "axe_violations": 0
+  },
+  "native_pdf_performance": {
+    "status": "PASS",
+    "run": 48751992657,
+    "artifact": 16503996331,
+    "archive_sha256": "20303563864b10b1ca996838a8941436de2956fe1141d8ead1b17e3e5cbc99d2",
+    "pdf_cases": 6,
+    "performance_cases": 18,
+    "mobile_worst_median_lcp_ms": 1620,
+    "desktop_worst_median_lcp_ms": 296,
+    "max_cls": 0.03962041824944603,
+    "max_median_score_paint_proxy_ms": 67.2,
+    "scope": "synthetic local native build; not production CWV or physical printer"
   }
 }

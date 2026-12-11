@@ -1,0 +1,37 @@
+name: Freeze Arena native review evidence
+on:
+  push:
+    branches: ['design/arena-match-control-v3']
+    paths:
+      - 'tools/freeze_arena_native_review.py'
+      - '.github/workflows/freeze-arena-native-review.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  freeze:
+    if: github.ref == 'refs/heads/design/arena-match-control-v3'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: arena-native-rehearsal
+          run-id: 48751550445
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/arena-native-regression
+      - uses: actions/download-artifact@v4
+        with:
+          name: arena-native-pdf-performance
+          run-id: 48751992657
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/arena-native-pdf
+      - run: python tools/freeze_arena_native_review.py "${{ runner.temp }}/arena-native-regression" "${{ runner.temp }}/arena-native-pdf"
+      - run: |
+          git add -f -- design/arena-v3/real-pages/frozen-review/
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Freeze verified native Arena reports and owner-approved source"
+          git push origin HEAD:refs/heads/design/arena-match-control-v3
