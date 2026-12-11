@@ -1,6 +1,6 @@
 import {chromium} from "playwright";import assert from "node:assert/strict";import {spawn} from "node:child_process";
 const server=spawn("python3",["-m","http.server","4186","--directory","dist"],{stdio:"ignore"}),base="http://127.0.0.1:4186";let browser;
-const view=(page,name)=>page.locator('[data-view="'+name+'"]').click();
+const view=async(page,name)=>{await page.locator('[data-view="'+name+'"]').click();if(name==="standings"){const panel=page.locator("#participant-management");if(!(await panel.evaluate(x=>x.open)))await panel.locator(":scope > summary").click();}};
 async function create(page,route,n){await page.goto(base+route);await page.locator("#wizard-names").fill(Array.from({length:n},(_,i)=>"Team "+(i+1)).join("\n"));for(let i=0;i<4;i++)await page.locator("#wizard-next").click();await page.locator("#score-next").waitFor();}
 async function score(page){await page.locator("#score-next").click();await page.locator("#score-content input").nth(0).fill("3");await page.locator("#score-content input").nth(1).fill("0");await page.getByRole("button",{name:"Save result",exact:true}).click();}
 async function saveReload(page){await page.locator("#autosave").check();await page.waitForFunction(()=>document.querySelector("#project-state").dataset.state==="saved");await page.reload();await page.waitForFunction(()=>document.querySelector("#status").textContent.includes("restored"));}
