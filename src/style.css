@@ -436,3 +436,25 @@ main[data-active-view]:not([data-active-view=bracket]) #score-next{width:auto}
  main.editor-open .board-navigation{padding-block:2px;margin-bottom:8px}
  main.editor-open .diagram-controls{padding-block:4px}
 }
+
+/* Shared content rail: landing, editor, guide and related tools must align.
+   Keep print and presentation layouts independent. */
+@media screen{
+ main[data-mode]{--page-rail:1320px;--page-gutter:24px}
+ main[data-mode] .landing{padding-inline:var(--page-gutter)}
+ main[data-mode] .landing-inner{width:100%;max-width:var(--page-rail);margin-inline:auto}
+ main[data-mode] .workspace,
+ main[data-mode] .guide,
+ main[data-mode] .related{
+  width:min(var(--page-rail),calc(100% - var(--page-gutter) - var(--page-gutter)));
+  max-width:none;margin-inline:auto;
+ }
+ main[data-mode] .workspace{padding-inline:0}
+ .presentation main[data-mode] .workspace{width:100%;max-width:none}
+}
+@media screen and (max-width:1050px){
+ main[data-mode]{--page-gutter:18px}
+}
+@media screen and (max-width:700px){
+ main[data-mode]{--page-gutter:12px}
+}

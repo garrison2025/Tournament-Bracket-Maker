@@ -9,7 +9,7 @@ try{
   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});try{
    for(const route of routes){const errors=[];const handler=e=>errors.push(e.message);page.on("pageerror",handler);
    try{const response=await page.goto(base+route.path);assert.equal(response.status(),200);await page.locator("#plan-metrics strong").first().waitFor();const evidence=await page.evaluate(()=>({h1:document.querySelector("h1").textContent,overflow:document.documentElement.scrollWidth>innerWidth+2,duplicates:[...document.querySelectorAll("[id]")].map(e=>e.id).filter((id,i,all)=>all.indexOf(id)!==i),primary:!!document.querySelector("#explorer-start,#wizard-next"),skip:!!document.querySelector("#main-content")}));
-    assert.ok(!evidence.overflow&&!evidence.duplicates.length&&evidence.primary&&evidence.skip);assert.deepEqual(errors,[]);results.push({path:route.path,width,pass:true,...evidence});
+    const rails=await page.evaluate(()=>[".landing-inner",".guide",".related"].map(sel=>{const r=document.querySelector(sel).getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}}));assert.ok(rails.every(r=>Math.abs(r.left-rails[0].left)<=1&&Math.abs(r.right-rails[0].right)<=1),"Content rail mismatch: "+JSON.stringify(rails));assert.ok(!evidence.overflow&&!evidence.duplicates.length&&evidence.primary&&evidence.skip);assert.deepEqual(errors,[]);results.push({path:route.path,width,pass:true,...evidence});
    }catch(e){results.push({path:route.path,width,pass:false,error:e.message});}finally{page.off("pageerror",handler)}
    }
    for(const path of ["/","/single-elimination/8-team/","/round-robin/"]){
