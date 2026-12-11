@@ -458,3 +458,74 @@ main[data-active-view]:not([data-active-view=bracket]) #score-next{width:auto}
 @media screen and (max-width:700px){
  main[data-mode]{--page-gutter:12px}
 }
+
+/* Aurora refinement: full-width fixture rows, legible choices and a continuous reading rail. */
+@media screen{
+ main[data-mode] .plan-diagram.fixture-preview{
+  display:block;align-self:stretch;width:100%;min-width:0;
+  height:auto;min-height:0;max-height:none;flex:1 1 auto;
+  padding:16px;background:var(--c-canvas);
+ }
+ .fixture-preview .fixture-heading{padding:0 0 12px;align-items:center}
+ .fixture-preview .fixture-heading strong{font-size:15px}
+ .fixture-preview .fixture-heading span{color:var(--c-muted)}
+ .fixture-preview .fixture-row{
+  width:100%;min-width:0;min-height:52px;
+  grid-template-columns:minmax(44px,.55fr) minmax(0,1fr) 28px minmax(0,1fr);
+  gap:10px;margin-top:8px;padding:10px 12px;border:1px solid var(--c-line);
+  border-radius:9px;background:var(--c-subtle);
+ }
+ .fixture-preview .fixture-row strong{font-size:14px;font-weight:700}
+ .fixture-preview .fixture-row strong:last-child{text-align:right}
+ .fixture-preview .fixture-vs{text-align:center;font-weight:700}
+ .fixture-preview .fixture-stage{overflow-wrap:anywhere}
+ .fixture-preview .fixture-more{padding:0 2px;margin:12px 0 0;color:var(--c-muted)}
+ .format-choices button[aria-pressed=true]{position:relative;box-shadow:inset 3px 0 var(--c-accent)}
+ .format-choices button[aria-pressed=true] .choice-arrow{
+  display:block;visibility:visible;position:absolute;right:7px;top:5px;
+  font-size:11px;color:var(--c-accent);line-height:1
+ }
+ .format-choices button[aria-pressed=true] strong{padding-right:12px}
+ .format-choices .format-matches{font-variant-numeric:tabular-nums}
+ .is-home .open-example,.is-home .resume-local{
+  display:inline-flex;align-items:center;justify-content:center;width:49%;
+  min-height:36px;border:1px solid var(--c-line);border-radius:8px;
+  margin-top:8px;background:var(--c-subtle);color:var(--c-secondary);
+ }
+ .is-home .open-example:hover,.is-home .resume-local:hover{
+  border-color:var(--c-accent);background:var(--c-accent-soft)
+ }
+ main[data-mode] .guide{grid-template-columns:minmax(0,1fr);gap:20px;padding:clamp(16px,2.3vw,32px)}
+ main[data-mode] .guide>.fact{
+  display:flex;align-items:center;gap:12px;padding:9px 14px;justify-self:start;
+  max-width:100%;border-radius:9px;
+ }
+ main[data-mode] .guide>.fact strong{font-size:27px;line-height:1.2}
+ main[data-mode] .guide>.fact span{font-size:12px}
+ main[data-mode] .guide h2{font-size:clamp(18px,1.8vw,23px);line-height:1.3;letter-spacing:-.3px}
+ main[data-mode] .guide h3{font-size:15px;line-height:1.45}
+ main[data-mode] .guide p{font-size:14px;line-height:1.7;max-width:95ch}
+ main[data-mode] .guide .example-figure{padding:16px;border-radius:10px}
+ main[data-mode] .guide .example-figure img{max-width:min(100%,920px)}
+ main[data-mode] .related{padding:clamp(16px,2vw,28px)}
+ main[data-mode] .related .links{gap:10px}
+ main[data-mode] .related .links a{min-height:48px;align-items:center;padding:12px 14px;border-radius:9px;background:var(--c-subtle);color:var(--c-secondary)}
+ main[data-mode] .related .links a:hover{border-color:var(--c-accent);color:var(--c-accent);background:var(--c-accent-soft)}
+}
+@media screen and (min-width:1051px){
+ .is-home .format-choices{gap:9px}
+ .is-home .format-choices button{min-height:88px;padding:10px}
+ .is-home .format-choices button[aria-pressed=true]{padding:9px}
+ .is-home .format-choices strong{font-size:13px}
+ .is-home .format-choices small{font-size:12px;line-height:1.3}
+ .is-home .format-choices .format-matches{font-size:12px}
+ .is-home .explorer-head p{font-size:13px;line-height:1.5}
+}
+@media screen and (max-width:700px){
+ main[data-mode] .plan-diagram.fixture-preview{padding:10px}
+ .fixture-preview .fixture-row{min-height:46px;gap:6px;padding:8px;grid-template-columns:minmax(36px,.5fr) minmax(0,1fr) 20px minmax(0,1fr)}
+ .fixture-preview .fixture-row strong{font-size:12px}
+ .fixture-preview .fixture-heading strong{font-size:13px}
+ .is-home .open-example,.is-home .resume-local{font-size:11px;min-height:40px}
+ main[data-mode] .guide{gap:14px}
+}
