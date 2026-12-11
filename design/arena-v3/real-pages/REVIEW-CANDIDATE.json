@@ -24,8 +24,8 @@
     },
     "original_quality": {
       "run": 48745801214,
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     }
   },
   "archives": [
@@ -83,5 +83,12 @@
     "Independent final visual review",
     "Native release build, offline integrity, production SEO/deployment checks"
   ],
-  "deployment_allowed": false
+  "deployment_allowed": false,
+  "offline_review_packet": {
+    "sha256": "2fe5f5615574b89647424c58462627b2c5d52fa094d72d1d2ec8f7cf32e2ec57",
+    "bytes": 37802560,
+    "original_lock_artifacts_verified": 23,
+    "archive_count": 4,
+    "location": "Conversation attachment arena-release-review-packet.zip; original archive bytes retained; NOT APPROVED"
+  }
 }
