@@ -1,0 +1,447 @@
+{
+  "scope": "same-roster same-score actual isolated build; automated a11y; local timings not production performance",
+  "roster": [
+    "Northstar",
+    "Ironwood",
+    "Coastal FC",
+    "Red Hawks",
+    "Blue Harbor",
+    "Summit Club",
+    "River City",
+    "Westfield"
+  ],
+  "results": [
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "dark",
+      "motion": "reduce",
+      "name": "chromium-390-dark-reduce",
+      "pass": true,
+      "localNavigationMs": 117,
+      "scoreAccessibility": {
+        "passes": 17,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 1370
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "dark",
+      "motion": "no-preference",
+      "name": "chromium-390-dark-no-preference",
+      "pass": true,
+      "localNavigationMs": 80,
+      "scoreAccessibility": {
+        "passes": 17,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 2113
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "light",
+      "motion": "reduce",
+      "name": "chromium-390-light-reduce",
+      "pass": true,
+      "localNavigationMs": 87,
+      "scoreAccessibility": {
+        "passes": 17,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 1379
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "light",
+      "motion": "no-preference",
+      "name": "chromium-390-light-no-preference",
+      "pass": true,
+      "localNavigationMs": 85,
+      "scoreAccessibility": {
+        "passes": 17,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 2410
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "dark",
+      "motion": "reduce",
+      "name": "chromium-1440-dark-reduce",
+      "pass": true,
+      "localNavigationMs": 83,
+      "scoreAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 1582
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "dark",
+      "motion": "no-preference",
+      "name": "chromium-1440-dark-no-preference",
+      "pass": true,
+      "localNavigationMs": 83,
+      "scoreAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 2396
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "light",
+      "motion": "reduce",
+      "name": "chromium-1440-light-reduce",
+      "pass": true,
+      "localNavigationMs": 83,
+      "scoreAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 1664
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "light",
+      "motion": "no-preference",
+      "name": "chromium-1440-light-no-preference",
+      "pass": true,
+      "localNavigationMs": 85,
+      "scoreAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 2671
+    },
+    {
+      "engine": "firefox",
+      "width": 390,
+      "theme": "dark",
+      "motion": "reduce",
+      "name": "firefox-390-dark-reduce",
+      "pass": true,
+      "localNavigationMs": 190,
+      "scoreAccessibility": {
+        "passes": 17,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 1888
+    },
+    {
+      "engine": "firefox",
+      "width": 390,
+      "theme": "dark",
+      "motion": "no-preference",
+      "name": "firefox-390-dark-no-preference",
+      "pass": true,
+      "localNavigationMs": 102,
+      "scoreAccessibility": {
+        "passes": 17,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 2352
+    },
+    {
+      "engine": "firefox",
+      "width": 390,
+      "theme": "light",
+      "motion": "reduce",
+      "name": "firefox-390-light-reduce",
+      "pass": true,
+      "localNavigationMs": 109,
+      "scoreAccessibility": {
+        "passes": 17,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 1825
+    },
+    {
+      "engine": "firefox",
+      "width": 390,
+      "theme": "light",
+      "motion": "no-preference",
+      "name": "firefox-390-light-no-preference",
+      "pass": true,
+      "localNavigationMs": 105,
+      "scoreAccessibility": {
+        "passes": 17,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 2807
+    },
+    {
+      "engine": "firefox",
+      "width": 1440,
+      "theme": "dark",
+      "motion": "reduce",
+      "name": "firefox-1440-dark-reduce",
+      "pass": true,
+      "localNavigationMs": 141,
+      "scoreAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 2192
+    },
+    {
+      "engine": "firefox",
+      "width": 1440,
+      "theme": "dark",
+      "motion": "no-preference",
+      "name": "firefox-1440-dark-no-preference",
+      "pass": true,
+      "localNavigationMs": 110,
+      "scoreAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 2703
+    },
+    {
+      "engine": "firefox",
+      "width": 1440,
+      "theme": "light",
+      "motion": "reduce",
+      "name": "firefox-1440-light-reduce",
+      "pass": true,
+      "localNavigationMs": 124,
+      "scoreAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 2103
+    },
+    {
+      "engine": "firefox",
+      "width": 1440,
+      "theme": "light",
+      "motion": "no-preference",
+      "name": "firefox-1440-light-no-preference",
+      "pass": true,
+      "localNavigationMs": 112,
+      "scoreAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 3179
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "dark",
+      "motion": "reduce",
+      "name": "webkit-390-dark-reduce",
+      "pass": true,
+      "localNavigationMs": 354,
+      "scoreAccessibility": {
+        "passes": 17,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 4205
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "dark",
+      "motion": "no-preference",
+      "name": "webkit-390-dark-no-preference",
+      "pass": true,
+      "localNavigationMs": 335,
+      "scoreAccessibility": {
+        "passes": 17,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 3007
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "light",
+      "motion": "reduce",
+      "name": "webkit-390-light-reduce",
+      "pass": true,
+      "localNavigationMs": 331,
+      "scoreAccessibility": {
+        "passes": 17,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 2265
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "light",
+      "motion": "no-preference",
+      "name": "webkit-390-light-no-preference",
+      "pass": true,
+      "localNavigationMs": 329,
+      "scoreAccessibility": {
+        "passes": 17,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 3209
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "dark",
+      "motion": "reduce",
+      "name": "webkit-1440-dark-reduce",
+      "pass": true,
+      "localNavigationMs": 354,
+      "scoreAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 2859
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "dark",
+      "motion": "no-preference",
+      "name": "webkit-1440-dark-no-preference",
+      "pass": true,
+      "localNavigationMs": 337,
+      "scoreAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 3421
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "light",
+      "motion": "reduce",
+      "name": "webkit-1440-light-reduce",
+      "pass": true,
+      "localNavigationMs": 331,
+      "scoreAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 2823
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "light",
+      "motion": "no-preference",
+      "name": "webkit-1440-light-no-preference",
+      "pass": true,
+      "localNavigationMs": 361,
+      "scoreAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "workspaceAccessibility": {
+        "passes": 30,
+        "violations": []
+      },
+      "localTaskMs": 4064
+    }
+  ]
+}
