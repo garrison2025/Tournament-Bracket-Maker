@@ -10,7 +10,7 @@ import {formatPlan} from "./format-plan.mjs";
 import {palette as P} from "./theme.mjs";
 import {parseCalendar,calendarTime,calendarKey} from "./calendar.mjs";
 const $=id=>document.getElementById(id), root=document.querySelector("main"), mode=$("mode"), count=$("count"), names=$("names"), cycles=$("cycles");
-let t,undo=[],redo=[],view="bracket",zoom=1,selectedMatch=null,canvasTheme="light",mobileDiagram=false,roundKey="",slots=[],locks=[],revision=0,saveTimer=0,saveBusy=false,projectLoading=false,savePending=false,dirty=false;
+let t,undo=[],redo=[],view="bracket",zoom=1,selectedMatch=null,canvasTheme="dark",mobileDiagram=false,roundKey="",slots=[],locks=[],revision=0,saveTimer=0,saveBusy=false,projectLoading=false,savePending=false,dirty=false;
 const pageSize=24;
 let matchPage=0, editVersion=0,eventHistory=[],pendingDraw=null;let scheduleFilter={team:"",court:"",round:""};
 const scheduleFields=["courts","duration","rest","referees","schedule-limit","blackouts","event-zone","event-windows","participant-unavailable","court-travel"];
@@ -89,6 +89,7 @@ function render(){if(!t)return;const st=resolve(t),played=t.matches.filter(m=>st
  $("draw-info").hidden=!t.draw;$("draw-info").textContent=t.draw?"Draw seed "+t.draw.seed+" · "+t.draw.version+" · original order preserved in local JSON backup":"";
  $("result-title").textContent=t.name||[...mode.options].find(o=>o.value===t.mode)?.text||"Tournament";const champion=t.reset?st.get(t.reset)?.winner:t.final?st.get(t.final)?.winner:null;
  $("summary").textContent=t.teams.length+" teams · "+played+" completed · "+ready+" ready"+(t.teams.some(x=>x.withdrawn||x.stageWithdrawn)?" · "+t.teams.filter(x=>x.withdrawn||x.stageWithdrawn).length+" withdrawn":"")+(champion?" · Champion: "+label(t,champion):"")+(t.thirdPlace&&st.get(t.thirdPlace)?.winner?" · Third place: "+label(t,st.get(t.thirdPlace).winner):"");
+ root.dataset.activeView=view;$("aurora-event-meta").textContent=([ ...mode.options].find(o=>o.value===t.mode)?.text||t.mode)+" · "+t.teams.length+" participants";$("aurora-overview").hidden=view!=="bracket";
  const total=t.matches.filter(m=>!["bye","not needed","canceled","conditional","walkover","void"].includes(st.get(m.id).state)).length;$("metric-teams").textContent=t.teams.length;$("metric-ready").textContent=ready;$("metric-played").textContent=played;$("match-progress").max=Math.max(1,total);$("match-progress").value=played;$("progress-label").textContent=played+" / "+total;$("zoom-label").textContent=Math.round(zoom*100)+"%";$("board-zoom-value").textContent=$("zoom-label").textContent;
  updateCommand(st,played,ready,champion);$("undo").disabled=!undo.length;$("redo").disabled=!redo.length;$("next-round").hidden=t.mode!=="swiss-system";$("advance-groups").hidden=!t.groups||!!t.groupLocked;$("stage-next").hidden=$("next-round").hidden;$("stage-advance").hidden=$("advance-groups").hidden;
  $("diagram-controls").hidden=view!=="bracket";$("canvas").hidden=view!=="bracket";$("round-sheet").hidden=view!=="bracket";$("mobile-board-controls").hidden=view!=="bracket";$("canvas-caption").hidden=view!=="bracket";$("round-nav").hidden=view!=="bracket";$("match-list").hidden=view!=="matches";$("standings").hidden=view!=="standings";$("schedule").hidden=view!=="schedule";
@@ -191,6 +192,25 @@ function renderStandings(st){
  const rules=el("details",undefined,"standings-group ranking-help");rules.append(el("summary","How ranks and tie-breaks work"),el("p","Points are compared first. Head-to-head uses completed results within the tied subgroup only when all pairs have played equally often; otherwise skipped. Buchholz (Swiss only) uses current points of completed non-forfeit opponents, excluding byes and unfinished matches. Unresolved ties share rank."));
  host.append(rules,management,historyPanel);
 }
+function auroraInitials(name){return Array.from(String(name).trim()).filter(x=>!/\s/u.test(x)).slice(0,2).join("").toUpperCase()||"–";}
+function renderAuroraOverview(st,played,ready,champion){
+ const host=$("aurora-overview");host.replaceChildren();
+ const pool=["round-robin","league-schedule","swiss-system","group-stage","3-game-guarantee"].includes(t.mode);
+ const head=el("div",undefined,"aurora-panel-title");head.append(el("span",pool?"▥":"✦"),el("strong",pool?"Standings snapshot":"Tournament overview"));host.append(head);
+ const note=el("p",pool?"Current ranks · based on recorded results":"Actual match status · local event","aurora-overview-note");host.append(note);
+ if(pool){
+  const stage=t.matches.find(m=>m.stage.startsWith("Group "))?.stage;
+  const rows=standings(t,stage).filter(r=>!r.withdrawn).slice(0,4);
+  if(stage)note.textContent=stage+" · current ranks";
+  const table=el("table",undefined,"aurora-mini-table"),th=el("thead"),tr=el("tr");for(const name of ["#","Participant","W","Pts"])tr.append(el("th",name));th.append(tr);table.append(th);const tb=el("tbody");for(const r of rows){const row=el("tr");row.append(el("td",String(r.rank??"–")),el("td",r.name),el("td",String(r.wins)),el("td",String(r.points)));tb.append(row);}table.append(tb);host.append(table);
+  const btn=el("button","View standings →","aurora-secondary");btn.type="button";btn.onclick=()=>setView("standings");host.append(btn);
+ }else{
+  const stats=el("div",undefined,"aurora-mini-stats");for(const [n,l] of [[played,"Completed"],[ready,"Ready"]]){const cell=el("div");cell.append(el("strong",String(n)),el("span",l));stats.append(cell);}host.append(stats);
+  if(champion){const winner=el("div",undefined,"aurora-champion");winner.append(el("span","CHAMPION"),el("strong",label(t,champion)));host.append(winner);}
+  else{const completed=t.matches.filter(m=>st.get(m.id)?.state==="completed"),byId=new Map(completed.map(m=>[m.id,m])),ordered=[];for(const event of [...eventHistory].reverse()){if(event.kind==="generate")break;if(!["result","forfeit"].includes(event.kind))continue;const id=event.ids[0],match=byId.get(id);if(match){ordered.push(match);byId.delete(id);}if(ordered.length===3)break;}const recent=ordered.length?ordered:completed.slice(-3).reverse();host.append(el("h4",ordered.length?"Recent recorded results":recent.length?"Completed matches":"Awaiting first result"));for(const m of recent){const p=st.get(m.id),row=el("div",undefined,"aurora-recent");row.append(el("span",label(t,p.a)+" vs "+label(t,p.b)),el("strong",m.result?.sa!=null&&m.result?.sb!=null?m.result.sa+" : "+m.result.sb:"Final"));host.append(row);}if(!recent.length)host.append(el("p","Record a match to see the results here.","aurora-overview-note"));}
+  const btn=el("button","View all matches →","aurora-secondary");btn.type="button";btn.onclick=()=>setView("matches");host.append(btn);
+ }
+}
 function updateCommand(st,played,ready,champion){
  const next=t.matches.find(m=>st.get(m.id)?.state==="ready"),bar=$("match-command"),btn=$("score-next");
  bar.dataset.state=next?"ready":champion?"champion":"waiting";
@@ -198,6 +218,8 @@ function updateCommand(st,played,ready,champion){
  if(champion&&!next){$("command-match").textContent=label(t,champion);$("command-detail").textContent="Tournament complete";}
  else if(next){const p=st.get(next.id);$("command-match").textContent=label(t,p.a)+" vs "+label(t,p.b);$("command-detail").textContent=next.id+" · "+roundTitle(next)+" · "+ready+" ready";}
  else{$("command-match").textContent="No matches ready";$("command-detail").textContent=t.mode==="swiss-system"?"Generate the next round when the current round is complete.":t.groups&&!t.groupLocked?"Advance groups when results are complete.":played+" matches completed";}
+ const duel=$("aurora-duel");duel.replaceChildren();duel.hidden=!next;if(next){const p=st.get(next.id);for(const [i,id] of [p.a,p.b].entries()){if(i)duel.append(el("span","VS","aurora-vs"));const name=label(t,id),team=el("div",undefined,"aurora-team");team.append(el("span",auroraInitials(name),"aurora-avatar"),el("strong",name));duel.append(team);}}
+ renderAuroraOverview(st,played,ready,champion);
  btn.disabled=!next;$("locate-next").disabled=btn.disabled;$("locate-next").onclick=()=>{if(next)locateMatch(next.id)};btn.onclick=()=>{if(!next)return;const current=resolve(t).get(next.id);if(current?.state!=="ready")return;if(view!=="bracket")setView("bracket");if(window.innerWidth<=700&&!mobileDiagram){roundKey=next.stage+"/"+next.round;renderRoundSheet(resolve(t))}openMatch(next.id)};
 }
 function sync(){pendingDraw=null;syncQuick();mode.value=t.mode;count.value=t.teams.length;cycles.value=t.options.cycles||1;$("best-of").value=t.options.bestOf||1;$("third-place").checked=t.options.thirdPlace===true;$("points-win").value=t.options.win;$("points-draw").value=t.options.draw;$("points-loss").value=t.options.loss;$("tie-rules").value=tieBreakRules(t.mode,t.options.tieBreaks).join(", ");$("rounds").value=t.options.rounds||3;$("groups").value=t.options.groups||2;$("group-assignment").value=t.options.groupAssignment?.join(", ")||"";names.value=t.teams.map(x=>x.name).join("\n");syncFields()}
@@ -351,6 +373,8 @@ $("quick-generate").onclick=()=>{
 };
 
 $("setup-dialog").addEventListener("close",()=>$("toggle-settings").setAttribute("aria-expanded","false"));
+function setAppearance(light){document.documentElement.dataset.uiTheme=light?"light":"dark";$("ui-theme").textContent=light?"Dark appearance":"Light appearance";$("ui-theme").setAttribute("aria-pressed",String(!light));try{localStorage.setItem("bracketlab-ui-theme",light?"light":"dark")}catch{}}
+let storedLight=false;try{storedLight=localStorage.getItem("bracketlab-ui-theme")==="light"}catch{}setAppearance(storedLight);$("ui-theme").onclick=()=>{setAppearance(document.documentElement.dataset.uiTheme!=="light");$("view-options").open=false};
 $("theme-toggle").onclick=()=>{canvasTheme=canvasTheme==="dark"?"light":"dark";$("theme-toggle").textContent=canvasTheme==="dark"?"Light canvas":"Dark canvas";$("theme-toggle").setAttribute("aria-pressed",String(canvasTheme==="dark"));$("canvas").dataset.theme=canvasTheme;render();$("view-options").open=false};
 count.addEventListener("change",()=>{const lines=names.value.split(/\r?\n/).filter(s=>s.trim());if(lines.every((s,i)=>s==="Team "+(i+1)))try{fill()}catch(e){err(e.message)}});
 requestAnimationFrame(()=>{if(window.innerWidth>=1000)fitCanvas()});
@@ -624,7 +648,7 @@ function showPlan(format,roster,options={}){
  panel.classList.toggle("fixture-preview",!knockout);$("preview-toolbar").hidden=!knockout;if(!previousPlan||planChanged)setPreviewZoom(false);
  if(knockout){
   const sampleNames=roster.slice(0,8),sample=createTournament(sampleNames,format,options);
-  panel.innerHTML=diagram(sample,{interactive:true,theme:"light",layout:"preview"});
+  panel.innerHTML=diagram(sample,{interactive:true,theme:"dark",layout:"preview"});
   const svg=panel.querySelector("svg");svg.setAttribute("role","img");svg.setAttribute("aria-label","Illustrative "+sampleNames.length+"-participant "+title+" diagram");svg.querySelectorAll("[data-match]").forEach(g=>{for(const key of ["data-match","tabindex","role","aria-label"])g.removeAttribute(key)});
   const w=Number(svg.getAttribute("width")),h=Number(svg.getAttribute("height"));svg.style.setProperty("--diagram-width",w+"px");svg.style.setProperty("--diagram-height",h+"px");
   if(roster.length>8)$("plan-note").textContent+=" Diagram illustrates 8 entrants; figures use all "+roster.length+".";
