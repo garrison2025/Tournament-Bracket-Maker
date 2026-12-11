@@ -413,3 +413,26 @@ main[data-active-view]:not([data-active-view=bracket]) #score-next{width:auto}
  .sheet-match{padding:10px}
 }
 @media print{.aurora-inspector,.aurora-event-icon,.aurora-kicker,.aurora-event-meta{display:none!important}.aurora-work-area,.aurora-board{display:block;background:white;border:0;overflow:visible}}
+
+/* Keep the score and scheduling controls legible in every interactive state. */
+@media screen{
+ .schedule-actions #make-schedule:hover:not(:disabled),
+ .schedule-actions #make-schedule:focus-visible{
+  background:linear-gradient(112deg,#075e73,#2948b3 48%,#6029b4);
+  color:#fff;border-color:#b9a7ef;
+ }
+}
+@media screen and (min-width:1051px){
+ main.editor-open{padding-top:8px}
+ main.editor-open .workspace{margin-top:4px}
+ main.editor-open .editor-heading{padding-block:5px}
+ main.editor-open .editor-reconfigure>summary{padding-block:5px}
+ main.editor-open .result-head{padding:9px 14px;gap:8px}
+ main.editor-open .aurora-event-icon{width:44px;height:44px}
+ main.editor-open .aurora-event-icon svg{width:28px;height:28px}
+ main.editor-open .result-head h2{font-size:23px;line-height:1.2}
+ main.editor-open .aurora-event-meta{margin-top:2px}
+ main.editor-open .metrics{padding-block:6px;margin-bottom:8px}
+ main.editor-open .board-navigation{padding-block:2px;margin-bottom:8px}
+ main.editor-open .diagram-controls{padding-block:4px}
+}
