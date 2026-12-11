@@ -18,3 +18,20 @@ Scope: V1.4 sections 17–25 and 27–28; 57 planned SEO routes, 23 merged candi
 ## Additional scope decisions
 
 No cloud collaboration/live scoring, paid APIs, public roster directory, wildcard ranking without an approved normalization contract, or unverified fillable PDFs. Current only local application data. Unresolved results are explicitly shared ranks; default pairings are not federation-certified. Working branch combined commit 515cabb is not a release until all latest CI passes. The final evidence register is a gap analysis, not a signed owner approval or a declaration of commercial GO.
+
+## Evidence update — 2026-12-11
+
+The table above is the initial gap register. The following newer evidence supersedes its completed/pending labels, but not its explicit scope limitations.
+
+| Gate | Latest confirmed evidence | Remaining verification |
+|---|---|---|
+| T01/T03 | 3GG structural proof for 61 sizes and 288 placement permutations/outcomes, explicit tie order and withdrawal/forfeit unit checks passed on cb8745f, run 48685417247 test job 149646758463 | Combined browser/print CI and merge of PR22; Swiss pairing limits and fairness are not federation certification |
+| T02/T04 | Schedule retention merged and subsequent full main CI passed; group correction confirmed | Undo/redo schedule invalidation remains conservative; advanced fairness optimization and actual start-time tracking not complete |
+| T05 | Storage-denial and quota-like fault injection passed run 48678891781; local revision and JSON recovery covered | Physical storage exhaustion/power failure not verified; import version retention scope remains limited |
+| T06 | Local split-origin browser tests and fragment tests passed; preview 252/252 exact HTTP checks at 498ffb2 run 48684665580 | Separate production HTTPS origins, actual third-party script isolation against stored scores and names, and approved contact remain mandatory |
+| T07 | Six PDF scenarios passed 48684665707; prior export checks passed | Current final source version rerun; actual physical printer and independent visual content audit not complete |
+| T08 | 18/18 browser/viewport flows and complete standings regression passed 48684755969 and 48684747392; PR21 merged f60492c | Main/deployment recheck; representative screenshot review does not replace physical devices and independent reviewer |
+| T09 | 57 route-specific guide checks passed 48680250222; 689 rows reconciled, 9 count presets and conditional group workflows passed 48682316158 | Actual SERP intent/secondary keyword semantic adequacy, owner-approved index manifest, canonical/sitemap and redirects remain unapproved |
+| T10 | Preview main 498ffb2 HTTP 252/252 | Newer main f60492c deployment/CI pending at time of register update; no selected production domain or public contact, no production dual-origin verification or index authorization |
+
+No production launch or commercial GO approval. Current preview and all application pages must remain noindex. 3GG test branch adds no new public routes; documentation and source copy changes require combined CI before merge.
