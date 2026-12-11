@@ -46,6 +46,10 @@ try{
  await p.screenshot({path:dest+"/"+name+"-round-or-board.png",animations:"disabled"});
  await p.locator("#score-next").click();assert.deepEqual(await p.locator("#score-content .score-field span").allTextContents(),["Ironwood","River City"]);
  assert.match(await p.locator("#score-context").innerText(),/M3/);
+ const selected=p.locator(width===390?'#round-sheet [data-node-id="M3"]':'#canvas [data-node-id="M3"]');
+ assert.equal(await selected.getAttribute("data-arena-selected"),"true");
+ if(width===390){const height=await selected.evaluate(e=>e.getBoundingClientRect().height);assert.ok(height<=140,"Round card too tall: "+height);}
+
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  await p.screenshot({path:dest+"/"+name+"-score.png",animations:"disabled"});
  result.scoreAccessibility=await scan(p);

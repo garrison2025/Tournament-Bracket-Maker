@@ -53,6 +53,14 @@ app=replaceOnce(app,'if($("wizard-next")){','if($("wizard-next")){\n const wizar
 
 // Creation preview follows appearance. Actual competition canvas keeps independent control.
 app=replaceOnce(app,'panel.innerHTML=diagram(sample,{interactive:true,theme:"dark",layout:"preview"});','panel.innerHTML=diagram(sample,{interactive:true,theme:document.documentElement.dataset.uiTheme==="light"?"light":"dark",layout:"preview"});');
+// Persist selected-match state independently from transient keyboard/locate highlight.
+app=replaceOnce(app,'const arenaDesktop=matchMedia("(min-width:1051px)");',`const arenaDesktop=matchMedia("(min-width:1051px)");
+function arenaMarkSelection(id){for(const n of document.querySelectorAll("#canvas [data-node-id],#round-sheet [data-node-id]")){if(id&&n.dataset.nodeId===id)n.setAttribute("data-arena-selected","true");else n.removeAttribute("data-arena-selected")}}
+`);
+app=replaceOnce(app,'arenaScoreModel=t;selectedMatch=id;err("");','arenaScoreModel=t;selectedMatch=id;arenaMarkSelection(id);err("");');
+app=replaceOnce(app,'arenaScoreModel=null;const previous=scoreReturn;','arenaScoreModel=null;arenaMarkSelection(null);const previous=scoreReturn;');
+app=replaceOnce(app,'renderRoundSheet(st)}','renderRoundSheet(st);if($("score-dialog").open)arenaMarkSelection(selectedMatch)}');
+app=replaceOnce(app,'Math.max(.25,Math.min(1,($("canvas").clientWidth-24)/Number(svg.getAttribute("width"))))','Math.max(.25,Math.min(arenaDesktop.matches?1.12:1,($("canvas").clientWidth-24)/Number(svg.getAttribute("width"))))');
 await writeFile(ap,app);
 execFileSync(process.execPath,["--check",ap],{stdio:"inherit"});
 
