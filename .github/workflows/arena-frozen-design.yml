@@ -23,20 +23,20 @@ jobs:
         with:
           python-version: '3.12'
       - run: python tests/arena_frozen_design_test.py
-      - name: Record canonical validation without claiming approval
+      - name: Validate owner-approved design and art direction (project exceptions)
         run: |
           mkdir -p release-evidence/arena-lock
           set +e
           python tools/validate_design_lock.py --manifest tests/design-lock.json --root . > release-evidence/arena-lock/design.json
           rc=$?
           cat release-evidence/arena-lock/design.json
-          test "$rc" -eq 1 || exit 1
+          test "$rc" -eq 0 || exit 1
           python tools/validate_art_direction.py --lock tests/design-lock.json --root . > release-evidence/arena-lock/art-direction.json
           rc=$?
           cat release-evidence/arena-lock/art-direction.json
-          test "$rc" -eq 1
+          test "$rc" -eq 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: arena-lock-pending-review
+          name: arena-lock-validation
           path: release-evidence/arena-lock/

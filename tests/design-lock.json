@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "status": "NOT APPROVED",
+  "status": "APPROVED",
   "direction": "A / Arena Match Control",
   "designer": "ChatGPT",
   "reviewer": "Project owner (conversation)",
   "approved_date": "2026-12-11",
   "owner_decision": "APPROVE",
   "candidate_commit": "e55fa9d5de73dc163860e221a07129a3d7ae2262",
-  "scope_note": "Dated owner approval applies to real-page candidate. Formal lock not approved as complete. All included first-party assets use original frozen bytes; initial offline prototype ZIP still external. Owner accepted project-specific offline retention of historical prototypes; prior references to mandatory upload in frozen documents are superseded by this exception. Current approved assets and hashes are unchanged. Owner accepted project-specific exceptions for written reference evidence and owner final actual-page review. Native integration now underway. Art-direction derivative approved by owner under exception; canonical manifest binding pending.",
+  "scope_note": "Dated owner approval applies to real-page candidate. Formal lock not approved as complete. All included first-party assets use original frozen bytes; initial offline prototype ZIP still external. Owner accepted project-specific offline retention of historical prototypes; prior references to mandatory upload in frozen documents are superseded by this exception. Current approved assets and hashes are unchanged. Owner accepted project-specific exceptions for written reference evidence and owner final actual-page review. Native integration now underway. Art-direction derivative approved by owner under exception; canonical manifest binding pending. Owner-approved derivative bound to manifest. Design approval under explicit project exceptions, not unmodified V3 release compliance. Native build final actual-page review and production verification remain.",
   "artifacts": [
     {
       "role": "design",
@@ -15,7 +15,7 @@
       "sha256": "923eac17af071153c63a1cbca508b6ce09f8aa7d84a3c991a3a42c084ba8e149"
     },
     {
-      "role": "art-direction",
+      "role": "historical-art-direction",
       "path": "design/arena-v3/real-pages/art-direction.review.json",
       "sha256": "2fe79e0c0002de45ef0c3791ffd5a460d6aa866f0fb80459b95f444bd26ac506"
     },
@@ -218,6 +218,11 @@
       "role": "test-evidence",
       "path": "design/arena-v3/real-pages/approved-evidence/report.json",
       "sha256": "8f958e25dbeecc94f75135d6bd71f81c07ea52ffe62cd0d44fdcad42ca22984d"
+    },
+    {
+      "role": "art-direction",
+      "path": "design/arena-v3/real-pages/art-direction.accepted.json",
+      "sha256": "9fb66df5d85024a721038ee188fb3e179dc251cba60f2d6e449cbb57b750090e"
     }
   ],
   "pending": [

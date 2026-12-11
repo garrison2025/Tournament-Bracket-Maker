@@ -77,8 +77,7 @@
     }
   ],
   "open_gates": [
-    "Bind owner-accepted art direction to canonical lock and validate",
-    "Native integrated source and production SEO/deployment checks",
+    "Native integrated source regression and production SEO/deployment checks",
     "Owner final actual-page acceptance of native build"
   ],
   "deployment_allowed": false,
@@ -173,5 +172,12 @@
       "All technical integrity, SEO, accessibility, privacy, native build and deployment checks retained",
       "No automatic indexing, domain purchase or production deployment from this decision alone"
     ]
-  }
+  },
+  "design_lock": {
+    "status": "APPROVED_PENDING_VALIDATION",
+    "artifact_count": 43,
+    "scope": "owner-approved design with project exceptions",
+    "release_approved": false
+  },
+  "native_integration_commit": "f4b2a7ee4c35937caa62f8fb0dc79c84a4851d6a"
 }
