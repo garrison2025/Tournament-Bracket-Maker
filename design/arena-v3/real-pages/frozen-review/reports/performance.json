@@ -1,0 +1,396 @@
+{
+  "scope": "local Chromium emulation, cold resource cache, no SW; not field CWV; score proxy not INP; thresholds are project rehearsal budgets",
+  "results": [
+    {
+      "profile": {
+        "width": 390,
+        "cpu": 4,
+        "latency": 100,
+        "down": 200000,
+        "up": 93750
+      },
+      "path": "/",
+      "repeat": 0,
+      "pass": true,
+      "lcp": 1584,
+      "cls": 0.03962041824944603,
+      "dom": 2101.79999999993,
+      "transfer": 320962,
+      "scorePaintProxyMs": 39.20000000006985,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 390,
+        "cpu": 4,
+        "latency": 100,
+        "down": 200000,
+        "up": 93750
+      },
+      "path": "/",
+      "repeat": 1,
+      "pass": true,
+      "lcp": 1576,
+      "cls": 0.03962041824944603,
+      "dom": 2203.899999999907,
+      "transfer": 320962,
+      "scorePaintProxyMs": 44.90000000002328,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 390,
+        "cpu": 4,
+        "latency": 100,
+        "down": 200000,
+        "up": 93750
+      },
+      "path": "/",
+      "repeat": 2,
+      "pass": true,
+      "lcp": 1568,
+      "cls": 0.03962041824944603,
+      "dom": 2202.9000000000233,
+      "transfer": 320962,
+      "scorePaintProxyMs": 44,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 390,
+        "cpu": 4,
+        "latency": 100,
+        "down": 200000,
+        "up": 93750
+      },
+      "path": "/single-elimination/8-team/",
+      "repeat": 0,
+      "pass": true,
+      "lcp": 1572,
+      "cls": 0.023031999841722064,
+      "dom": 2214.29999999993,
+      "transfer": 320994,
+      "scorePaintProxyMs": 60.20000000006985,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 390,
+        "cpu": 4,
+        "latency": 100,
+        "down": 200000,
+        "up": 93750
+      },
+      "path": "/single-elimination/8-team/",
+      "repeat": 1,
+      "pass": true,
+      "lcp": 1584,
+      "cls": 0.023031999841722064,
+      "dom": 2239.9000000000233,
+      "transfer": 320994,
+      "scorePaintProxyMs": 61,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 390,
+        "cpu": 4,
+        "latency": 100,
+        "down": 200000,
+        "up": 93750
+      },
+      "path": "/single-elimination/8-team/",
+      "repeat": 2,
+      "pass": true,
+      "lcp": 1580,
+      "cls": 0.023031999841722064,
+      "dom": 2115.1999999999534,
+      "transfer": 320994,
+      "scorePaintProxyMs": 62.5,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 390,
+        "cpu": 4,
+        "latency": 100,
+        "down": 200000,
+        "up": 93750
+      },
+      "path": "/round-robin/",
+      "repeat": 0,
+      "pass": true,
+      "lcp": 1624,
+      "cls": 0.026082907961380186,
+      "dom": 2265.1999999999534,
+      "transfer": 327840,
+      "scorePaintProxyMs": 69.39999999990687,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 390,
+        "cpu": 4,
+        "latency": 100,
+        "down": 200000,
+        "up": 93750
+      },
+      "path": "/round-robin/",
+      "repeat": 1,
+      "pass": true,
+      "lcp": 1620,
+      "cls": 0.026082907961380186,
+      "dom": 2266.8000000000466,
+      "transfer": 327840,
+      "scorePaintProxyMs": 67.19999999995343,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 390,
+        "cpu": 4,
+        "latency": 100,
+        "down": 200000,
+        "up": 93750
+      },
+      "path": "/round-robin/",
+      "repeat": 2,
+      "pass": true,
+      "lcp": 1612,
+      "cls": 0.026082907961380186,
+      "dom": 2261.70000000007,
+      "transfer": 327840,
+      "scorePaintProxyMs": 66.5,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 1440,
+        "cpu": 1,
+        "latency": 20,
+        "down": 1250000,
+        "up": 625000
+      },
+      "path": "/",
+      "repeat": 0,
+      "pass": true,
+      "lcp": 292,
+      "cls": 0.02708479003069005,
+      "dom": 365.9000000000233,
+      "transfer": 320962,
+      "scorePaintProxyMs": 29.5,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 1440,
+        "cpu": 1,
+        "latency": 20,
+        "down": 1250000,
+        "up": 625000
+      },
+      "path": "/",
+      "repeat": 1,
+      "pass": true,
+      "lcp": 288,
+      "cls": 0.02708479003069005,
+      "dom": 386.79999999993015,
+      "transfer": 320962,
+      "scorePaintProxyMs": 29.199999999953434,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 1440,
+        "cpu": 1,
+        "latency": 20,
+        "down": 1250000,
+        "up": 625000
+      },
+      "path": "/",
+      "repeat": 2,
+      "pass": true,
+      "lcp": 292,
+      "cls": 0.02708479003069005,
+      "dom": 385.9000000000233,
+      "transfer": 320962,
+      "scorePaintProxyMs": 29.599999999976717,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 1440,
+        "cpu": 1,
+        "latency": 20,
+        "down": 1250000,
+        "up": 625000
+      },
+      "path": "/single-elimination/8-team/",
+      "repeat": 0,
+      "pass": true,
+      "lcp": 292,
+      "cls": 0.02781886875482253,
+      "dom": 362.9000000000233,
+      "transfer": 320994,
+      "scorePaintProxyMs": 29.600000000093132,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 1440,
+        "cpu": 1,
+        "latency": 20,
+        "down": 1250000,
+        "up": 625000
+      },
+      "path": "/single-elimination/8-team/",
+      "repeat": 1,
+      "pass": true,
+      "lcp": 288,
+      "cls": 0.02781886875482253,
+      "dom": 384.70000000006985,
+      "transfer": 320994,
+      "scorePaintProxyMs": 29.599999999976717,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 1440,
+        "cpu": 1,
+        "latency": 20,
+        "down": 1250000,
+        "up": 625000
+      },
+      "path": "/single-elimination/8-team/",
+      "repeat": 2,
+      "pass": true,
+      "lcp": 296,
+      "cls": 0.02781886875482253,
+      "dom": 364.19999999995343,
+      "transfer": 320994,
+      "scorePaintProxyMs": 30,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 1440,
+        "cpu": 1,
+        "latency": 20,
+        "down": 1250000,
+        "up": 625000
+      },
+      "path": "/round-robin/",
+      "repeat": 0,
+      "pass": true,
+      "lcp": 292,
+      "cls": 0.019425179103437926,
+      "dom": 394,
+      "transfer": 327840,
+      "scorePaintProxyMs": 31.699999999953434,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 1440,
+        "cpu": 1,
+        "latency": 20,
+        "down": 1250000,
+        "up": 625000
+      },
+      "path": "/round-robin/",
+      "repeat": 1,
+      "pass": true,
+      "lcp": 296,
+      "cls": 0.019425179103437926,
+      "dom": 396.89999999990687,
+      "transfer": 327840,
+      "scorePaintProxyMs": 31.20000000006985,
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "profile": {
+        "width": 1440,
+        "cpu": 1,
+        "latency": 20,
+        "down": 1250000,
+        "up": 625000
+      },
+      "path": "/round-robin/",
+      "repeat": 2,
+      "pass": true,
+      "lcp": 296,
+      "cls": 0.019425179103437926,
+      "dom": 395.79999999993015,
+      "transfer": 327840,
+      "scorePaintProxyMs": 30.5,
+      "externalRequests": [],
+      "errors": []
+    }
+  ],
+  "aggregates": [
+    {
+      "width": 390,
+      "path": "/",
+      "medianLcpMs": 1576,
+      "maxCumulativeShift": 0.03962041824944603,
+      "medianScorePaintProxyMs": 44
+    },
+    {
+      "width": 390,
+      "path": "/single-elimination/8-team/",
+      "medianLcpMs": 1580,
+      "maxCumulativeShift": 0.023031999841722064,
+      "medianScorePaintProxyMs": 61
+    },
+    {
+      "width": 390,
+      "path": "/round-robin/",
+      "medianLcpMs": 1620,
+      "maxCumulativeShift": 0.026082907961380186,
+      "medianScorePaintProxyMs": 67.19999999995343
+    },
+    {
+      "width": 1440,
+      "path": "/",
+      "medianLcpMs": 292,
+      "maxCumulativeShift": 0.02708479003069005,
+      "medianScorePaintProxyMs": 29.5
+    },
+    {
+      "width": 1440,
+      "path": "/single-elimination/8-team/",
+      "medianLcpMs": 292,
+      "maxCumulativeShift": 0.02781886875482253,
+      "medianScorePaintProxyMs": 29.600000000093132
+    },
+    {
+      "width": 1440,
+      "path": "/round-robin/",
+      "medianLcpMs": 296,
+      "maxCumulativeShift": 0.019425179103437926,
+      "medianScorePaintProxyMs": 31.20000000006985
+    }
+  ],
+  "budgets": {
+    "medianLcpMs": 2500,
+    "maxCumulativeShift": 0.1,
+    "medianScorePaintProxyMs": 200
+  }
+}

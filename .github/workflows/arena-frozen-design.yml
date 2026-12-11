@@ -1,0 +1,42 @@
+name: Arena frozen design integrity
+on:
+  push:
+    branches: ['design/arena-match-control-v3']
+    paths:
+      - 'tests/design-lock.json'
+      - 'tests/arena_frozen_design_test.py'
+      - 'design/arena-v3/real-pages/APPROVED-VISUAL-SPEC.md'
+      - 'design/arena-v3/real-pages/art-direction.review.json'
+      - 'design/arena-v3/real-pages/frozen-review/**'
+      - 'design/arena-v3/real-pages/approved-evidence/**'
+      - 'design/arena-v3/real-pages/OWNER-REVIEW.md'
+      - '.github/workflows/arena-frozen-design.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrity:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tests/arena_frozen_design_test.py
+      - name: Validate owner-approved design and art direction (project exceptions)
+        run: |
+          mkdir -p release-evidence/arena-lock
+          set +e
+          python tools/validate_design_lock.py --manifest tests/design-lock.json --root . > release-evidence/arena-lock/design.json
+          rc=$?
+          cat release-evidence/arena-lock/design.json
+          test "$rc" -eq 0 || exit 1
+          python tools/validate_art_direction.py --lock tests/design-lock.json --root . > release-evidence/arena-lock/art-direction.json
+          rc=$?
+          cat release-evidence/arena-lock/art-direction.json
+          test "$rc" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-lock-validation
+          path: release-evidence/arena-lock/

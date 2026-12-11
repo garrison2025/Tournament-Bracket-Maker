@@ -1,0 +1,179 @@
+/* A Match Control / pre-lock real-page experiment. Screen only; not a release stylesheet. */
+@media screen{
+ :root[data-arena-experiment]{
+  --c-ink:#1e2922;--c-secondary:#35483a;--c-muted:#4c5d52;--c-accent:#405d1b;--c-accent-hover:#304916;--c-accent-soft:#e3ebd5;--c-accent-border:#77897b;--c-focus:#476d17;
+  --c-page:#f0f2ec;--c-surface:#ffffff;--c-subtle:#f4f6f0;--c-canvas:#e8ece3;--c-line:#c5d0c1;--c-control:#77897b;--c-connector:#77897b;
+  --c-success:#176244;--c-success-soft:#e0efe3;--c-success-border:#6d9677;--c-error:#9a2922;--c-error-soft:#fce9e6;--c-error-line:#c6857e;
+  --c-shadow:#1c352012;--c-shadow-strong:#1c352026;--c-overlay:#14221a75;--arena-on:#fff;--c-dark-ready:#dfed95;--c-dark-success:#a0e8bc;
+  --aurora-gradient:var(--c-accent);--aurora-border:var(--c-line);--aurora-cyan:var(--c-accent);--aurora-violet:var(--c-accent);--aurora-glow:none;
+ }
+ :root[data-arena-experiment]:not([data-ui-theme=light]){
+  --c-ink:#f2f4ee;--c-secondary:#d1dbd0;--c-muted:#a6b1a9;--c-accent:#dfed95;--c-accent-hover:#edf7ba;--c-accent-soft:#303a25;--c-accent-border:#6a7950;--c-focus:#e6f9a4;
+  --c-page:#141817;--c-surface:#1c2220;--c-subtle:#242d27;--c-canvas:#111614;--c-line:#37403a;--c-control:#758579;--c-connector:#758579;
+  --c-success:#a0e8bc;--c-success-soft:#253c2d;--c-success-border:#639777;--c-error:#ffb5a9;--c-error-soft:#4b2b27;--c-error-line:#ad6f65;
+  --c-shadow:#00000018;--c-shadow-strong:#00000035;--c-overlay:#101318a0;--arena-on:#1a2116;
+ }
+ :root[data-arena-experiment] body{background:var(--c-page)}
+ :root[data-arena-experiment] header{background:var(--c-surface);border-color:var(--c-line);backdrop-filter:none}
+ :root[data-arena-experiment] .header-inner .mark{background:transparent;color:var(--c-accent);border-color:var(--c-control);box-shadow:none}
+ :root[data-arena-experiment] .landing-panel,
+ :root[data-arena-experiment] .plan-preview,
+ :root[data-arena-experiment] .results,
+ :root[data-arena-experiment] .aurora-overview,
+ :root[data-arena-experiment] .match-command,
+ :root[data-arena-experiment] .aurora-board{background:var(--c-surface);border-color:var(--c-line);border-radius:8px;box-shadow:none}
+ :root[data-arena-experiment] .result-head{background:var(--c-surface);color:var(--c-ink);border-color:var(--c-line);border-radius:8px 8px 0 0}
+ :root[data-arena-experiment] .result-head h2{color:var(--c-ink);font-weight:850;letter-spacing:-.65px}
+ :root[data-arena-experiment] .result-head .aurora-kicker,
+ :root[data-arena-experiment] .aurora-event-meta{color:var(--c-muted)}
+ :root[data-arena-experiment] .aurora-event-icon,
+ :root[data-arena-experiment] .aurora-panel-title>span,
+ :root[data-arena-experiment] .aurora-avatar{background:var(--c-subtle);color:var(--c-accent);border:1px solid var(--c-control);box-shadow:none}
+ :root[data-arena-experiment] .aurora-event-icon{border-radius:7px}
+ :root[data-arena-experiment] .aurora-inspector .match-command{border-top:3px solid var(--c-accent);border-radius:8px;box-shadow:none}
+ :root[data-arena-experiment] :is(#explorer-start,.explorer-start,#wizard-next,#score-next,.score-actions .primary,.schedule-actions #make-schedule,.print-toolbar button:last-child,.quick-primary,.primary,.create-link,.sheet-match[data-state=ready] button[data-sheet-match],.result-head .history .edit-tournament){
+  background:var(--c-accent);color:var(--arena-on);border-color:var(--c-accent);box-shadow:none;border-radius:7px
+ }
+ :root[data-arena-experiment] :is(#explorer-start,.explorer-start,#wizard-next,#score-next,.score-actions .primary,.schedule-actions #make-schedule,.print-toolbar button:last-child,.quick-primary,.primary,.create-link,.sheet-match[data-state=ready] button[data-sheet-match],.result-head .history .edit-tournament):is(:hover,:focus-visible):not(:disabled){
+  background:var(--c-accent-hover);color:var(--arena-on);border-color:var(--c-accent-hover)
+ }
+ :root[data-arena-experiment] .wizard-steps>div[data-active=true] span,
+ :root[data-arena-experiment] #wizard .wizard-steps .current span{background:var(--c-accent);color:var(--arena-on)}
+ :root[data-arena-experiment] .plan-diagram,
+ :root[data-arena-experiment] .canvas{background-color:var(--c-canvas);background-image:radial-gradient(var(--c-line) .8px,transparent .8px);background-size:18px 18px}
+ :root[data-arena-experiment] .canvas[data-theme=dark]{background-color:#111614;background-image:radial-gradient(#37403a .8px,transparent .8px)}
+ :root[data-arena-experiment] .canvas[data-theme=light]{background-color:#e8ece3;background-image:radial-gradient(#c5d0c1 .8px,transparent .8px)}
+ :root[data-arena-experiment] .plan-preview .plan-metrics strong{color:var(--c-accent)}
+ :root[data-arena-experiment] .format-choices button[aria-pressed=true]{background:var(--c-accent-soft);color:var(--c-ink);border-color:var(--c-accent);box-shadow:inset 3px 0 var(--c-accent)}
+ :root[data-arena-experiment] .landing-kicker,
+ :root[data-arena-experiment] .landing-kicker span{color:var(--c-accent)}
+ :root[data-arena-experiment] .landing h1{font-weight:850;letter-spacing:-1.6px}
+ :root[data-arena-experiment] main[data-mode]{--page-rail:1480px}
+ :root[data-arena-experiment] .header-inner{max-width:1480px}
+ :root[data-arena-experiment] :is(button,input,select,textarea,a):focus-visible{outline-color:var(--c-focus)}
+ :root[data-arena-experiment] .metrics progress{accent-color:var(--c-accent)}
+ :root[data-arena-experiment] .aurora-overview .aurora-champion{background:var(--c-success-soft);color:var(--c-success)}
+ :root[data-arena-experiment] .aurora-inspector .match-command:is([data-state=champion],[data-state=complete]){background:var(--c-success-soft);border-color:var(--c-success-border)}
+}
+@media screen and (min-width:1051px){
+ :root[data-arena-experiment] main[data-active-view=bracket] .aurora-work-area{grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+ :root[data-arena-experiment] .is-home .format-choices button{min-height:84px}
+}
+
+@media screen{
+ :root[data-arena-experiment] .canvas svg{font-family:system-ui,sans-serif}
+ :root[data-arena-experiment] .aurora-board .diagram-controls{border-color:var(--c-line)}
+ :root[data-arena-experiment] .aurora-overview h4{letter-spacing:.4px}
+ :root[data-arena-experiment] .aurora-mini-stats>div{border-radius:6px;box-shadow:none}
+ :root[data-arena-experiment] .landing .landing-kicker{letter-spacing:1.6px}
+}
+
+@media screen and (min-width:1051px){
+ :root[data-arena-experiment] #score-dialog.arena-inline[open]{position:static;inset:auto;margin:0;width:100%;max-width:100%;max-height:none;overflow:visible;display:block;padding:16px;border:1px solid var(--c-line);border-top:3px solid var(--c-accent);border-radius:8px;box-shadow:none;background:var(--c-surface)}
+ :root[data-arena-experiment] .aurora-inspector:has(#score-dialog.arena-inline[open]) #match-command{display:none}
+ :root[data-arena-experiment] #score-dialog.arena-inline .section-title{gap:8px;align-items:start}
+ :root[data-arena-experiment] #score-dialog.arena-inline .section-title h2{font-size:19px;letter-spacing:-.5px;line-height:1.2}
+ :root[data-arena-experiment] #score-dialog.arena-inline .score-hint{font-size:12px;color:var(--c-muted)}
+ :root[data-arena-experiment] #score-dialog.arena-inline .score-field{grid-template-columns:minmax(0,1fr) 64px;gap:8px;padding:12px 0}
+ :root[data-arena-experiment] #score-dialog.arena-inline .score-field input{width:100%;min-width:0}
+ :root[data-arena-experiment] #score-dialog.arena-inline .score-actions{grid-template-columns:1fr}
+ :root[data-arena-experiment] #score-dialog.arena-inline details{margin-top:10px}
+}
+
+/* Creator surface: keep the production four-step wizard and its validation. */
+@media screen{
+ :root[data-arena-experiment] .landing-inner{gap:12px}
+ :root[data-arena-experiment] .landing-kicker{margin:0;font-size:10px}
+ :root[data-arena-experiment] .landing-copy h1{font-size:clamp(28px,3vw,40px);line-height:1.1;margin:0;letter-spacing:-1.4px}
+ :root[data-arena-experiment] .landing-description{margin:0;line-height:1.55;max-width:900px}
+ :root[data-arena-experiment] .all-formats{margin:0 0 4px}
+ :root[data-arena-experiment] .landing-panel{padding:18px;align-self:start}
+ :root[data-arena-experiment] .format-choices button{border-radius:7px;background:var(--c-canvas)}
+ :root[data-arena-experiment] .format-choices button[aria-pressed=true]{background:var(--c-accent-soft);box-shadow:inset 3px 0 var(--c-accent)}
+ :root[data-arena-experiment] .format-choices button[aria-pressed=true] strong{color:var(--c-accent)}
+ :root[data-arena-experiment] .choice-icon{width:27px;min-width:27px}
+ :root[data-arena-experiment] .preview-head{border-bottom:1px solid var(--c-line)}
+ :root[data-arena-experiment] .plan-preview .preview-head h2{font-size:18px;letter-spacing:-.4px}
+ :root[data-arena-experiment] .plan-preview .preview-kicker i{background:var(--c-accent)}
+ :root[data-arena-experiment] .plan-preview .plan-metrics{gap:1px;background:var(--c-line);padding:0;border-bottom:1px solid var(--c-line)}
+ :root[data-arena-experiment] .plan-preview .plan-metrics>div{border:0;border-radius:0;background:var(--c-canvas);padding:14px 12px}
+ :root[data-arena-experiment] .plan-preview .plan-metrics strong{font-size:clamp(18px,2vw,27px);font-variant-numeric:tabular-nums}
+ :root[data-arena-experiment] .plan-preview .plan-note{padding:12px 14px}
+ :root[data-arena-experiment] .plan-diagram:not(.fixture-preview){min-height:260px;max-height:480px;overflow:auto}
+ :root[data-arena-experiment] .plan-diagram.preview-expanded{max-height:520px}
+ :root[data-arena-experiment] #wizard .wizard-steps{margin:0 0 18px}
+ :root[data-arena-experiment] #wizard .wizard-steps .current span{color:var(--arena-on)}
+ :root[data-arena-experiment] #wizard .wizard-steps .done span{color:var(--c-page)}
+ :root[data-arena-experiment] #wizard h2{font-size:20px;letter-spacing:-.4px}
+ :root[data-arena-experiment] #wizard textarea{min-height:156px;line-height:1.5;background:var(--c-canvas);border-color:var(--c-control);resize:vertical}
+ :root[data-arena-experiment] .roster-helper{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+ :root[data-arena-experiment] .roster-helper #wizard-count{margin-right:auto}
+ :root[data-arena-experiment] .roster-helper button{min-height:34px}
+ :root[data-arena-experiment] .participant-type button[aria-pressed=true]{background:var(--c-accent);color:var(--arena-on)}
+ :root[data-arena-experiment] #wizard [data-wizard-step] input:not([type=checkbox]),:root[data-arena-experiment] #wizard select{background:var(--c-canvas);border-color:var(--c-control)}
+ :root[data-arena-experiment] .landing-secondary-actions{border-top:1px solid var(--c-line);padding-top:12px}
+}
+@media screen and (min-width:1051px){
+ :root[data-arena-experiment] .landing-inner{grid-template-columns:minmax(0,440px) minmax(0,1fr);column-gap:16px}
+ :root[data-arena-experiment] .is-home .format-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :root[data-arena-experiment] .is-home .format-choices button{min-height:82px;padding:9px}
+ :root[data-arena-experiment] .is-home .format-choices strong{font-size:12px}
+ :root[data-arena-experiment] .plan-preview{align-self:start;position:sticky;top:12px}
+}
+@media screen and (max-width:700px){
+ :root[data-arena-experiment] .landing-panel{padding:12px}
+ :root[data-arena-experiment] .plan-preview{position:static}
+ :root[data-arena-experiment] .plan-preview .plan-metrics>div{padding:9px 8px}
+ :root[data-arena-experiment] .plan-diagram:not(.fixture-preview){min-height:190px;max-height:360px}
+ :root[data-arena-experiment] .landing-copy h1{font-size:28px}
+}
+
+/* Screenshot review corrections: remove the residual Aurora status strip and button colors. */
+@media screen{
+ :root[data-arena-experiment] .metrics{background:var(--c-subtle);border-color:var(--c-line);border-radius:0 0 8px 8px;color:var(--c-ink)}
+ :root[data-arena-experiment] .metrics strong{color:var(--c-ink)}
+ :root[data-arena-experiment] .metrics :is(span,small){color:var(--c-muted)}
+ :root[data-arena-experiment] .metrics progress{accent-color:var(--c-accent)}
+ :root[data-arena-experiment] .result-head .history button:not(.edit-tournament){background:var(--c-subtle);border-color:var(--c-control);color:var(--c-ink);border-radius:7px;box-shadow:none}
+ :root[data-arena-experiment] .result-head .history button:not(.edit-tournament):hover:not(:disabled){background:var(--c-accent-soft);color:var(--c-ink)}
+ :root[data-arena-experiment] .canvas-caption .legend-dot.ready{background:var(--c-accent);border-color:var(--c-accent)}
+ :root[data-arena-experiment] .canvas-caption .legend-dot.winner{background:var(--c-success);border-color:var(--c-success)}
+ :root[data-arena-experiment] .canvas-caption .legend-dot.pending{background:transparent;border-color:var(--c-control)}
+ :root[data-arena-experiment] .plan-diagram:not(.fixture-preview){background-color:var(--c-canvas);background-image:radial-gradient(var(--c-line) .8px,transparent .8px)}
+ :root[data-arena-experiment] .plan-diagram svg{font-family:system-ui,sans-serif}
+ :root[data-arena-experiment] .plan-diagram:not(.preview-expanded) svg{width:min(100%,var(--diagram-width));height:auto;max-height:420px}
+ :root[data-arena-experiment] .score-field input{appearance:textfield;-moz-appearance:textfield}
+ :root[data-arena-experiment] .score-field input::-webkit-inner-spin-button,:root[data-arena-experiment] .score-field input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+}
+
+/* Matched-state visual corrections: increase competition density without deleting controls. */
+@media screen{
+ :root[data-arena-experiment] .result-head #result-title{font-weight:850;letter-spacing:-.6px;line-height:1.15;overflow-wrap:anywhere}
+ :root[data-arena-experiment] .result-head .aurora-event-icon{width:38px;height:38px}
+ :root[data-arena-experiment] .result-head .aurora-event-icon svg{width:24px;height:24px}
+ :root[data-arena-experiment] #canvas [data-arena-selected=true]>rect:first-of-type{stroke:#dfed95;stroke-width:3}
+ :root[data-arena-experiment] #canvas[data-theme=light] [data-arena-selected=true]>rect:first-of-type{stroke:#476d17;stroke-width:3}
+ :root[data-arena-experiment] #round-sheet [data-arena-selected=true]{border-color:var(--c-focus);outline:2px solid var(--c-focus);outline-offset:-2px}
+}
+@media screen and (min-width:1051px){
+ :root[data-arena-experiment] main.editor-open .editor-heading{padding-block:5px}
+ :root[data-arena-experiment] main.editor-open .editor-reconfigure>summary{padding-block:4px}
+ :root[data-arena-experiment] .result-head{padding:10px 14px}
+ :root[data-arena-experiment] .result-head #result-title{font-size:26px}
+ :root[data-arena-experiment] .metrics{padding-block:7px;margin-bottom:8px}
+}
+@media screen and (max-width:700px){
+ :root[data-arena-experiment] .sheet-match:not([data-state=bye]){display:grid;grid-template-columns:minmax(0,1fr) minmax(78px,auto);column-gap:8px;row-gap:5px;padding:8px;border-radius:6px}
+ :root[data-arena-experiment] .sheet-match .sheet-meta{grid-column:1/-1;margin:0}
+ :root[data-arena-experiment] .sheet-match .sheet-duel{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;min-width:0;margin:0}
+ :root[data-arena-experiment] .sheet-match .sheet-duel>small{display:none}
+ :root[data-arena-experiment] .sheet-match .sheet-team{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:7px;text-align:left;min-width:0}
+ :root[data-arena-experiment] .sheet-match .sheet-team strong{font-size:13px;min-width:0;overflow-wrap:anywhere}
+ :root[data-arena-experiment] .sheet-match .sheet-team .sheet-score{font-size:14px;min-width:25px;padding:1px 4px;align-self:center}
+ :root[data-arena-experiment] .sheet-match>button{width:auto;min-height:44px;max-width:94px;padding:5px 7px;align-self:center;font-size:11px;white-space:normal;line-height:1.25}
+ :root[data-arena-experiment] .result-head .aurora-event-icon{width:32px;height:32px}
+ :root[data-arena-experiment] .result-head .aurora-event-icon svg{width:20px;height:20px}
+ :root[data-arena-experiment] .result-head #result-title{font-size:22px}
+ :root[data-arena-experiment] .editor-heading{padding-block:4px}
+ :root[data-arena-experiment] .metrics{margin-bottom:6px}
+}

@@ -1,0 +1,29 @@
+name: Arena V3 candidate asset plan
+on:
+  push:
+    branches: ['design/arena-match-control-v3']
+    paths:
+      - 'design/arena-v3/ui-asset-intake.json'
+      - '.github/workflows/arena-asset-plan.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: chenmu2024/Website-Starter-Standard
+          ref: 66bbb787abbd88fae788fc854c8ba4cdab86e0dd
+          path: _starter
+          persist-credentials: false
+      - run: mkdir -p release-evidence/arena-v3
+      - run: python3 _starter/tools/plan_ui_assets.py --root _starter --brief design/arena-v3/ui-asset-intake.json --output release-evidence/arena-v3/ui-asset-plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arena-v3-candidate-asset-plan
+          path: release-evidence/arena-v3/ui-asset-plan.json
+          retention-days: 14

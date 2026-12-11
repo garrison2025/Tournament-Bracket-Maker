@@ -1,0 +1,11 @@
+{
+  "scope": "isolated visual experiment; not release-ready",
+  "htmlFiles": 62,
+  "engineIdentical": true,
+  "csvIdentical": true,
+  "blankSvgIdentical": true,
+  "nonInteractiveSvgIdentical": true,
+  "printTilesIdentical": true,
+  "formatsChecked": 7,
+  "originalStyleSha256": "c00002b4dd8f77aea68c65cef5a53303dd614f43ab041bfbc08254b2ba1ad96d"
+}

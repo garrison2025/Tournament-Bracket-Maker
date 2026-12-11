@@ -1,0 +1,35 @@
+name: Arena release preflight regression
+on:
+  push:
+    branches: ['design/arena-match-control-v3']
+    paths:
+      - 'tools/arena_release_preflight.py'
+      - 'tests/arena_release_preflight_test.py'
+      - 'design/arena-v3/real-pages/REVIEW-CANDIDATE.json'
+      - '.github/workflows/arena-release-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gate-regression:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tests/arena_release_preflight_test.py
+      - name: Record actual release status
+        run: |
+          mkdir -p release-evidence/arena-preflight
+          set +e
+          python tools/arena_release_preflight.py > release-evidence/arena-preflight/preflight.json
+          rc=$?
+          cat release-evidence/arena-preflight/preflight.json
+          test "$rc" -eq 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-release-preflight
+          path: release-evidence/arena-preflight/
+          retention-days: 30

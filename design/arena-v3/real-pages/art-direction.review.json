@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "status": "DRAFT_NOT_APPROVED",
+  "project": "Tournament Bracket Maker / BracketLab",
+  "task": "Create, score, advance and export real tournaments",
+  "audience": "Event organizers and club administrators",
+  "identity_thesis": "A quiet graphite competition field with crisp bracket geometry, lime action and mint winner signals.",
+  "signature_graphic": {
+    "description": "Data-derived tournament bracket tree, generated from actual matches, entrants and edges",
+    "purpose": "Expose match progression and selected match without a decorative substitute",
+    "source_path": "design/arena-v3/real-pages/frozen-review/source/src/export.mjs",
+    "author": "Existing BracketLab source with Arena rendering changes by ChatGPT",
+    "rights": "Existing project-generated geometry; no third-party graphic asset imported by Arena. Existing brand icon provenance not independently audited."
+  },
+  "typography": {
+    "display": "System UI, compact event heading, weight 850; use actual event casing",
+    "body": "System UI 14px/1.5",
+    "data": "Tabular numeric scores; no decorative font",
+    "labels": "10–12px uppercase with visible status text",
+    "long_content_fixture": "Équipe São Paulo followed by 35 W characters"
+  },
+  "semantic_colors": {
+    "page": "#141817",
+    "surface": "#1c2220",
+    "text": "#f2f4ee",
+    "muted": "#a6b1a9",
+    "action": "#dfed95",
+    "on_action": "#1a2116",
+    "border": "#37403a",
+    "focus": "#e6f9a4",
+    "error": "#ffb5a9",
+    "control": "#758579",
+    "success": "#a0e8bc"
+  },
+  "composition": {
+    "first_action": "Create or select match; no marketing hero",
+    "primary_result": "Bracket and real scores",
+    "secondary_controls": "Contextual inline score inspector on desktop; approved mobile native score modal; exports, undo, round and zoom controls",
+    "mobile_order": [
+      "Event heading and actions",
+      "Progress",
+      "Compact round list",
+      "Optional full bracket",
+      "Native score modal"
+    ]
+  },
+  "motion": {
+    "trigger": "Score commit and advancement",
+    "purpose": "Clarify changed result and progress",
+    "duration_ms": 200,
+    "reduced_motion": "Instant state update with no transition",
+    "cancellation": "Cancel obsolete visual feedback; never delay state"
+  },
+  "portfolio_comparisons": [
+    {
+      "project": "Guitar Tuner",
+      "difference": "No instrument meter or audio visualization; bracket geometry is the main artifact."
+    },
+    {
+      "project": "Machining Desk",
+      "difference": "No dimension/formula workbench; match progression and contextual scoring define the layout."
+    }
+  ],
+  "source_evidence": [
+    {
+      "url": "https://linear.app/now/behind-the-latest-design-refresh",
+      "observed": "Reduce visual competition and prioritize work",
+      "limitation": "Written source review; live viewport evidence incomplete"
+    },
+    {
+      "url": "https://www.figma.com/blog/updating-our-web-system-for-a-new-era/",
+      "observed": "Role-based typography and component consolidation",
+      "limitation": "Written source review; live viewport evidence incomplete"
+    }
+  ],
+  "review": {
+    "status": "NOT RUN",
+    "reviewer": "",
+    "date": "",
+    "evidence": [
+      "design/arena-v3/real-pages/OWNER-REVIEW.md",
+      "design/arena-v3/real-pages/approved-evidence/chromium-1440-dark-reduce-score.png",
+      "design/arena-v3/real-pages/approved-evidence/chromium-390-dark-reduce-score.png"
+    ]
+  },
+  "light_semantic_colors": {
+    "page": "#f0f2ec",
+    "surface": "#ffffff",
+    "text": "#1e2922",
+    "muted": "#4c5d52",
+    "action": "#405d1b",
+    "on_action": "#ffffff",
+    "border": "#c5d0c1",
+    "focus": "#476d17",
+    "error": "#9a2922",
+    "success": "#176244"
+  },
+  "owner_design_approval": {
+    "candidate_commit": "e55fa9d5de73dc163860e221a07129a3d7ae2262",
+    "date": "2026-12-11",
+    "scope": "Exact Arena candidate e55fa9d5; desktop and mobile design, including mobile score modal. No deployment authorization, canonical lock approval or independent final review inferred."
+  }
+}

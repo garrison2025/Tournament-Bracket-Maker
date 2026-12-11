@@ -1,0 +1,45 @@
+{
+  "scope": "pre-lock isolated native-build rehearsal; not release or deployment",
+  "status": "PASS",
+  "checks": [
+    {
+      "target": "preview",
+      "filesCompared": 251,
+      "pass": true
+    },
+    {
+      "target": "dist",
+      "offlineManifestEntries": 248,
+      "cacheName": "bracketlab-static-153760343b89e28bd3fe04ca",
+      "pass": true
+    },
+    {
+      "target": "dist-app",
+      "offlineManifestEntries": 248,
+      "cacheName": "bracketlab-static-3ba12d0628b4ec018f454693",
+      "pass": true
+    },
+    {
+      "target": "public/app",
+      "publicFiles": 235,
+      "engineIdentical": true,
+      "pass": true
+    },
+    {
+      "scope": "synthetic roster and score isolation, 3 browser engines, local origins only",
+      "pass": true
+    },
+    {
+      "scope": "Chromium offline installation, reload, score, schedule, backup and route navigation",
+      "pass": true
+    },
+    {
+      "suite": "print-deployment-audit.mjs",
+      "pass": true
+    },
+    {
+      "suite": "arena-native-performance.mjs",
+      "pass": true
+    }
+  ]
+}

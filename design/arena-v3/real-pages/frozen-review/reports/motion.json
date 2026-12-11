@@ -1,0 +1,34 @@
+[
+  {
+    "width": 390,
+    "reducedMotion": "no-preference",
+    "formatMotion": true,
+    "wizardMotion": true,
+    "scoreMotion": true,
+    "passed": true
+  },
+  {
+    "width": 390,
+    "reducedMotion": "reduce",
+    "formatMotion": false,
+    "wizardMotion": false,
+    "scoreMotion": false,
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "reducedMotion": "no-preference",
+    "formatMotion": true,
+    "wizardMotion": true,
+    "scoreMotion": true,
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "reducedMotion": "reduce",
+    "formatMotion": false,
+    "wizardMotion": false,
+    "scoreMotion": false,
+    "passed": true
+  }
+]

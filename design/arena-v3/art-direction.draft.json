@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "status": "DRAFT_NOT_APPROVED",
+  "project": "Tournament Bracket Maker / BracketLab",
+  "task": "Create, score, advance and export real tournaments",
+  "audience": "Event organizers and club administrators",
+  "identity_thesis": "A quiet graphite competition field with crisp bracket geometry, lime action and mint winner signals.",
+  "signature_graphic": {
+    "description": "Original bracket tree mark derived from competition paths in candidate A",
+    "purpose": "Identify the tool without decorative illustration",
+    "source_path": "design/arena-v3/mark.svg",
+    "author": "ChatGPT original prototype drawing",
+    "rights": "Original project artwork; no third-party brand mark copied; trademark clearance not assessed"
+  },
+  "typography": {
+    "display": "System UI, weight 900, compact uppercase event heading",
+    "body": "System UI 14px/1.5",
+    "data": "Tabular numeric scores; no decorative font",
+    "labels": "10–12px uppercase with visible status text",
+    "long_content_fixture": "Équipe São Paulo followed by 35 W characters"
+  },
+  "semantic_colors": {
+    "page": "#141817",
+    "surface": "#1c2220",
+    "text": "#f2f4ee",
+    "muted": "#a6b1a9",
+    "action": "#dfed95",
+    "on_action": "#1a2116",
+    "border": "#37403a",
+    "focus": "#e6f9a4",
+    "error": "#ffb5a9"
+  },
+  "composition": {
+    "first_action": "Create or select match; no marketing hero",
+    "primary_result": "Bracket and real scores",
+    "secondary_controls": "Contextual score inspector, export, undo, round and zoom controls",
+    "mobile_order": [
+      "Event heading and actions",
+      "Progress",
+      "Round list",
+      "Optional bracket",
+      "Score editor"
+    ]
+  },
+  "motion": {
+    "trigger": "Score commit and advancement",
+    "purpose": "Clarify changed result and progress",
+    "duration_ms": 200,
+    "reduced_motion": "Instant state update with no transition",
+    "cancellation": "Cancel obsolete visual feedback; never delay state"
+  },
+  "portfolio_comparisons": [
+    {
+      "project": "Guitar Tuner",
+      "difference": "No instrument meter or audio visualization; bracket geometry is the main artifact."
+    },
+    {
+      "project": "Machining Desk",
+      "difference": "No dimension/formula workbench; match progression and contextual scoring define the layout."
+    }
+  ],
+  "source_evidence": [
+    {
+      "url": "https://linear.app/now/behind-the-latest-design-refresh",
+      "observed": "Reduce visual competition and prioritize work",
+      "limitation": "Written source review; live viewport evidence incomplete"
+    },
+    {
+      "url": "https://www.figma.com/blog/updating-our-web-system-for-a-new-era/",
+      "observed": "Role-based typography and component consolidation",
+      "limitation": "Written source review; live viewport evidence incomplete"
+    }
+  ],
+  "review": {
+    "status": "NOT RUN",
+    "reviewer": "",
+    "date": "",
+    "evidence": []
+  }
+}

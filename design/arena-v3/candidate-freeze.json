@@ -1,0 +1,22 @@
+{
+  "status": "CANDIDATE_FREEZE_NOT_FORMAL_LOCK",
+  "owner_direction": "A / Match Control",
+  "date": "2026-12-11",
+  "starter_commit": "66bbb787abbd88fae788fc854c8ba4cdab86e0dd",
+  "artifact_storage": "Conversation attachment arena-a-design-review.zip; not stored in repository",
+  "hashes": {
+    "a.html": "51a80cf637a5b8170c7d25cdb61e7e270c58ed81a01fa4e57fc2a58aecc3367b",
+    "a-approved-original.html": "8bf7f42b2724b864059bc1172907bd2b35f732d89ea65f06291c86d942498267",
+    "a-1440.png": "6b997d6636643e555916e7a495dfda9a41aa137a7fb1e957ca0a3cd9e8e6a95b",
+    "a-390.png": "1d92349d8b900a942e435fc707896116b57831261d2f6b201b48f3d6328023dd",
+    "a-acceptance.json": "a2e56eac95c7b72f2b5d044c36b377a96386fe6403416765e95debff1a675743",
+    "DESIGN.md": "68181d9f742aae9e6186d7bc87ce9d030c2aa79977d40453a4f83e6a4894b706",
+    "APPROVAL.md": "d9cc1c99928b2cb044326dddadea92ec4e24b1914532d270e61c8f16531541e9"
+  },
+  "limitations": [
+    "No full current reference desktop/mobile capture",
+    "No final independent review",
+    "No production implementation",
+    "Local screenshot files are not repository artifacts; this record is not tests/design-lock.json"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "project": "Tournament Bracket Maker / BracketLab",
+  "task": "Create tournament, select matches, record scores and advance winners; zoom and export actual results",
+  "audience": "Local event organizers",
+  "family": "Arena",
+  "scope": "major-ui",
+  "intake_reference": "Existing owner-approved Tournament Bracket Maker V1.4 scope; preserve all 57 existing routes and behaviors",
+  "capabilities": [
+    "bracket",
+    "selection",
+    "generate",
+    "zoom",
+    "export",
+    "print",
+    "search",
+    "filter"
+  ]
+}

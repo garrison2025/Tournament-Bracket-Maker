@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "status": "APPROVED",
+  "purpose": "Owner review packet for exact candidate, not canonical design lock or deployment authorization",
+  "candidate_commit": "e55fa9d5de73dc163860e221a07129a3d7ae2262",
+  "review_date": "2026-12-11",
+  "direction": "A / Arena Match Control",
+  "designer": "ChatGPT",
+  "reviewer": "Project owner (conversation)",
+  "approved_date": "2026-12-11",
+  "owner_decision": "APPROVE",
+  "tests": {
+    "real_pages": {
+      "run": 48745801152,
+      "pass": 249,
+      "total": 249
+    },
+    "matched": {
+      "run": 48745801101,
+      "pass": 24,
+      "total": 24,
+      "axe_scans": 48,
+      "axe_violations": 0
+    },
+    "original_quality": {
+      "run": 48745801214,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  },
+  "archives": [
+    {
+      "id": 16500997135,
+      "sha256": "cf3b7337d247b5e966c011449ba054fb47d402ef737cdc0e76ebba6d332e9a4f",
+      "entries": 73,
+      "expires": "2027-01-10",
+      "verified_local": true
+    },
+    {
+      "id": 16499624908,
+      "sha256": "c847edf92215a4e3886dd8d52ed52d42b526f7b6c79049112791d351f662d1a2",
+      "entries": 274,
+      "expires": "2026-12-25",
+      "verified_local": true
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "chromium-1440-dark-reduce-score.png",
+      "sha256": "32a10e8a91fef2d1c9f04271e57a2db5e74d1ee2fa1c9d0cc76d0fd7e7febbb2",
+      "archive_id": 16500997135
+    },
+    {
+      "path": "chromium-1440-light-reduce-score.png",
+      "sha256": "50187e168d6771b09f59b2e73dbb11351c319448a1e26a530c80240727e6d7ea",
+      "archive_id": 16500997135
+    },
+    {
+      "path": "chromium-390-dark-reduce-round-or-board.png",
+      "sha256": "789233589d4560a9890a9dbd14869f71b78f4d262c2819a5e6b402737f4a2aa6",
+      "archive_id": 16500997135
+    },
+    {
+      "path": "chromium-390-dark-reduce-score.png",
+      "sha256": "1f008f864d8facdff5f954fc5658f47bf950dea39c3e7dd188aca562741f1378",
+      "archive_id": 16500997135
+    },
+    {
+      "path": "chromium-390-light-reduce-round-or-board.png",
+      "sha256": "303007707a7c375afda2d3f59971546fef447042930d04a5d05fa97aca8ad634",
+      "archive_id": 16500997135
+    },
+    {
+      "path": "chromium-390-light-reduce-score.png",
+      "sha256": "2604c1b23258a5a1130ae5517ec4ef60be851330d3b8a9ec584d568f45d39d0a",
+      "archive_id": 16500997135
+    }
+  ],
+  "open_gates": [
+    "Native integrated source regression and production SEO/deployment checks",
+    "Owner final actual-page acceptance of native build"
+  ],
+  "deployment_allowed": false,
+  "offline_review_packet": {
+    "sha256": "2fe5f5615574b89647424c58462627b2c5d52fa094d72d1d2ec8f7cf32e2ec57",
+    "bytes": 37802560,
+    "original_lock_artifacts_verified": 23,
+    "archive_count": 4,
+    "location": "Conversation attachment arena-release-review-packet.zip; original archive bytes retained; NOT APPROVED"
+  },
+  "owner_approval_scope": "Exact Arena candidate e55fa9d5; desktop and mobile design, including mobile score modal. No deployment authorization, canonical lock approval or independent final review inferred.",
+  "mobile_score_modal_accepted": true,
+  "owner_approval_statement": "批准当前 Arena 候选设计，并确认接受手机端比分弹窗。",
+  "first_party_evidence": {
+    "status": "ARCHIVED",
+    "commit": "36d8b6af68a61ae14ad656d4c1a80e12539e41ae",
+    "run": 48750987683,
+    "receipt": "design/arena-v3/real-pages/approved-evidence/receipt.json",
+    "source_hashes": 22,
+    "evidence_files": 9
+  },
+  "native_rehearsal": {
+    "status": "PASS",
+    "run": 48750710301,
+    "artifact": 16503171271,
+    "archive_sha256": "e5e29f98bfa55f494bf7451604c863ea0ed3aa31eb69803897264b90e9508bef",
+    "byte_equal_files": 251,
+    "preview_offline_entries": 248,
+    "app_offline_entries": 248,
+    "public_files": 235,
+    "local_isolation_browsers": 3,
+    "offline_chromium": true,
+    "scope": "disposable native build only; not production"
+  },
+  "native_regression": {
+    "status": "PASS",
+    "run": 48751550445,
+    "artifact": 16503941810,
+    "archive_sha256": "4e649f769cb05bf33e0b36ea43e7734bbe601a070b58216fb86ba1e9badecf7f",
+    "suites": 19,
+    "route_checks": 114,
+    "responsive_visual_checks": 298,
+    "axe_scans": 24,
+    "axe_violations": 0
+  },
+  "native_pdf_performance": {
+    "status": "PASS",
+    "run": 48751992657,
+    "artifact": 16503996331,
+    "archive_sha256": "20303563864b10b1ca996838a8941436de2956fe1141d8ead1b17e3e5cbc99d2",
+    "pdf_cases": 6,
+    "performance_cases": 18,
+    "mobile_worst_median_lcp_ms": 1620,
+    "desktop_worst_median_lcp_ms": 296,
+    "max_cls": 0.03962041824944603,
+    "max_median_score_paint_proxy_ms": 67.2,
+    "scope": "synthetic local native build; not production CWV or physical printer"
+  },
+  "historical_archive_exception": {
+    "id": "ARENA-2026-12-11-HISTORICAL-ARCHIVE",
+    "status": "OWNER_ACCEPTED_PROJECT_EXCEPTION",
+    "date": "2026-12-11",
+    "scope": "This project only: early A/B/C prototype archives may be retained offline; importing historical originals into GitHub is no longer a mandatory release prerequisite.",
+    "owner_response": "可以",
+    "context": "Owner accepted the recommendation to retain historical evidence offline instead of requiring upload; retain all substantive release gates.",
+    "archive": {
+      "filename": "arena-original-evidence.zip",
+      "sha256": "4af6df10d646321088568c36334de4a982d59e6dc5ba7b9ceae41a7fd4f6eb2c",
+      "bytes": 2097715,
+      "source": "Conversation attachment; historical evidence not committed"
+    },
+    "limitations": [
+      "Not a change to Website-Starter-Standard shared repository",
+      "Not full unmodified V3 compliance",
+      "No waiver of current design asset integrity, art direction, external research, independent final visual review, native release and production checks",
+      "No deployment authorization"
+    ]
+  },
+  "project_review_exception": {
+    "id": "ARENA-2026-12-11-FINAL-REVIEW-EXCEPTIONS",
+    "status": "OWNER_ACCEPTED_PROJECT_EXCEPTION",
+    "date": "2026-12-11",
+    "owner_response": "可以",
+    "scope": [
+      "Art direction included in owner-approved Arena design",
+      "Written reference research retained; permitted external live capture evidence unavailable, not claimed complete",
+      "Owner's actual-page acceptance substitutes for independent final visual review; final native page review still required"
+    ],
+    "limitations": [
+      "Project-specific, not full unmodified V3 compliance",
+      "No fabricated external screenshot or independent reviewer",
+      "All technical integrity, SEO, accessibility, privacy, native build and deployment checks retained",
+      "No automatic indexing, domain purchase or production deployment from this decision alone"
+    ]
+  },
+  "design_lock": {
+    "status": "APPROVED_PENDING_VALIDATION",
+    "artifact_count": 43,
+    "scope": "owner-approved design with project exceptions",
+    "release_approved": false
+  },
+  "native_integration_commit": "f4b2a7ee4c35937caa62f8fb0dc79c84a4851d6a"
+}

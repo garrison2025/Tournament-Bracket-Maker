@@ -1,0 +1,12 @@
+# Arena asset decision and evidence update — 2026-12-11
+Canonical planner success: https://github.com/garrison2025/Tournament-Bracket-Maker/actions/runs/48732579419 . Artifact 16495421092; actual JSON SHA256 5b2e7579343791004d6fe7c3fc6487aeb6e8cda4087b503fa5c74077b759a361. It is a CANDIDATE_PLAN_NOT_APPROVED, with no same-family reference leads. Instrument kit matches selection; reuse native accessible exclusive-choice behavior, not its shell or a duplicate runtime. Task-motion kit matches selection/generate; retain current immediate state changes, cancellable feedback and reduced-motion handling, not a second animation runtime. Reviewed official module guides; neither module is automatically adopted. Keep original bracket engine and all 57 routes intact.
+
+Owner-selected A dark direction unchanged. Companion light palette: page #f0f2ec, surface #ffffff, canvas #e8ece3, text #1e2922, muted #4c5d52, line #c5d0c1, control #77897b, action #405d1b, on-action #ffffff, focus #476d17, winner #176244, winner tint #e0efe3, error #9a2922. Local prototype verified seven widths (320,360,390,768,1024,1440,1920) on Chromium 144.0.7559.96: keyboard selection, downstream invalidation, actual CSV rows, long accented names, no horizontal page overflow, no page errors. Actual 390/1440 screenshots reviewed; footer wrapping fixed. Ten scoped contrast pairs across dark/light pass selected 4.5:1 text and 3:1 focus thresholds; not full accessibility certification.
+Evidence bundle arena-a-v3-complete-review.zip lives in the conversation, not this repository:
+- a-light.html: 9a913cb5d4c9c1d0fc25c9d570660718ffa133d52535a3f0698a60b3518deaf0
+- a-light-1440.png: dbedac39b63b6983e59f8ae56d4d202ffe04f577644820c7a66b2749a87898d4
+- a-light-390.png: c122a98a44703025b48b6279031ebf2d9b4a06007b0c3348a7c82f4a90e6a215
+- a-light-acceptance.json: a2e56eac95c7b72f2b5d044c36b377a96386fe6403416765e95debff1a675743
+- contrast-pairs.json: e5bfef774f4c8ff216294981823be2694ed34b9d0566af3425b307fe21186e7c
+
+Official validators vendored byte-for-byte from pinned starter 66bbb787abbd88fae788fc854c8ba4cdab86e0dd; example manifests stored as templates, not approved production manifests. Actual gates NOT RUN. Do not copy placeholders into approved manifests or merge this design-only branch as a redesign. External reference captures remain incomplete (DNS failure in local environment); independent final review, formal lock and production integration remain blocked. No change to production source, routes or deployment.

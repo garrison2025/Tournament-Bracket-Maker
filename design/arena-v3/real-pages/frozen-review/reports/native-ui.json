@@ -1,0 +1,8123 @@
+{
+  "routes": [
+    {
+      "path": "/",
+      "width": 390,
+      "pass": true,
+      "h1": "Tournament Bracket Maker",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/",
+      "width": 390,
+      "pass": true,
+      "h1": "Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/3-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "3 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/4-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "4 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/5-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "5 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/6-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "6 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/7-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "7 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/8-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "8 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/9-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "9 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/10-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "10 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/11-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "11 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/12-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "12 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/13-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "13 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/14-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "14 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/15-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "15 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/16-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "16 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/17-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "17 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/18-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "18 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/19-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "19 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/20-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "20 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/22-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "22 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/23-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "23 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/24-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "24 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/25-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "25 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/28-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "28 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/30-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "30 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/32-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "32 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/",
+      "width": 390,
+      "pass": true,
+      "h1": "Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/3-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "3 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/4-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "4 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/5-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "5 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/6-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "6 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/7-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "7 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/8-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "8 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/9-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "9 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/10-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "10 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/11-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "11 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/12-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "12 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/13-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "13 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/14-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "14 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/15-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "15 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/16-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "16 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/20-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "20 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/24-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "24 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/",
+      "width": 390,
+      "pass": true,
+      "h1": "Round Robin Generator",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/3-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "3 Team Round Robin Schedule",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/4-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "4 Team Round Robin Schedule",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/5-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "5 Team Round Robin Schedule",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/6-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "6 Team Round Robin Schedule",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/8-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "8 Team Round Robin Schedule",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/9-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "9 Team Round Robin Schedule",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/10-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "10 Team Round Robin Schedule",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/12-team/",
+      "width": 390,
+      "pass": true,
+      "h1": "12 Team Round Robin Schedule",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/swiss-system/",
+      "width": 390,
+      "pass": true,
+      "h1": "Swiss Bracket Generator",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/league-schedule/",
+      "width": 390,
+      "pass": true,
+      "h1": "League Schedule Maker",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/3-game-guarantee/",
+      "width": 390,
+      "pass": true,
+      "h1": "3 Game Guarantee Bracket Generator",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/double/",
+      "width": 390,
+      "pass": true,
+      "h1": "Double Round Robin Schedule Generator",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/",
+      "width": 1440,
+      "pass": true,
+      "h1": "Tournament Bracket Maker",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/",
+      "width": 1440,
+      "pass": true,
+      "h1": "Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/3-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "3 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/4-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "4 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/5-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "5 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/6-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "6 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/7-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "7 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/8-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "8 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/9-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "9 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/10-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "10 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/11-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "11 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/12-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "12 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/13-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "13 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/14-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "14 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/15-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "15 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/16-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "16 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/17-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "17 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/18-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "18 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/19-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "19 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/20-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "20 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/22-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "22 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/23-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "23 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/24-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "24 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/25-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "25 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/28-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "28 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/30-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "30 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/single-elimination/32-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "32 Team Single Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/",
+      "width": 1440,
+      "pass": true,
+      "h1": "Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/3-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "3 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/4-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "4 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/5-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "5 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/6-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "6 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/7-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "7 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/8-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "8 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/9-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "9 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/10-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "10 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/11-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "11 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/12-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "12 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/13-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "13 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/14-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "14 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/15-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "15 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/16-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "16 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/20-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "20 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/double-elimination/24-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "24 Team Double Elimination Bracket",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/",
+      "width": 1440,
+      "pass": true,
+      "h1": "Round Robin Generator",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/3-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "3 Team Round Robin Schedule",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/4-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "4 Team Round Robin Schedule",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/5-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "5 Team Round Robin Schedule",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/6-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "6 Team Round Robin Schedule",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/8-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "8 Team Round Robin Schedule",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/9-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "9 Team Round Robin Schedule",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/10-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "10 Team Round Robin Schedule",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/12-team/",
+      "width": 1440,
+      "pass": true,
+      "h1": "12 Team Round Robin Schedule",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/swiss-system/",
+      "width": 1440,
+      "pass": true,
+      "h1": "Swiss Bracket Generator",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/league-schedule/",
+      "width": 1440,
+      "pass": true,
+      "h1": "League Schedule Maker",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/3-game-guarantee/",
+      "width": 1440,
+      "pass": true,
+      "h1": "3 Game Guarantee Bracket Generator",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    },
+    {
+      "path": "/round-robin/double/",
+      "width": 1440,
+      "pass": true,
+      "h1": "Double Round Robin Schedule Generator",
+      "overflow": false,
+      "duplicates": [],
+      "primary": true,
+      "skip": true
+    }
+  ],
+  "a11y": [
+    {
+      "label": "/ landing 390",
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "label": "/ editor 390",
+      "passes": 29,
+      "violations": []
+    },
+    {
+      "label": "/ score 390",
+      "passes": 16,
+      "violations": []
+    },
+    {
+      "label": "/single-elimination/8-team/ landing 390",
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "label": "/single-elimination/8-team/ editor 390",
+      "passes": 29,
+      "violations": []
+    },
+    {
+      "label": "/single-elimination/8-team/ score 390",
+      "passes": 16,
+      "violations": []
+    },
+    {
+      "label": "/round-robin/ landing 390",
+      "passes": 28,
+      "violations": []
+    },
+    {
+      "label": "/round-robin/ editor 390",
+      "passes": 29,
+      "violations": []
+    },
+    {
+      "label": "/round-robin/ score 390",
+      "passes": 16,
+      "violations": []
+    },
+    {
+      "label": "/round-robin/ standings 390",
+      "passes": 29,
+      "violations": []
+    },
+    {
+      "label": "/round-robin/ schedule 390",
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "label": "/round-robin/ print 390",
+      "passes": 20,
+      "violations": []
+    },
+    {
+      "label": "/ landing 1440",
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "label": "/ editor 1440",
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "label": "/ score 1440",
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "label": "/single-elimination/8-team/ landing 1440",
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "label": "/single-elimination/8-team/ editor 1440",
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "label": "/single-elimination/8-team/ score 1440",
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "label": "/round-robin/ landing 1440",
+      "passes": 28,
+      "violations": []
+    },
+    {
+      "label": "/round-robin/ editor 1440",
+      "passes": 31,
+      "violations": []
+    },
+    {
+      "label": "/round-robin/ score 1440",
+      "passes": 31,
+      "violations": []
+    },
+    {
+      "label": "/round-robin/ standings 1440",
+      "passes": 29,
+      "violations": []
+    },
+    {
+      "label": "/round-robin/ schedule 1440",
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "label": "/round-robin/ print 1440",
+      "passes": 20,
+      "violations": []
+    }
+  ],
+  "visual": [
+    {
+      "path": "/",
+      "width": 320,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        }
+      ],
+      "screenshot": "dark-320-home.png"
+    },
+    {
+      "path": "/single-elimination/8-team/",
+      "width": 320,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        }
+      ],
+      "screenshot": "dark-320-single-elimination-8-team.png"
+    },
+    {
+      "path": "/double-elimination/6-team/",
+      "width": 320,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        }
+      ],
+      "screenshot": "dark-320-double-elimination-6-team.png"
+    },
+    {
+      "path": "/round-robin/",
+      "width": 320,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        }
+      ],
+      "screenshot": "dark-320-round-robin.png"
+    },
+    {
+      "path": "/swiss-system/",
+      "width": 320,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        }
+      ],
+      "screenshot": "dark-320-swiss-system.png"
+    },
+    {
+      "path": "/league-schedule/",
+      "width": 320,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        }
+      ],
+      "screenshot": "dark-320-league-schedule.png"
+    },
+    {
+      "path": "/3-game-guarantee/",
+      "width": 320,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        }
+      ],
+      "screenshot": "dark-320-3-game-guarantee.png"
+    },
+    {
+      "path": "/",
+      "width": 360,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        }
+      ],
+      "screenshot": "dark-360-home.png"
+    },
+    {
+      "path": "/single-elimination/8-team/",
+      "width": 360,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        }
+      ],
+      "screenshot": "dark-360-single-elimination-8-team.png"
+    },
+    {
+      "path": "/double-elimination/6-team/",
+      "width": 360,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        }
+      ],
+      "screenshot": "dark-360-double-elimination-6-team.png"
+    },
+    {
+      "path": "/round-robin/",
+      "width": 360,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        }
+      ],
+      "screenshot": "dark-360-round-robin.png"
+    },
+    {
+      "path": "/swiss-system/",
+      "width": 360,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        }
+      ],
+      "screenshot": "dark-360-swiss-system.png"
+    },
+    {
+      "path": "/league-schedule/",
+      "width": 360,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        }
+      ],
+      "screenshot": "dark-360-league-schedule.png"
+    },
+    {
+      "path": "/3-game-guarantee/",
+      "width": 360,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        }
+      ],
+      "screenshot": "dark-360-3-game-guarantee.png"
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-home.png"
+    },
+    {
+      "path": "/single-elimination/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination.png"
+    },
+    {
+      "path": "/single-elimination/3-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-3-team.png"
+    },
+    {
+      "path": "/single-elimination/4-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-4-team.png"
+    },
+    {
+      "path": "/single-elimination/5-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-5-team.png"
+    },
+    {
+      "path": "/single-elimination/6-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-6-team.png"
+    },
+    {
+      "path": "/single-elimination/7-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-7-team.png"
+    },
+    {
+      "path": "/single-elimination/8-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-8-team.png"
+    },
+    {
+      "path": "/single-elimination/9-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-9-team.png"
+    },
+    {
+      "path": "/single-elimination/10-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-10-team.png"
+    },
+    {
+      "path": "/single-elimination/11-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-11-team.png"
+    },
+    {
+      "path": "/single-elimination/12-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-12-team.png"
+    },
+    {
+      "path": "/single-elimination/13-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-13-team.png"
+    },
+    {
+      "path": "/single-elimination/14-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-14-team.png"
+    },
+    {
+      "path": "/single-elimination/15-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-15-team.png"
+    },
+    {
+      "path": "/single-elimination/16-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-16-team.png"
+    },
+    {
+      "path": "/single-elimination/17-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-17-team.png"
+    },
+    {
+      "path": "/single-elimination/18-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-18-team.png"
+    },
+    {
+      "path": "/single-elimination/19-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-19-team.png"
+    },
+    {
+      "path": "/single-elimination/20-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-20-team.png"
+    },
+    {
+      "path": "/single-elimination/22-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-22-team.png"
+    },
+    {
+      "path": "/single-elimination/23-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-23-team.png"
+    },
+    {
+      "path": "/single-elimination/24-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-24-team.png"
+    },
+    {
+      "path": "/single-elimination/25-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-25-team.png"
+    },
+    {
+      "path": "/single-elimination/28-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-28-team.png"
+    },
+    {
+      "path": "/single-elimination/30-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-30-team.png"
+    },
+    {
+      "path": "/single-elimination/32-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-single-elimination-32-team.png"
+    },
+    {
+      "path": "/double-elimination/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination.png"
+    },
+    {
+      "path": "/double-elimination/3-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination-3-team.png"
+    },
+    {
+      "path": "/double-elimination/4-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination-4-team.png"
+    },
+    {
+      "path": "/double-elimination/5-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination-5-team.png"
+    },
+    {
+      "path": "/double-elimination/6-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination-6-team.png"
+    },
+    {
+      "path": "/double-elimination/7-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination-7-team.png"
+    },
+    {
+      "path": "/double-elimination/8-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination-8-team.png"
+    },
+    {
+      "path": "/double-elimination/9-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination-9-team.png"
+    },
+    {
+      "path": "/double-elimination/10-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination-10-team.png"
+    },
+    {
+      "path": "/double-elimination/11-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination-11-team.png"
+    },
+    {
+      "path": "/double-elimination/12-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination-12-team.png"
+    },
+    {
+      "path": "/double-elimination/13-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination-13-team.png"
+    },
+    {
+      "path": "/double-elimination/14-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination-14-team.png"
+    },
+    {
+      "path": "/double-elimination/15-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination-15-team.png"
+    },
+    {
+      "path": "/double-elimination/16-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination-16-team.png"
+    },
+    {
+      "path": "/double-elimination/20-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination-20-team.png"
+    },
+    {
+      "path": "/double-elimination/24-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-double-elimination-24-team.png"
+    },
+    {
+      "path": "/round-robin/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-round-robin.png"
+    },
+    {
+      "path": "/round-robin/3-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-round-robin-3-team.png"
+    },
+    {
+      "path": "/round-robin/4-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-round-robin-4-team.png"
+    },
+    {
+      "path": "/round-robin/5-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-round-robin-5-team.png"
+    },
+    {
+      "path": "/round-robin/6-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-round-robin-6-team.png"
+    },
+    {
+      "path": "/round-robin/8-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-round-robin-8-team.png"
+    },
+    {
+      "path": "/round-robin/9-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-round-robin-9-team.png"
+    },
+    {
+      "path": "/round-robin/10-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-round-robin-10-team.png"
+    },
+    {
+      "path": "/round-robin/12-team/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-round-robin-12-team.png"
+    },
+    {
+      "path": "/swiss-system/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-swiss-system.png"
+    },
+    {
+      "path": "/league-schedule/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-league-schedule.png"
+    },
+    {
+      "path": "/3-game-guarantee/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-3-game-guarantee.png"
+    },
+    {
+      "path": "/round-robin/double/",
+      "width": 390,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "dark-390-round-robin-double.png"
+    },
+    {
+      "path": "/",
+      "width": 768,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        }
+      ],
+      "screenshot": "dark-768-home.png"
+    },
+    {
+      "path": "/single-elimination/8-team/",
+      "width": 768,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        }
+      ],
+      "screenshot": "dark-768-single-elimination-8-team.png"
+    },
+    {
+      "path": "/double-elimination/6-team/",
+      "width": 768,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        }
+      ],
+      "screenshot": "dark-768-double-elimination-6-team.png"
+    },
+    {
+      "path": "/round-robin/",
+      "width": 768,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        }
+      ],
+      "screenshot": "dark-768-round-robin.png"
+    },
+    {
+      "path": "/swiss-system/",
+      "width": 768,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        }
+      ],
+      "screenshot": "dark-768-swiss-system.png"
+    },
+    {
+      "path": "/league-schedule/",
+      "width": 768,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        }
+      ],
+      "screenshot": "dark-768-league-schedule.png"
+    },
+    {
+      "path": "/3-game-guarantee/",
+      "width": 768,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        }
+      ],
+      "screenshot": "dark-768-3-game-guarantee.png"
+    },
+    {
+      "path": "/",
+      "width": 1024,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        }
+      ],
+      "screenshot": "dark-1024-home.png"
+    },
+    {
+      "path": "/single-elimination/8-team/",
+      "width": 1024,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        }
+      ],
+      "screenshot": "dark-1024-single-elimination-8-team.png"
+    },
+    {
+      "path": "/double-elimination/6-team/",
+      "width": 1024,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        }
+      ],
+      "screenshot": "dark-1024-double-elimination-6-team.png"
+    },
+    {
+      "path": "/round-robin/",
+      "width": 1024,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        }
+      ],
+      "screenshot": "dark-1024-round-robin.png"
+    },
+    {
+      "path": "/swiss-system/",
+      "width": 1024,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        }
+      ],
+      "screenshot": "dark-1024-swiss-system.png"
+    },
+    {
+      "path": "/league-schedule/",
+      "width": 1024,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        }
+      ],
+      "screenshot": "dark-1024-league-schedule.png"
+    },
+    {
+      "path": "/3-game-guarantee/",
+      "width": 1024,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        }
+      ],
+      "screenshot": "dark-1024-3-game-guarantee.png"
+    },
+    {
+      "path": "/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-home.png"
+    },
+    {
+      "path": "/single-elimination/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination.png"
+    },
+    {
+      "path": "/single-elimination/3-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-3-team.png"
+    },
+    {
+      "path": "/single-elimination/4-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-4-team.png"
+    },
+    {
+      "path": "/single-elimination/5-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-5-team.png"
+    },
+    {
+      "path": "/single-elimination/6-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-6-team.png"
+    },
+    {
+      "path": "/single-elimination/7-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-7-team.png"
+    },
+    {
+      "path": "/single-elimination/8-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-8-team.png"
+    },
+    {
+      "path": "/single-elimination/9-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-9-team.png"
+    },
+    {
+      "path": "/single-elimination/10-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-10-team.png"
+    },
+    {
+      "path": "/single-elimination/11-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-11-team.png"
+    },
+    {
+      "path": "/single-elimination/12-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-12-team.png"
+    },
+    {
+      "path": "/single-elimination/13-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-13-team.png"
+    },
+    {
+      "path": "/single-elimination/14-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-14-team.png"
+    },
+    {
+      "path": "/single-elimination/15-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-15-team.png"
+    },
+    {
+      "path": "/single-elimination/16-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-16-team.png"
+    },
+    {
+      "path": "/single-elimination/17-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-17-team.png"
+    },
+    {
+      "path": "/single-elimination/18-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-18-team.png"
+    },
+    {
+      "path": "/single-elimination/19-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-19-team.png"
+    },
+    {
+      "path": "/single-elimination/20-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-20-team.png"
+    },
+    {
+      "path": "/single-elimination/22-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-22-team.png"
+    },
+    {
+      "path": "/single-elimination/23-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-23-team.png"
+    },
+    {
+      "path": "/single-elimination/24-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-24-team.png"
+    },
+    {
+      "path": "/single-elimination/25-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-25-team.png"
+    },
+    {
+      "path": "/single-elimination/28-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-28-team.png"
+    },
+    {
+      "path": "/single-elimination/30-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-30-team.png"
+    },
+    {
+      "path": "/single-elimination/32-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-single-elimination-32-team.png"
+    },
+    {
+      "path": "/double-elimination/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination.png"
+    },
+    {
+      "path": "/double-elimination/3-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination-3-team.png"
+    },
+    {
+      "path": "/double-elimination/4-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination-4-team.png"
+    },
+    {
+      "path": "/double-elimination/5-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination-5-team.png"
+    },
+    {
+      "path": "/double-elimination/6-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination-6-team.png"
+    },
+    {
+      "path": "/double-elimination/7-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination-7-team.png"
+    },
+    {
+      "path": "/double-elimination/8-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination-8-team.png"
+    },
+    {
+      "path": "/double-elimination/9-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination-9-team.png"
+    },
+    {
+      "path": "/double-elimination/10-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination-10-team.png"
+    },
+    {
+      "path": "/double-elimination/11-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination-11-team.png"
+    },
+    {
+      "path": "/double-elimination/12-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination-12-team.png"
+    },
+    {
+      "path": "/double-elimination/13-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination-13-team.png"
+    },
+    {
+      "path": "/double-elimination/14-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination-14-team.png"
+    },
+    {
+      "path": "/double-elimination/15-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination-15-team.png"
+    },
+    {
+      "path": "/double-elimination/16-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination-16-team.png"
+    },
+    {
+      "path": "/double-elimination/20-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination-20-team.png"
+    },
+    {
+      "path": "/double-elimination/24-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-double-elimination-24-team.png"
+    },
+    {
+      "path": "/round-robin/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-round-robin.png"
+    },
+    {
+      "path": "/round-robin/3-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-round-robin-3-team.png"
+    },
+    {
+      "path": "/round-robin/4-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-round-robin-4-team.png"
+    },
+    {
+      "path": "/round-robin/5-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-round-robin-5-team.png"
+    },
+    {
+      "path": "/round-robin/6-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-round-robin-6-team.png"
+    },
+    {
+      "path": "/round-robin/8-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-round-robin-8-team.png"
+    },
+    {
+      "path": "/round-robin/9-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-round-robin-9-team.png"
+    },
+    {
+      "path": "/round-robin/10-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-round-robin-10-team.png"
+    },
+    {
+      "path": "/round-robin/12-team/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-round-robin-12-team.png"
+    },
+    {
+      "path": "/swiss-system/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-swiss-system.png"
+    },
+    {
+      "path": "/league-schedule/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-league-schedule.png"
+    },
+    {
+      "path": "/3-game-guarantee/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-3-game-guarantee.png"
+    },
+    {
+      "path": "/round-robin/double/",
+      "width": 1440,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "dark-1440-round-robin-double.png"
+    },
+    {
+      "path": "/",
+      "width": 1920,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        }
+      ],
+      "screenshot": "dark-1920-home.png"
+    },
+    {
+      "path": "/single-elimination/8-team/",
+      "width": 1920,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        }
+      ],
+      "screenshot": "dark-1920-single-elimination-8-team.png"
+    },
+    {
+      "path": "/double-elimination/6-team/",
+      "width": 1920,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        }
+      ],
+      "screenshot": "dark-1920-double-elimination-6-team.png"
+    },
+    {
+      "path": "/round-robin/",
+      "width": 1920,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        }
+      ],
+      "screenshot": "dark-1920-round-robin.png"
+    },
+    {
+      "path": "/swiss-system/",
+      "width": 1920,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        }
+      ],
+      "screenshot": "dark-1920-swiss-system.png"
+    },
+    {
+      "path": "/league-schedule/",
+      "width": 1920,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        }
+      ],
+      "screenshot": "dark-1920-league-schedule.png"
+    },
+    {
+      "path": "/3-game-guarantee/",
+      "width": 1920,
+      "theme": "dark",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        }
+      ],
+      "screenshot": "dark-1920-3-game-guarantee.png"
+    },
+    {
+      "path": "/",
+      "width": 320,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        }
+      ],
+      "screenshot": "light-320-home.png"
+    },
+    {
+      "path": "/single-elimination/8-team/",
+      "width": 320,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        }
+      ],
+      "screenshot": "light-320-single-elimination-8-team.png"
+    },
+    {
+      "path": "/double-elimination/6-team/",
+      "width": 320,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        }
+      ],
+      "screenshot": "light-320-double-elimination-6-team.png"
+    },
+    {
+      "path": "/round-robin/",
+      "width": 320,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        }
+      ],
+      "screenshot": "light-320-round-robin.png"
+    },
+    {
+      "path": "/swiss-system/",
+      "width": 320,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        }
+      ],
+      "screenshot": "light-320-swiss-system.png"
+    },
+    {
+      "path": "/league-schedule/",
+      "width": 320,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        }
+      ],
+      "screenshot": "light-320-league-schedule.png"
+    },
+    {
+      "path": "/3-game-guarantee/",
+      "width": 320,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        },
+        {
+          "left": 12,
+          "right": 308
+        }
+      ],
+      "screenshot": "light-320-3-game-guarantee.png"
+    },
+    {
+      "path": "/",
+      "width": 360,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        }
+      ],
+      "screenshot": "light-360-home.png"
+    },
+    {
+      "path": "/single-elimination/8-team/",
+      "width": 360,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        }
+      ],
+      "screenshot": "light-360-single-elimination-8-team.png"
+    },
+    {
+      "path": "/double-elimination/6-team/",
+      "width": 360,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        }
+      ],
+      "screenshot": "light-360-double-elimination-6-team.png"
+    },
+    {
+      "path": "/round-robin/",
+      "width": 360,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        }
+      ],
+      "screenshot": "light-360-round-robin.png"
+    },
+    {
+      "path": "/swiss-system/",
+      "width": 360,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        }
+      ],
+      "screenshot": "light-360-swiss-system.png"
+    },
+    {
+      "path": "/league-schedule/",
+      "width": 360,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        }
+      ],
+      "screenshot": "light-360-league-schedule.png"
+    },
+    {
+      "path": "/3-game-guarantee/",
+      "width": 360,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        },
+        {
+          "left": 12,
+          "right": 348
+        }
+      ],
+      "screenshot": "light-360-3-game-guarantee.png"
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-home.png"
+    },
+    {
+      "path": "/single-elimination/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination.png"
+    },
+    {
+      "path": "/single-elimination/3-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-3-team.png"
+    },
+    {
+      "path": "/single-elimination/4-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-4-team.png"
+    },
+    {
+      "path": "/single-elimination/5-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-5-team.png"
+    },
+    {
+      "path": "/single-elimination/6-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-6-team.png"
+    },
+    {
+      "path": "/single-elimination/7-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-7-team.png"
+    },
+    {
+      "path": "/single-elimination/8-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-8-team.png"
+    },
+    {
+      "path": "/single-elimination/9-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-9-team.png"
+    },
+    {
+      "path": "/single-elimination/10-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-10-team.png"
+    },
+    {
+      "path": "/single-elimination/11-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-11-team.png"
+    },
+    {
+      "path": "/single-elimination/12-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-12-team.png"
+    },
+    {
+      "path": "/single-elimination/13-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-13-team.png"
+    },
+    {
+      "path": "/single-elimination/14-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-14-team.png"
+    },
+    {
+      "path": "/single-elimination/15-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-15-team.png"
+    },
+    {
+      "path": "/single-elimination/16-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-16-team.png"
+    },
+    {
+      "path": "/single-elimination/17-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-17-team.png"
+    },
+    {
+      "path": "/single-elimination/18-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-18-team.png"
+    },
+    {
+      "path": "/single-elimination/19-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-19-team.png"
+    },
+    {
+      "path": "/single-elimination/20-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-20-team.png"
+    },
+    {
+      "path": "/single-elimination/22-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-22-team.png"
+    },
+    {
+      "path": "/single-elimination/23-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-23-team.png"
+    },
+    {
+      "path": "/single-elimination/24-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-24-team.png"
+    },
+    {
+      "path": "/single-elimination/25-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-25-team.png"
+    },
+    {
+      "path": "/single-elimination/28-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-28-team.png"
+    },
+    {
+      "path": "/single-elimination/30-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-30-team.png"
+    },
+    {
+      "path": "/single-elimination/32-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-single-elimination-32-team.png"
+    },
+    {
+      "path": "/double-elimination/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination.png"
+    },
+    {
+      "path": "/double-elimination/3-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination-3-team.png"
+    },
+    {
+      "path": "/double-elimination/4-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination-4-team.png"
+    },
+    {
+      "path": "/double-elimination/5-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination-5-team.png"
+    },
+    {
+      "path": "/double-elimination/6-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination-6-team.png"
+    },
+    {
+      "path": "/double-elimination/7-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination-7-team.png"
+    },
+    {
+      "path": "/double-elimination/8-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination-8-team.png"
+    },
+    {
+      "path": "/double-elimination/9-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination-9-team.png"
+    },
+    {
+      "path": "/double-elimination/10-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination-10-team.png"
+    },
+    {
+      "path": "/double-elimination/11-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination-11-team.png"
+    },
+    {
+      "path": "/double-elimination/12-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination-12-team.png"
+    },
+    {
+      "path": "/double-elimination/13-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination-13-team.png"
+    },
+    {
+      "path": "/double-elimination/14-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination-14-team.png"
+    },
+    {
+      "path": "/double-elimination/15-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination-15-team.png"
+    },
+    {
+      "path": "/double-elimination/16-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination-16-team.png"
+    },
+    {
+      "path": "/double-elimination/20-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination-20-team.png"
+    },
+    {
+      "path": "/double-elimination/24-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-double-elimination-24-team.png"
+    },
+    {
+      "path": "/round-robin/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-round-robin.png"
+    },
+    {
+      "path": "/round-robin/3-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-round-robin-3-team.png"
+    },
+    {
+      "path": "/round-robin/4-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-round-robin-4-team.png"
+    },
+    {
+      "path": "/round-robin/5-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-round-robin-5-team.png"
+    },
+    {
+      "path": "/round-robin/6-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-round-robin-6-team.png"
+    },
+    {
+      "path": "/round-robin/8-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-round-robin-8-team.png"
+    },
+    {
+      "path": "/round-robin/9-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-round-robin-9-team.png"
+    },
+    {
+      "path": "/round-robin/10-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-round-robin-10-team.png"
+    },
+    {
+      "path": "/round-robin/12-team/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-round-robin-12-team.png"
+    },
+    {
+      "path": "/swiss-system/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-swiss-system.png"
+    },
+    {
+      "path": "/league-schedule/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-league-schedule.png"
+    },
+    {
+      "path": "/3-game-guarantee/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-3-game-guarantee.png"
+    },
+    {
+      "path": "/round-robin/double/",
+      "width": 390,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        },
+        {
+          "left": 12,
+          "right": 378
+        }
+      ],
+      "screenshot": "light-390-round-robin-double.png"
+    },
+    {
+      "path": "/",
+      "width": 768,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        }
+      ],
+      "screenshot": "light-768-home.png"
+    },
+    {
+      "path": "/single-elimination/8-team/",
+      "width": 768,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        }
+      ],
+      "screenshot": "light-768-single-elimination-8-team.png"
+    },
+    {
+      "path": "/double-elimination/6-team/",
+      "width": 768,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        }
+      ],
+      "screenshot": "light-768-double-elimination-6-team.png"
+    },
+    {
+      "path": "/round-robin/",
+      "width": 768,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        }
+      ],
+      "screenshot": "light-768-round-robin.png"
+    },
+    {
+      "path": "/swiss-system/",
+      "width": 768,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        }
+      ],
+      "screenshot": "light-768-swiss-system.png"
+    },
+    {
+      "path": "/league-schedule/",
+      "width": 768,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        }
+      ],
+      "screenshot": "light-768-league-schedule.png"
+    },
+    {
+      "path": "/3-game-guarantee/",
+      "width": 768,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        },
+        {
+          "left": 18,
+          "right": 750
+        }
+      ],
+      "screenshot": "light-768-3-game-guarantee.png"
+    },
+    {
+      "path": "/",
+      "width": 1024,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        }
+      ],
+      "screenshot": "light-1024-home.png"
+    },
+    {
+      "path": "/single-elimination/8-team/",
+      "width": 1024,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        }
+      ],
+      "screenshot": "light-1024-single-elimination-8-team.png"
+    },
+    {
+      "path": "/double-elimination/6-team/",
+      "width": 1024,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        }
+      ],
+      "screenshot": "light-1024-double-elimination-6-team.png"
+    },
+    {
+      "path": "/round-robin/",
+      "width": 1024,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        }
+      ],
+      "screenshot": "light-1024-round-robin.png"
+    },
+    {
+      "path": "/swiss-system/",
+      "width": 1024,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        }
+      ],
+      "screenshot": "light-1024-swiss-system.png"
+    },
+    {
+      "path": "/league-schedule/",
+      "width": 1024,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        }
+      ],
+      "screenshot": "light-1024-league-schedule.png"
+    },
+    {
+      "path": "/3-game-guarantee/",
+      "width": 1024,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        },
+        {
+          "left": 18,
+          "right": 1006
+        }
+      ],
+      "screenshot": "light-1024-3-game-guarantee.png"
+    },
+    {
+      "path": "/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-home.png"
+    },
+    {
+      "path": "/single-elimination/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination.png"
+    },
+    {
+      "path": "/single-elimination/3-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-3-team.png"
+    },
+    {
+      "path": "/single-elimination/4-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-4-team.png"
+    },
+    {
+      "path": "/single-elimination/5-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-5-team.png"
+    },
+    {
+      "path": "/single-elimination/6-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-6-team.png"
+    },
+    {
+      "path": "/single-elimination/7-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-7-team.png"
+    },
+    {
+      "path": "/single-elimination/8-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-8-team.png"
+    },
+    {
+      "path": "/single-elimination/9-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-9-team.png"
+    },
+    {
+      "path": "/single-elimination/10-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-10-team.png"
+    },
+    {
+      "path": "/single-elimination/11-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-11-team.png"
+    },
+    {
+      "path": "/single-elimination/12-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-12-team.png"
+    },
+    {
+      "path": "/single-elimination/13-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-13-team.png"
+    },
+    {
+      "path": "/single-elimination/14-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-14-team.png"
+    },
+    {
+      "path": "/single-elimination/15-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-15-team.png"
+    },
+    {
+      "path": "/single-elimination/16-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-16-team.png"
+    },
+    {
+      "path": "/single-elimination/17-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-17-team.png"
+    },
+    {
+      "path": "/single-elimination/18-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-18-team.png"
+    },
+    {
+      "path": "/single-elimination/19-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-19-team.png"
+    },
+    {
+      "path": "/single-elimination/20-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-20-team.png"
+    },
+    {
+      "path": "/single-elimination/22-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-22-team.png"
+    },
+    {
+      "path": "/single-elimination/23-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-23-team.png"
+    },
+    {
+      "path": "/single-elimination/24-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-24-team.png"
+    },
+    {
+      "path": "/single-elimination/25-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-25-team.png"
+    },
+    {
+      "path": "/single-elimination/28-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-28-team.png"
+    },
+    {
+      "path": "/single-elimination/30-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-30-team.png"
+    },
+    {
+      "path": "/single-elimination/32-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-single-elimination-32-team.png"
+    },
+    {
+      "path": "/double-elimination/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination.png"
+    },
+    {
+      "path": "/double-elimination/3-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination-3-team.png"
+    },
+    {
+      "path": "/double-elimination/4-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination-4-team.png"
+    },
+    {
+      "path": "/double-elimination/5-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination-5-team.png"
+    },
+    {
+      "path": "/double-elimination/6-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination-6-team.png"
+    },
+    {
+      "path": "/double-elimination/7-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination-7-team.png"
+    },
+    {
+      "path": "/double-elimination/8-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination-8-team.png"
+    },
+    {
+      "path": "/double-elimination/9-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination-9-team.png"
+    },
+    {
+      "path": "/double-elimination/10-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination-10-team.png"
+    },
+    {
+      "path": "/double-elimination/11-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination-11-team.png"
+    },
+    {
+      "path": "/double-elimination/12-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination-12-team.png"
+    },
+    {
+      "path": "/double-elimination/13-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination-13-team.png"
+    },
+    {
+      "path": "/double-elimination/14-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination-14-team.png"
+    },
+    {
+      "path": "/double-elimination/15-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination-15-team.png"
+    },
+    {
+      "path": "/double-elimination/16-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination-16-team.png"
+    },
+    {
+      "path": "/double-elimination/20-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination-20-team.png"
+    },
+    {
+      "path": "/double-elimination/24-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-double-elimination-24-team.png"
+    },
+    {
+      "path": "/round-robin/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-round-robin.png"
+    },
+    {
+      "path": "/round-robin/3-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-round-robin-3-team.png"
+    },
+    {
+      "path": "/round-robin/4-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-round-robin-4-team.png"
+    },
+    {
+      "path": "/round-robin/5-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-round-robin-5-team.png"
+    },
+    {
+      "path": "/round-robin/6-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-round-robin-6-team.png"
+    },
+    {
+      "path": "/round-robin/8-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-round-robin-8-team.png"
+    },
+    {
+      "path": "/round-robin/9-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-round-robin-9-team.png"
+    },
+    {
+      "path": "/round-robin/10-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-round-robin-10-team.png"
+    },
+    {
+      "path": "/round-robin/12-team/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-round-robin-12-team.png"
+    },
+    {
+      "path": "/swiss-system/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-swiss-system.png"
+    },
+    {
+      "path": "/league-schedule/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-league-schedule.png"
+    },
+    {
+      "path": "/3-game-guarantee/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-3-game-guarantee.png"
+    },
+    {
+      "path": "/round-robin/double/",
+      "width": 1440,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        },
+        {
+          "left": 24,
+          "right": 1416
+        }
+      ],
+      "screenshot": "light-1440-round-robin-double.png"
+    },
+    {
+      "path": "/",
+      "width": 1920,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        }
+      ],
+      "screenshot": "light-1920-home.png"
+    },
+    {
+      "path": "/single-elimination/8-team/",
+      "width": 1920,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        }
+      ],
+      "screenshot": "light-1920-single-elimination-8-team.png"
+    },
+    {
+      "path": "/double-elimination/6-team/",
+      "width": 1920,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        }
+      ],
+      "screenshot": "light-1920-double-elimination-6-team.png"
+    },
+    {
+      "path": "/round-robin/",
+      "width": 1920,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        }
+      ],
+      "screenshot": "light-1920-round-robin.png"
+    },
+    {
+      "path": "/swiss-system/",
+      "width": 1920,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        }
+      ],
+      "screenshot": "light-1920-swiss-system.png"
+    },
+    {
+      "path": "/league-schedule/",
+      "width": 1920,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        }
+      ],
+      "screenshot": "light-1920-league-schedule.png"
+    },
+    {
+      "path": "/3-game-guarantee/",
+      "width": 1920,
+      "theme": "light",
+      "pass": true,
+      "overflow": false,
+      "aligned": true,
+      "rail": [
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        },
+        {
+          "left": 220,
+          "right": 1700
+        }
+      ],
+      "screenshot": "light-1920-3-game-guarantee.png"
+    }
+  ],
+  "automatedAccessibilityGate": "zero automated WCAG-tagged violations in 24 representative states; not a full accessibility certification"
+}

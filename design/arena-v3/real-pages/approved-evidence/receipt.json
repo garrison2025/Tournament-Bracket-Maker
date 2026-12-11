@@ -1,0 +1,144 @@
+{
+  "status": "OWNER_APPROVED_EVIDENCE_ARCHIVED",
+  "candidate_commit": "e55fa9d5de73dc163860e221a07129a3d7ae2262",
+  "owner_approved_date": "2026-12-11",
+  "reviewer": "Project owner (conversation)",
+  "original_archive_ids": [
+    16500997135,
+    16499624908
+  ],
+  "sources": [
+    {
+      "path": "design/arena-v3/real-pages/arena.css",
+      "sha256": "70ac90df8f9592db2ab9d4ab40bd9a59659fd38d021c95a8f4206d7815235de0"
+    },
+    {
+      "path": "package.json",
+      "sha256": "550259f3f2387d51ac2119137203f84a4ff6a5731cc6d241e2b5494d69463f8a"
+    },
+    {
+      "path": "scripts/build-arena-experiment.mjs",
+      "sha256": "1c36a5d86f32e252d7aa9c3eb4b6a6bc19672af754fa7da840da2861495b55cd"
+    },
+    {
+      "path": "scripts/build.mjs",
+      "sha256": "cc2ff728e6f66900f54662b1e17334ee74bdfa83852524184e2344298399e53e"
+    },
+    {
+      "path": "src/app.mjs",
+      "sha256": "c6d5f0e19422a6f5a74292ab7d98b9fd57c34198626cd88c25087de99e3787c1"
+    },
+    {
+      "path": "src/calendar.mjs",
+      "sha256": "6428a9f496df1259d81a5e49bf0bc70f82b45e1daa792109941b59e166c554e3"
+    },
+    {
+      "path": "src/draw.mjs",
+      "sha256": "2253650de3c01d05260925204c36319477851603f96eb08ee02bbf5104dee28c"
+    },
+    {
+      "path": "src/engine.mjs",
+      "sha256": "601e4ae852737e208b4f574652343a03a2cb5788c4c3fb2093f1bcad3e77e4c9"
+    },
+    {
+      "path": "src/export.mjs",
+      "sha256": "fe022a1b6db1ea0c6d1f832ff2a5ec234768fffbb7faaa491a27b3f32c4515e7"
+    },
+    {
+      "path": "src/format-plan.mjs",
+      "sha256": "ba3c156e7ed267547db63bd0e2fa17b607cace54b034bbfac52f1464d649e806"
+    },
+    {
+      "path": "src/history.mjs",
+      "sha256": "9475f5c8379c14fd1ddae7a0a74ff502e60984bfe15fe4adba3d29062d1b865b"
+    },
+    {
+      "path": "src/offline.mjs",
+      "sha256": "17524e930f52f2f863d495dfacf74a07147c5e9f3bca2f4d972bc6878b783f72"
+    },
+    {
+      "path": "src/page-contract.mjs",
+      "sha256": "d916240505cb422f741abcafc4c9a0cfe54b7b5491358045a60c457f2d14446a"
+    },
+    {
+      "path": "src/roster.mjs",
+      "sha256": "cdab2fc6b2315b90425bfd09a35a01a9773280dc1be7571172c1732a538e6578"
+    },
+    {
+      "path": "src/routes.mjs",
+      "sha256": "290c7c918247c2fcfded4aee450bb6bd247f06f2a89b6a3f3313693b68603173"
+    },
+    {
+      "path": "src/schedule-worker.mjs",
+      "sha256": "d93286ea404b9c792f6049c9f305293f0a13d9c33bf599fd470c0eb9758982f6"
+    },
+    {
+      "path": "src/snapshot-view.mjs",
+      "sha256": "3173a690b4473a5b9215a26066265018913fc26ca1c2e5461342bb3f5acda05f"
+    },
+    {
+      "path": "src/snapshot.mjs",
+      "sha256": "d911233c07a082ca4d4304fc844443a116eac5e5ea54559b920a356d6d907ed3"
+    },
+    {
+      "path": "src/storage.mjs",
+      "sha256": "7d7bf25e480d9b5e519d0b373febfb76f5ebc5794a0a37a710c166bdfa2682bc"
+    },
+    {
+      "path": "src/style.css",
+      "sha256": "64e0b39c5937ca5e51f69e52702408a71b4840f22ed3f94e8fb700d1af9ef832"
+    },
+    {
+      "path": "src/sw-runtime.js",
+      "sha256": "a9663794711777eca73e10355c47535d6814e315206835f6a4c5cbad5bddbc3a"
+    },
+    {
+      "path": "src/theme.mjs",
+      "sha256": "5d14cf38422b487c5578eebda79cb59b2cc5aaa8ba8bcec495801a39e7ea1bd6"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "design/arena-v3/real-pages/approved-evidence/build.json",
+      "sha256": "513e68e712bc134282d1c8a61c64f4c15184655cc11bb5dba681d9bb0b0c2736"
+    },
+    {
+      "path": "design/arena-v3/real-pages/approved-evidence/chromium-1440-dark-reduce-score.png",
+      "sha256": "32a10e8a91fef2d1c9f04271e57a2db5e74d1ee2fa1c9d0cc76d0fd7e7febbb2"
+    },
+    {
+      "path": "design/arena-v3/real-pages/approved-evidence/chromium-1440-light-reduce-score.png",
+      "sha256": "50187e168d6771b09f59b2e73dbb11351c319448a1e26a530c80240727e6d7ea"
+    },
+    {
+      "path": "design/arena-v3/real-pages/approved-evidence/chromium-390-dark-reduce-round-or-board.png",
+      "sha256": "789233589d4560a9890a9dbd14869f71b78f4d262c2819a5e6b402737f4a2aa6"
+    },
+    {
+      "path": "design/arena-v3/real-pages/approved-evidence/chromium-390-dark-reduce-score.png",
+      "sha256": "1f008f864d8facdff5f954fc5658f47bf950dea39c3e7dd188aca562741f1378"
+    },
+    {
+      "path": "design/arena-v3/real-pages/approved-evidence/chromium-390-light-reduce-round-or-board.png",
+      "sha256": "303007707a7c375afda2d3f59971546fef447042930d04a5d05fa97aca8ad634"
+    },
+    {
+      "path": "design/arena-v3/real-pages/approved-evidence/chromium-390-light-reduce-score.png",
+      "sha256": "2604c1b23258a5a1130ae5517ec4ef60be851330d3b8a9ec584d568f45d39d0a"
+    },
+    {
+      "path": "design/arena-v3/real-pages/approved-evidence/matched-report.json",
+      "sha256": "7f38051cc4211c70f4791f9fa7eff43fcaecdff3d465f94388237a15c692d0e8"
+    },
+    {
+      "path": "design/arena-v3/real-pages/approved-evidence/report.json",
+      "sha256": "8f958e25dbeecc94f75135d6bd71f81c07ea52ffe62cd0d44fdcad42ca22984d"
+    }
+  ],
+  "limitations": [
+    "Original offline prototype ZIP remains external; not replaced by these captures",
+    "Canonical Design Lock and art direction not approved as complete",
+    "External research and independent final review outstanding",
+    "No release or deployment authorization"
+  ]
+}
