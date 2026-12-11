@@ -1,0 +1,29 @@
+name: Arena matched-state review
+on:
+  push:
+    branches: ['design/arena-match-control-v3']
+    paths:
+      - 'scripts/arena-matched-review.mjs'
+      - '.github/workflows/arena-matched-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1 axe-core@4.10.3
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: node scripts/build-arena-experiment.mjs
+      - run: node scripts/arena-matched-review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-matched-state-evidence
+          path: release-evidence/arena-matched/
+          retention-days: 30
