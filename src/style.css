@@ -864,3 +864,10 @@ main[data-active-view]:not([data-active-view=bracket]) #score-next{width:auto}
  :root[data-arena-experiment] .editor-heading{padding-block:4px}
  :root[data-arena-experiment] .metrics{margin-bottom:6px}
 }
+
+/* Arena release defect: fit overview inside desktop preview; expanded mode retains full-size scrolling. */
+@media screen and (min-width:1051px){
+ :root[data-arena-experiment] .plan-diagram:not(.fixture-preview):not(.preview-expanded) svg{
+  width:calc(100% - 18px);height:calc(100% - 18px);max-width:none;max-height:none;
+ }
+}

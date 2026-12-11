@@ -34,8 +34,15 @@ try{
  // Compare every artifact (except regenerated SW) to exact visual experiment.
  const native=join(scratch,"dist"),a=await files(candidate),b=await files(native);
  assert.deepEqual(a,b,"Native output file list differs");
- for(const p of a.filter(p=>p!=="sw.js"))assert.equal(sha(await readFile(join(native,p))),sha(await readFile(join(candidate,p))),"Native byte mismatch: "+p);
- report.checks.push({target:"preview",filesCompared:a.length-1,pass:true});
+ for(const p of a.filter(p=>p!=="sw.js")){
+  const actual=await readFile(join(native,p)),baseline=await readFile(join(candidate,p));
+  if(p==="assets/style.css"){
+   // Narrow post-approval defect repair: compare every byte against baseline + exact documented rule.
+   const approvedCorrection="\n/* Arena release defect: fit overview inside desktop preview; expanded mode retains full-size scrolling. */\n@media screen and (min-width:1051px){\n :root[data-arena-experiment] .plan-diagram:not(.fixture-preview):not(.preview-expanded) svg{\n  width:calc(100% - 18px);height:calc(100% - 18px);max-width:none;max-height:none;\n }\n}\n";
+   assert.equal(sha(actual),sha(baseline.toString("utf8")+approvedCorrection),"Unexpected visual source change");
+  }else assert.equal(sha(actual),sha(baseline),"Native byte mismatch: "+p);
+ }
+ report.checks.push({target:"preview",filesCompared:a.length-1,exactCssAppend:"desktop fit overview only",pass:true});
  await verifyOffline("dist");
  run("scripts/build-isolation.mjs");
  await verifyOffline("dist-app");
