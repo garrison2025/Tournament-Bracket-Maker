@@ -77,6 +77,8 @@ jobs:
         if: always()
       - run: node scripts/guarantee-ui-smoke.mjs
         if: always()
+      - run: node scripts/reuse-capacity-smoke.mjs
+        if: always()
       - run: node scripts/keyword-intent-smoke.mjs
         if: always()
       - run: node scripts/seo-route-smoke.mjs
