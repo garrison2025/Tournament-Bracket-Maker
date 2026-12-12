@@ -60,11 +60,17 @@ function applyTournament(next,kind="change",ids=[]){
  requireEditable();
  logEvent(kind,t,next,ids);
  if(t){undo.push(t);if(undo.length>50)undo.shift()}
- const priorSlots=slots.slice(),hadSchedule=!!lastSchedule;t=next;redo=[];invalidateSchedule();
- let retentionNotice="";
- if(hadSchedule){try{const result=retainSchedule(t,priorSlots,Number($("courts").value),Number($("duration").value),Number($("rest").value),scheduleSettings());slots=result.slots;lastSchedule=result;retentionNotice="Retained "+slots.length+" existing time slots; "+result.dropped.length+" invalidated. "+result.unscheduled+" matches need scheduling.";}catch(e){retentionNotice="Schedule invalidated: "+e.message+" Review locked matches or unlock all before replanning.";}}
+ t=next;redo=[];const retentionNotice=retainCurrentSchedule();
  render();if(retentionNotice)$("schedule-feedback").textContent=retentionNotice;markDirty();
 }
+function retainCurrentSchedule(allow=true){
+ const priorSlots=slots.slice(),hadSchedule=!!lastSchedule,priorFilter={...scheduleFilter};invalidateSchedule();
+ let retentionNotice="";
+ if(hadSchedule&&allow){try{const result=retainSchedule(t,priorSlots,Number($("courts").value),Number($("duration").value),Number($("rest").value),scheduleSettings());slots=result.slots;lastSchedule=result;scheduleFilter=priorFilter;retentionNotice="Retained "+slots.length+" existing time slots; "+result.dropped.length+" invalidated. "+result.unscheduled+" matches need scheduling.";}catch(e){retentionNotice="Schedule invalidated: "+e.message+" Review locked matches or unlock all before replanning.";}}
+ return retentionNotice;
+}
+function sameScheduleRoster(a,b){return a?.mode===b?.mode&&JSON.stringify(a.teams.map(q=>[q.id,q.name]))===JSON.stringify(b.teams.map(q=>[q.id,q.name]));}
+function restoreHistoryTournament(next,kind){const prior=t;t=next;logEvent(kind,prior,t);sync();const notice=retainCurrentSchedule(sameScheduleRoster(prior,t));render();if(notice)$("schedule-feedback").textContent=notice;markDirty();}
 function change(fn,kind="change",ids=[]){const copy=structuredClone(t);fn(copy);applyTournament(copy,kind,ids)}
 function saveResult(id,sa,sb,winner,forfeit=false){
  const next=structuredClone(t);
@@ -252,7 +258,7 @@ for(const [id,anchor] of [["wizard-names","wizard-fill"],["names","shuffle"]]){c
 function randomSeed(){return crypto.getRandomValues(new Uint32Array(1))[0]}
 $("shuffle").onclick=()=>{try{const roster=names.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),entered=prompt("Enter an unsigned 32-bit draw seed (0–4294967295). Use the same original roster order and seed to reproduce.",String(randomSeed()));if(entered===null)return;const result=drawRoster(roster,parseDrawSeed(entered));pendingDraw=result.draw;names.value=result.names.join("\n");msg("Draw seed "+result.draw.seed+" · "+result.draw.version+". Generate to apply; editing the roster clears draw provenance.")}catch(e){err(e.message)}};
 names.addEventListener("input",()=>{pendingDraw=null});
-$("generate").onclick=()=>{if(generate(false,true)){$("setup-dialog").close();setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false)}};$("undo").onclick=()=>{if(t?.finalizedAt||archiveBusy||!undo.length)return;redo.push(t);const prior=t;t=undo.pop();logEvent("undo",prior,t);invalidateSchedule();sync();render();markDirty()};$("redo").onclick=()=>{if(t?.finalizedAt||archiveBusy||!redo.length)return;undo.push(t);const prior=t;t=redo.pop();logEvent("redo",prior,t);invalidateSchedule();sync();render();markDirty()};
+$("generate").onclick=()=>{if(generate(false,true)){$("setup-dialog").close();setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false)}};$("undo").onclick=()=>{if(t?.finalizedAt||archiveBusy||!undo.length)return;redo.push(t);restoreHistoryTournament(undo.pop(),"undo")};$("redo").onclick=()=>{if(t?.finalizedAt||archiveBusy||!redo.length)return;undo.push(t);restoreHistoryTournament(redo.pop(),"redo")};
 function setView(next){const prior=view;$("view-options").open=false;if($("score-dialog").open)$("score-dialog").close();view=next;document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.view===view)));render();if(prior!==next&&root.classList.contains("editor-open"))enterUI(next==="bracket"?($("round-sheet").getClientRects().length?$("round-sheet"):$("canvas")):$(next==="matches"?"match-list":next),"view",1,190)}
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{selectedMatch=null;setView(b.dataset.view)});
 let scoreReturn=null,arenaScoreModel=null,arenaScoreSaving=false;

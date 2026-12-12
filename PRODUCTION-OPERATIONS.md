@@ -1,0 +1,16 @@
+# Production remediation — 2026-12-12
+
+Evidence: main e54e45e, [HTTP 365/368](https://github.com/garrison2025/Tournament-Bracket-Maker/actions/runs/48946876112), [live browser failure](https://github.com/garrison2025/Tournament-Bracket-Maker/actions/runs/48946876103), [domain diagnostics](https://github.com/garrison2025/Tournament-Bracket-Maker/actions/runs/48940025017). Approved architecture: one Pages project, apex bracketmakertools.com, browser-local data, no third-party scripts. No paid service, runtime worker, extra project or new origin.
+
+## Dashboard actions (not executable by repository build)
+1. Disable automatic Web Analytics/Insights injection for this Pages project and zone; verify no requests to static.cloudflareinsights.com and no beacon in HTML. Keep self-only CSP and strict browser assertions. Do not relax them to pass tests.
+2. Check zone Cache Rules/Page Rules and Browser Cache TTL; respect origin headers, bypass edge cache for /sw.js and purge affected URLs (/sw.js, /assets/style.css, /assets/brackets/home.svg). Do not use a broad cache-everything override. Verify actual /sw.js no-cache/no-store and no positive max-age. Confirm the apex example SVG and CSS do not receive noindex, while pages.dev and direct PDF templates remain noindex.
+3. Add proxied www DNS and a 301 to apex, preserving path/query. Test https://www.bracketmakertools.com/round-robin/?teams=8. Keep old pages.dev reachable and noindex until users have exported local JSON and imported it on the apex; only then add a hostname-specific permanent redirect. Do not delete browser storage or blindly redirect old saved workspaces.
+4. Check contact@bracketmakertools.com delivery; submit the 57-URL sitemap in Search Console after production checks. Indexing/ranking and real crawler access remain external evidence.
+
+## Verification
+- Run Tournament quality, Full production HTTP verification, and Arena live HTTPS browser acceptance on the current main SHA. HTTP audit must cover all built resources and strict headers, not just status 200. Live browser must retain zero unexpected cross-origin or non-read requests.
+- Domain diagnostics records DNS, redirects, sitemap and synthetic crawler requests; synthetic UA is not real bot access.
+- If dashboard changes are made without a source push, rerun the current workflows. Monthly regression remains enabled; historical design workflows are not required for routine production maintenance.
+
+References: https://developers.cloudflare.com/pages/configuration/headers/ and https://developers.cloudflare.com/pages/configuration/serving-pages/.

@@ -2,7 +2,16 @@ name: Arena live HTTPS browser acceptance
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/arena-live-browser.yml', 'scripts/browser-smoke.mjs']
+    paths:
+      - 'src/**'
+      - 'scripts/build.mjs'
+      - 'scripts/blank-pdf.mjs'
+      - 'scripts/preview-http.mjs'
+      - 'scripts/browser-smoke.mjs'
+      - 'package.json'
+      - '.github/workflows/arena-live-browser.yml'
+  schedule:
+    - cron: '0 2 1 * *'
   workflow_dispatch:
 permissions:
   contents: read
