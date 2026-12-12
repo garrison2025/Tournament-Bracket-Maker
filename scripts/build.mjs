@@ -123,7 +123,14 @@ await writeFile(out+"/404.html",shell("Page not found","Page not found",'<main c
 await writeFile(out+"/robots.txt","User-agent: *\nAllow: /\n"+(indexPublic?"Sitemap: "+publicOrigin+"/sitemap.xml\n":""));
 if(indexPublic){await writeFile(out+"/sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+routes.map(r=>"  <url><loc>"+esc(publicOrigin+r.path)+"</loc></url>").join("\n")+"\n</urlset>\n");}
 await writeFile(out+"/_headers","/*\n"+(indexPublic?"":"  X-Robots-Tag: noindex, follow\n")+"  ! Cache-Control\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'\n");
-if(combined&&indexPublic)await writeFile(out+"/_headers",await readFile(out+"/_headers","utf8")+"\nhttps://tournament-bracket-maker-64w.pages.dev/*\n  X-Robots-Tag: noindex, follow\n\nhttps://:version.tournament-bracket-maker-64w.pages.dev/*\n  X-Robots-Tag: noindex, follow\n\nhttps://www.bracketmakertools.com/*\n  X-Robots-Tag: noindex, follow\n\nhttps://bracketmakertools.com/*\n  ! X-Robots-Tag\n");
+if(combined&&indexPublic){
+ // Host-specific indexing restrictions belong to HTML documents, not shared assets.
+ // Avoid contaminating cached CSS/images across Pages aliases.
+ const hosts=["https://tournament-bracket-maker-64w.pages.dev","https://:version.tournament-bracket-maker-64w.pages.dev","https://www.bracketmakertools.com"];
+ const documentPaths=[...routes.map(r=>r.path),"/contact/","/about/","/privacy/","/terms/","/snapshot/","/404.html"];
+ const aliases=hosts.flatMap(host=>documentPaths.map(path=>host+path+"\n  X-Robots-Tag: noindex, follow\n"));
+ await writeFile(out+"/_headers",await readFile(out+"/_headers","utf8")+"\n"+aliases.join("\n")+"\nhttps://bracketmakertools.com/*\n  ! X-Robots-Tag\n");
+}
 if(directPdf)await writeFile(out+"/_headers",await readFile(out+"/_headers","utf8")+"\n/assets/pdf/*\n  X-Robots-Tag: noindex, follow\n");
 if(!publicSite){
  const files=[];async function walk(dir){for(const item of await readdir(out+dir,{withFileTypes:true})){const path=dir+"/"+item.name;if(item.isDirectory()){if(path!=="/assets/social")await walk(path);}else if(/\.(?:mjs|css|html|svg|png)$/.test(item.name)&&item.name!=="404.html"){const bytes=await readFile(out+path),url=path.endsWith("/index.html")?path.slice(0,-10):path;files.push({url,sha:createHash("sha256").update(bytes).digest("hex"),size:bytes.length});}}}
