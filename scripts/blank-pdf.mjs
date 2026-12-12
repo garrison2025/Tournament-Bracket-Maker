@@ -1,6 +1,6 @@
 import {Resvg} from "@resvg/resvg-js";
 import {deflateSync} from "node:zlib";
-import {printTiles} from "../src/export.mjs";
+import {diagram,printTiles} from "../src/export.mjs";
 const PT=72/25.4,W=297*PT,H=210*PT;
 const buf=x=>Buffer.isBuffer(x)?x:Buffer.from(x,"ascii");
 const num=x=>Number(x.toFixed(3)).toString();
@@ -14,11 +14,19 @@ export function blankPdf(r,t){
  const add=v=>{objects.push(v);return objects.length-1;};
  const stream=(dict,data)=>Buffer.concat([buf("<< "+dict+" /Length "+data.length+" >>\nstream\n"),data,buf("\nendstream")]);
  const font=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"),kids=[];
+ // Render the unmodified, full-viewBox SVG exactly once. Do not hand a cropped SVG
+ // to the native renderer (resvg 2.6.2 aborted on clipped geometry in CI).
+ const svg=diagram(t,{blank:true}),dims=svg.match(/width="(\d+)" height="(\d+)" viewBox="0 0 \d+ \d+"/);
+ if(!dims)throw Error("Blank diagram dimensions unavailable");
+ const sw=Number(dims[1]),sh=Number(dims[2]),factor=sw*sh*4<=16000000&&Math.max(sw,sh)*2<=8192?2:1;
+ console.log("Blank PDF source",r.path,sw,sh,"scale",factor,"tiles",plan.pages.length);
+ const im=new Resvg(svg,{fitTo:{mode:"zoom",value:factor},font:{loadSystemFonts:true,defaultFontFamily:"DejaVu Sans"}}).render(),rgba=im.pixels;
+ if(im.width!==sw*factor||im.height!==sh*factor||rgba.length!==im.width*im.height*4)throw Error("Unexpected full PDF raster dimensions");
  for(const [i,tile] of plan.pages.entries()){
-  const im=new Resvg(tile.svg,{background:"#ffffff",fitTo:{mode:"zoom",value:2},font:{loadSystemFonts:true,defaultFontFamily:"DejaVu Sans"}}).render(),rgba=im.pixels;
-  if(rgba.length!==im.width*im.height*4||im.width>4000||im.height>4000)throw Error("Invalid PDF tile raster");
-  const rgb=Buffer.alloc(im.width*im.height*3);for(let j=0,k=0;j<rgba.length;j+=4,k+=3){if(rgba[j+3]!==255)throw Error("PDF tile must be opaque");rgb[k]=rgba[j];rgb[k+1]=rgba[j+1];rgb[k+2]=rgba[j+2];}
-  const image=add(stream("/Type /XObject /Subtype /Image /Width "+im.width+" /Height "+im.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode",deflateSync(rgb,{level:6})));
+  const [bx,by,bw0,bh0]=tile.box,tx=bx*factor,ty=by*factor,tw=bw0*factor,th=bh0*factor;
+  if(![tx,ty,tw,th].every(Number.isInteger)||tx<0||ty<0||tw<1||th<1||tx+tw>im.width||ty+th>im.height)throw Error("Invalid PDF crop");
+  const rgb=Buffer.alloc(tw*th*3);for(let y=0,k=0;y<th;y++){let j=((ty+y)*im.width+tx)*4;for(let x=0;x<tw;x++,j+=4,k+=3){const a=rgba[j+3];if(a!==255)throw Error("Blank diagram must have opaque background");rgb[k]=rgba[j];rgb[k+1]=rgba[j+1];rgb[k+2]=rgba[j+2];}}
+  const image=add(stream("/Type /XObject /Subtype /Image /Width "+tw+" /Height "+th+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode",deflateSync(rgb,{level:6})));
   const [,,bw,bh]=tile.box,scale=Math.min(.75,(W-20*PT)/bw,(H-38*PT)/bh),dw=bw*scale,dh=bh*scale,x=(W-dw)/2,y=24*PT+(H-38*PT-dh)/2;
   const commands="0.13 0.16 0.20 rg\n"+text(10*PT,H-10*PT,16,r.h1+" | "+r.count+" entrants")+text(10*PT,H-16*PT,9,"Blank printable template | A4 landscape | Page "+(i+1)+" of "+plan.pages.length+" (row "+tile.row+", column "+tile.col+")")+"q "+num(dw)+" 0 0 "+num(dh)+" "+num(x)+" "+num(y)+" cm /Im1 Do Q\n"+text(10*PT,15*PT,9,blankPdfScope(r))+text(10*PT,10*PT,9,"bracketmakertools.com"+r.path+" | Handwrite names and scores; not a fillable form.");
   const contents=add(stream("",buf(commands)));
