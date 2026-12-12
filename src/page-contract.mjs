@@ -1,4 +1,5 @@
 // Public editorial fields only; extracted from V1.4 approved route contract.
+// Additional adjacent-count links preserve every original contract link.
 export const pageContract = {
   "/": {
     "title": "Free Tournament Bracket Maker – Create & Print Online",
@@ -407,7 +408,8 @@ export const pageContract = {
       "/round-robin/",
       "/double-elimination/6-team/",
       "/single-elimination/6-team/",
-      "/round-robin/5-team/"
+      "/round-robin/5-team/",
+      "/round-robin/8-team/"
     ]
   },
   "/single-elimination/6-team/": {
@@ -553,7 +555,8 @@ export const pageContract = {
       "/",
       "/double-elimination/",
       "/single-elimination/16-team/",
-      "/double-elimination/15-team/"
+      "/double-elimination/15-team/",
+      "/double-elimination/20-team/"
     ]
   },
   "/double-elimination/20-team/": {
@@ -569,7 +572,9 @@ export const pageContract = {
     "links": [
       "/",
       "/double-elimination/",
-      "/single-elimination/20-team/"
+      "/single-elimination/20-team/",
+      "/double-elimination/16-team/",
+      "/double-elimination/24-team/"
     ]
   },
   "/single-elimination/20-team/": {
@@ -586,7 +591,8 @@ export const pageContract = {
       "/",
       "/single-elimination/",
       "/double-elimination/20-team/",
-      "/single-elimination/19-team/"
+      "/single-elimination/19-team/",
+      "/single-elimination/22-team/"
     ]
   },
   "/single-elimination/13-team/": {
@@ -692,7 +698,8 @@ export const pageContract = {
     "links": [
       "/",
       "/single-elimination/",
-      "/single-elimination/23-team/"
+      "/single-elimination/23-team/",
+      "/single-elimination/20-team/"
     ]
   },
   "/swiss-system/": {
@@ -790,7 +797,8 @@ export const pageContract = {
       "/round-robin/",
       "/single-elimination/8-team/",
       "/double-elimination/8-team/",
-      "/round-robin/9-team/"
+      "/round-robin/9-team/",
+      "/round-robin/6-team/"
     ]
   },
   "/single-elimination/30-team/": {
@@ -805,7 +813,9 @@ export const pageContract = {
     ],
     "links": [
       "/",
-      "/single-elimination/"
+      "/single-elimination/",
+      "/single-elimination/28-team/",
+      "/single-elimination/32-team/"
     ]
   },
   "/double-elimination/15-team/": {
@@ -841,7 +851,8 @@ export const pageContract = {
       "/round-robin/",
       "/single-elimination/10-team/",
       "/double-elimination/10-team/",
-      "/round-robin/9-team/"
+      "/round-robin/9-team/",
+      "/round-robin/12-team/"
     ]
   },
   "/double-elimination/24-team/": {
@@ -857,7 +868,8 @@ export const pageContract = {
     "links": [
       "/",
       "/double-elimination/",
-      "/single-elimination/24-team/"
+      "/single-elimination/24-team/",
+      "/double-elimination/20-team/"
     ]
   },
   "/single-elimination/4-team/": {
@@ -908,7 +920,9 @@ export const pageContract = {
     ],
     "links": [
       "/",
-      "/single-elimination/"
+      "/single-elimination/",
+      "/single-elimination/25-team/",
+      "/single-elimination/30-team/"
     ]
   },
   "/single-elimination/25-team/": {
@@ -924,7 +938,8 @@ export const pageContract = {
     "links": [
       "/",
       "/single-elimination/",
-      "/single-elimination/24-team/"
+      "/single-elimination/24-team/",
+      "/single-elimination/28-team/"
     ]
   },
   "/round-robin/12-team/": {
@@ -941,7 +956,8 @@ export const pageContract = {
       "/",
       "/round-robin/",
       "/single-elimination/12-team/",
-      "/double-elimination/12-team/"
+      "/double-elimination/12-team/",
+      "/round-robin/10-team/"
     ]
   },
   "/double-elimination/4-team/": {
@@ -1081,7 +1097,8 @@ export const pageContract = {
     ],
     "links": [
       "/",
-      "/single-elimination/"
+      "/single-elimination/",
+      "/single-elimination/30-team/"
     ]
   }
 };
