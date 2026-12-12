@@ -22,8 +22,8 @@ export async function save(key,data,expected){
  const d=await db();try{return await transaction(d,"readwrite",(s,set,abort)=>{const r=s.get(key);r.onerror=()=>abort(r.error);r.onsuccess=()=>{
  try{const revision=r.result?.revision||0;if(revision!==expected){abort(Error("A newer save exists. Load it or export this project first."));return;}
  if(!Number.isSafeInteger(revision+1))throw Error("Invalid project revision.");
- const next=revision+1,write=s.put({key,revision:next,data});write.onerror=()=>abort(write.error);set(next);
+ const next=revision+1,write=s.put({key,revision:next,data,updatedAt:Date.now()});write.onerror=()=>abort(write.error);set(next);
  }catch(e){abort(e);}
  };});}finally{d.close();}
 }
-export async function list(){const d=await db();try{return await transaction(d,"readonly",(s,set,abort)=>{const r=s.getAll();r.onsuccess=()=>{try{set(r.result.map(x=>({key:x.key,revision:x.revision,name:typeof x.data?.project?.name==="string"?x.data.project.name:"",count:Array.isArray(x.data?.project?.teams)?x.data.project.teams.length:0})));}catch(e){abort(e);}};r.onerror=()=>abort(r.error);});}finally{d.close();}}
+export async function list(){const d=await db();try{return await transaction(d,"readonly",(s,set,abort)=>{const r=s.getAll();r.onsuccess=()=>{try{set(r.result.map(x=>({key:x.key,revision:x.revision,name:typeof x.data?.project?.name==="string"?x.data.project.name:"",count:Array.isArray(x.data?.project?.teams)?x.data.project.teams.length:0,mode:typeof x.data?.project?.mode==="string"?x.data.project.mode:"",finished:!!x.data?.project?.finalizedAt,updatedAt:Number.isFinite(x.updatedAt)?x.updatedAt:0})));}catch(e){abort(e);}};r.onerror=()=>abort(r.error);});}finally{d.close();}}

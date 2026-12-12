@@ -326,3 +326,7 @@
 /* Preserve the compact home guide while exposing its contracted headings. */
 :root[data-arena-experiment] #learn .guide-title{font-size:30px;line-height:1.15;letter-spacing:-1px;margin:0 0 16px;font-weight:750}
 :root[data-arena-experiment] #learn .field-guide summary h2{font:inherit;letter-spacing:normal;margin:0;color:inherit}
+
+.saved-project-dialog{width:min(560px,calc(100vw - 24px));max-height:85dvh;overflow:auto;box-sizing:border-box;padding:20px;background:var(--c-surface);color:var(--c-ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 60px var(--c-shadow-strong)}
+.saved-project-dialog::backdrop{background:var(--c-overlay)}
+.saved-project-dialog h2{margin:0 0 8px}.saved-project-dialog input,.saved-project-dialog select{display:block;width:100%;margin:8px 0;box-sizing:border-box}.saved-project-dialog select[size]{min-height:144px;max-height:34vh}.saved-project-actions{display:flex;flex-wrap:wrap;gap:8px}.saved-project-actions button{flex:1 1 auto}.saved-project-dialog p{overflow-wrap:anywhere}
