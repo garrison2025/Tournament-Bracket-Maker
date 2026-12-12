@@ -53,6 +53,8 @@ jobs:
         if: always()
       - run: node scripts/large-board-smoke.mjs
         if: always()
+      - run: node scripts/large-round-recovery-smoke.mjs
+        if: always()
       - run: node scripts/release-width-smoke.mjs
         if: always()
       - run: node scripts/final-ui-audit.mjs
