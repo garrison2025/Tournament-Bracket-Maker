@@ -360,3 +360,17 @@
 }
 
 @media screen and (max-width:359px){:root[data-arena-experiment] .actions{min-width:0;max-width:100%;box-sizing:border-box}:root[data-arena-experiment] .actions .project-select{flex:1 1 100%;min-width:0;max-width:100%;flex-wrap:wrap}:root[data-arena-experiment] #projects{flex:1 1 100px;min-width:0;width:100%;max-width:100%}:root[data-arena-experiment] #editor-project-library{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}}
+
+/* Safari's intrinsic min-content sizing must not widen the narrow editor. */
+@media screen and (max-width:359px){
+ :root[data-arena-experiment] main.editor-open :is(.workspace,.results,.aurora-work-area,.aurora-board,.aurora-inspector,.actions,#match-list,#match-rows,.match,.match-queue-head,.match-filters,.match-pagination){min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+ :root[data-arena-experiment] main.editor-open :is(.aurora-work-area,#match-rows){width:100%}
+ :root[data-arena-experiment] #match-list{padding-inline:8px;overflow:auto}
+ :root[data-arena-experiment] #match-rows .match{grid-template-columns:minmax(0,1fr) minmax(0,40px) minmax(0,1fr) minmax(0,40px);overflow-wrap:anywhere}
+ :root[data-arena-experiment] #match-rows .match>*{min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+ :root[data-arena-experiment] #match-rows .match :is(button,select){white-space:normal;overflow-wrap:anywhere}
+ :root[data-arena-experiment] :is(.command-info,.match-pagination>div,.actions>*){min-width:0;max-width:100%;overflow-wrap:anywhere}
+ :root[data-arena-experiment] .aurora-inspector .match-command{flex-wrap:wrap;min-width:0;max-width:100%}
+ :root[data-arena-experiment] .actions :is(button,.upload){white-space:normal;overflow-wrap:anywhere}
+ :root[data-arena-experiment] .match-filters :is(input,select){min-width:0;max-width:100%}
+}
