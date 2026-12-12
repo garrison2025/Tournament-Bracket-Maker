@@ -5,7 +5,7 @@
  --c-page:#121314;--c-surface:#202123;--c-canvas:#10192e;--c-line:#3c4043;--c-control:#7588ab;--c-subtle:#292a2c;--c-ink:#f5f8ff;--c-secondary:#dce7fc;--c-muted:#b3c2de;--c-accent:#ff966d;--c-accent-hover:#ffb696;--c-accent-soft:#42281e;--c-focus:#91bcff;--c-accent-border:#618eea;--arena-on:#081b3c;--lift:0 6px 20px #08112818;
 }
 :root[data-arena-experiment][data-ui-theme=light]{
- --c-page:#f8f8f4;--c-surface:white;--c-canvas:#f4f7fd;--c-line:#deded7;--c-control:#8595af;--c-subtle:#f4f4ef;--c-ink:#1b1b1a;--c-secondary:#393936;--c-muted:#61615c;--c-accent:#c93c13;--c-accent-hover:#aa3011;--c-accent-soft:#ffede4;--c-focus:#144cce;--c-accent-border:#88abff;--arena-on:white;--lift:0 3px 8px #19376e05,0 12px 32px #233d7410;
+ --c-page:#f8f8f4;--c-surface:white;--c-canvas:#f4f7fd;--c-line:#deded7;--c-control:#8595af;--c-subtle:#f4f4ef;--c-ink:#1b1b1a;--c-secondary:#393936;--c-muted:#61615c;--c-accent:#b93612;--c-accent-hover:#aa3011;--c-accent-soft:#ffede4;--c-focus:#144cce;--c-accent-border:#88abff;--arena-on:white;--lift:0 3px 8px #19376e05,0 12px 32px #233d7410;
 }
 :root[data-arena-experiment] {
  & body{font-family:"Segoe UI",system-ui,sans-serif}
@@ -332,3 +332,9 @@
 .saved-project-dialog h2{margin:0 0 8px}.saved-project-dialog input,.saved-project-dialog select{display:block;width:100%;margin:8px 0;box-sizing:border-box}.saved-project-dialog select[size]{min-height:144px;max-height:34vh}.saved-project-actions{display:flex;flex-wrap:wrap;gap:8px}.saved-project-actions button{flex:1 1 auto}.saved-project-dialog p{overflow-wrap:anywhere}
 
 #wizard-quick-create{flex:1 1 auto;min-height:44px;border:1px solid var(--c-control);font-weight:650}#wizard-quick-create[hidden]{display:none!important}@media(max-width:420px){.wizard-navigation:has(#wizard-quick-create:not([hidden])){flex-wrap:wrap}.wizard-navigation:has(#wizard-quick-create:not([hidden])) button{flex:1 1 125px}}
+
+@media screen{
+:root[data-arena-experiment] .landing-secondary-actions{flex-wrap:wrap}
+:root[data-arena-experiment] .landing-secondary-actions #project-library{min-height:44px;padding:5px 8px;border:0;background:transparent;color:var(--c-secondary);font-size:13px;font-weight:600;white-space:nowrap}
+:root[data-arena-experiment] .landing-secondary-actions #project-library:hover{text-decoration:underline}
+}
