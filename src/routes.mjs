@@ -7,7 +7,7 @@ const config = [
 ["league-schedule","League Schedule Maker",[]],
 ["3-game-guarantee","3 Game Guarantee Bracket Generator",[]]
 ];
-export const routes=[{path:"/",mode:"single-elimination",count:6,h1:"Tournament Bracket Maker",title:"Free Tournament Bracket Maker – Create & Print Online",description:"Create a tournament bracket for free. Set up participants, customize rules, manage results, and print or export. No account required."}];
+export const routes=[{path:"/",mode:"single-elimination",count:8,h1:"Tournament Bracket Maker",title:"Free Tournament Bracket Maker – Create & Print Online",description:"Create a tournament bracket for free. Set up participants, customize rules, manage results, and print or export. No account required."}];
 for(const [mode,name,counts] of config){
  const phrase=mode==="round-robin"?"round robin schedule":mode==="swiss-system"?"Swiss tournament":mode==="league-schedule"?"league schedule":name.toLowerCase();
  routes.push({path:"/"+mode+"/",mode,count:6,h1:name,title:"Free "+name+" – Create & Print Online",description:mode==="3-game-guarantee"?"Plan a three-game guarantee tournament with a supported format. Review the minimum planned games per eligible team before generating.":(mode==="round-robin"||mode==="league-schedule"?"Generate a ":"Create a ")+phrase+" for free. Set up participants, customize rules, manage results, and print or export. No account required."});
@@ -41,7 +41,7 @@ export function faq(r){
  }
  let detail="Choose a format, enter the participant names, then generate. Put higher seeds earlier in the list or shuffle the names before generating.";
  if(r.mode==="swiss-system")detail="Choose the number of rounds before generating. Complete each round before requesting the next pairing. A bye awards win points and is not a played game. Pairing may stop if no non-repeat solution is found.";
- if(r.mode==="3-game-guarantee")detail="For six teams, two groups of three play two matches each, followed by a placement match. Other supported sizes of four or more use a full round robin. Complete group results and resolve ties before generating placement matches.";
+ if(r.mode==="3-game-guarantee")detail="For six teams, two groups of three play two matches each, followed by a placement match. Four, five and seven teams use a full round robin. Eight to 64 teams use balanced groups of at least four; each group winner advances to a single-elimination playoff. Complete group results and resolve ties before generating the next stage.";
  if(r.mode==="league-schedule")detail="Enter names, choose single or double fixtures, then set courts, match minutes, rest, referees and scheduling window. Unscheduled matches are reported separately.";
  if(r.cycles===2)detail="Choose Double cycles to schedule each opponent twice, reversing the participant order on the second fixture.";
  return [["How do I choose the number of participants and rules?",detail],["How can I edit, save or print the result?","Edit ready match scores or record a winner without a score. Save on this browser or export a JSON backup. Use the print center for a blank template, a completed bracket, a match list or browser-generated PDF."]];
