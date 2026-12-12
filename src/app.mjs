@@ -404,8 +404,14 @@ $("quick-generate").onclick=()=>{
 };
 
 $("setup-dialog").addEventListener("close",()=>$("toggle-settings").setAttribute("aria-expanded","false"));
-function setAppearance(light){document.documentElement.dataset.uiTheme=light?"light":"dark";$("ui-theme").textContent=light?"Dark appearance":"Light appearance";$("ui-theme").setAttribute("aria-pressed",String(!light));try{localStorage.setItem("bracketlab-ui-theme",light?"light":"dark")}catch{}}
-let storedLight=false;try{storedLight=localStorage.getItem("bracketlab-ui-theme")==="light"}catch{}setAppearance(storedLight);$("ui-theme").onclick=()=>{setAppearance(document.documentElement.dataset.uiTheme!=="light");$("view-options").open=false};
+function setAppearance(light){studioTheme.setAttribute("aria-pressed",String(!light));studioTheme.title=light?"Use dark mode":"Use light mode";document.documentElement.dataset.uiTheme=light?"light":"dark";$("ui-theme").textContent=light?"Dark appearance":"Light appearance";$("ui-theme").setAttribute("aria-pressed",String(!light));try{localStorage.setItem(appearanceKey,light?"light":"dark")}catch{}}
+const appearanceKey="bracketlab-studio-theme";
+let storedLight=true;try{storedLight=localStorage.getItem(appearanceKey)!=="dark"}catch{}
+const studioTheme=$("studio-theme");
+studioTheme.hidden=false;
+setAppearance(storedLight);
+studioTheme.onclick=()=>{$("ui-theme").click();if(!root.classList.contains("editor-open")){if($("explorer-count"))$("explorer-count").dispatchEvent(new Event("input"));else syncFields()}};
+$("ui-theme").onclick=()=>{setAppearance(document.documentElement.dataset.uiTheme!=="light");$("view-options").open=false};
 $("theme-toggle").onclick=()=>{canvasTheme=canvasTheme==="dark"?"light":"dark";$("theme-toggle").textContent=canvasTheme==="dark"?"Light canvas":"Dark canvas";$("theme-toggle").setAttribute("aria-pressed",String(canvasTheme==="dark"));$("canvas").dataset.theme=canvasTheme;render();$("view-options").open=false};
 count.addEventListener("change",()=>{const lines=names.value.split(/\r?\n/).filter(s=>s.trim());if(lines.every((s,i)=>s==="Team "+(i+1)))try{fill()}catch(e){err(e.message)}});
 requestAnimationFrame(()=>{if(window.innerWidth>=1000)fitCanvas()});
@@ -672,7 +678,7 @@ function showPlan(format,roster,options={}){
  const panel=$("plan-diagram");try{
  const p=formatPlan(roster.length,format,options),planKey=JSON.stringify([format,roster.length,options.cycles,options.rounds,options.bestOf,options.thirdPlace]),formatChanged=previousPlan?.format!==format,planChanged=previousPlan&&previousPlan.key!==planKey;const title=[...mode.options].find(x=>x.value===format)?.text||format;
  $("plan-title").textContent=title;$("plan-size").textContent=roster.length+" entrants";
- const metrics=$("plan-metrics");metrics.replaceChildren();for(const [label,value] of [["Planned games",p.games],["Rounds / stages",p.rounds],["Min. games",p.minimum]]){const cell=el("div");cell.append(el("strong",value),el("span",label));metrics.append(cell)}
+ const metrics=$("plan-metrics");metrics.replaceChildren();for(const [label,value] of [["Planned games",p.games],["Rounds",p.rounds],["Min. games",p.minimum]]){const cell=el("div");cell.append(el("strong",value),el("span",label));metrics.append(cell)}
  $("plan-note").textContent=p.note;
  // Cap preview geometry, not the actual competition. Labels clearly disclose sample size.
  const knockout=["single-elimination","double-elimination"].includes(format);
