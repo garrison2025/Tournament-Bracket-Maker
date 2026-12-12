@@ -164,6 +164,7 @@ function renderMatches(st=resolve(t)){
    input.setAttribute("aria-label","Score "+label(t,i?p.b:p.a)+" for "+m.id);
    input.value=(i?m.result?.sb:m.result?.sa)??"";
   });
+  apply.dataset.scoreApply="";
   apply.onclick=()=>{
    try{
     if(scores.some(input=>input.value===""))throw Error("Enter both scores.");
@@ -179,7 +180,7 @@ function renderMatches(st=resolve(t)){
    if(winner)try{saveResult(m.id,0,0,winner)}catch(e){err(e.message)}
   };
   row.append(meta,el("span",label(t,p.a),"name"),scores[0],el("span",label(t,p.b),"name"),scores[1],apply,decision);
-  if(["ready","completed"].includes(p.state)){const draft=t.matchday?.drafts?.find(q=>q.id===m.id);const gamesButton=el("button",t.options.bestOf>1?(m.result?.games?"Edit games ("+m.result.games.length+")":draft?"Resume games ("+draft.games.length+")":"Game details / timer"):"Match timer");gamesButton.type="button";gamesButton.onclick=()=>openMatch(m.id);row.append(gamesButton);}
+  if(["ready","completed"].includes(p.state)){const draft=t.matchday?.drafts?.find(q=>q.id===m.id);const gamesButton=el("button",t.options.bestOf>1?(m.result?.games?"Edit games ("+m.result.games.length+")":draft?"Resume games ("+draft.games.length+")":"Game details / timer"):"Match timer");gamesButton.type="button";gamesButton.className="match-day-details";gamesButton.onclick=()=>openMatch(m.id);row.append(gamesButton);}
    if(["walkover","canceled","void"].includes(p.state)){for(const input of [...scores,apply,decision])input.disabled=true;meta.textContent+=" · "+(p.state==="walkover"?"Withdrawal walkover":p.state==="void"?"Void result (retained for restoration)":"Canceled");}else if(m.result?.kind==="walkover"){meta.textContent+=" · Forfeit";}
   if(["round-robin","league-schedule"].includes(t.mode)&&!t.teams.some(q=>q.withdrawn&&(q.id===p.a||q.id===p.b))){
    const action=el("button",p.state==="canceled"?"Restore match":m.result?"Clear result":"Cancel match","match-exception");

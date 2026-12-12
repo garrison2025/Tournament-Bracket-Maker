@@ -871,3 +871,13 @@ main[data-active-view]:not([data-active-view=bracket]) #score-next{width:auto}
   width:calc(100% - 18px);height:calc(100% - 18px);max-width:none;max-height:none;
  }
 }
+
+/* Match-day controls inherit the approved Arena palette and remain usable on narrow screens. */
+.match-day-details{grid-column:2/-1;min-height:44px;min-width:0;white-space:normal}
+.matchday-clock{margin:12px 0 0;padding:12px;border:1px solid var(--c-line);border-radius:9px;min-width:0}
+.matchday-clock .standings-heading{padding:0;background:none;flex-wrap:wrap}
+.matchday-clock output{font-size:1.5rem;font-weight:750;font-variant-numeric:tabular-nums}
+.matchday-clock small,.series-progress{display:block;margin-top:8px;overflow-wrap:anywhere;color:var(--c-muted)}
+#score-content textarea{display:block;width:100%;max-width:100%;min-width:0;resize:vertical}
+#save-game-progress{min-height:44px;width:100%;white-space:normal}
+@media(max-width:700px){.match-day-details{grid-column:1/-1}}
