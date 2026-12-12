@@ -192,7 +192,7 @@ function renderStandings(st){
  const rules=el("details",undefined,"standings-group ranking-help");rules.append(el("summary","How ranks and tie-breaks work"),el("p","Points are compared first. Head-to-head uses completed results within the tied subgroup only when all pairs have played equally often; otherwise skipped. Buchholz (Swiss only) uses current points of completed non-forfeit opponents, excluding byes and unfinished matches. Unresolved ties share rank."));
  host.append(rules,management,historyPanel);
 }
-function auroraInitials(name){return Array.from(String(name).trim()).filter(x=>!/\s/u.test(x)).slice(0,2).join("").toUpperCase()||"–";}
+function auroraInitials(name){const number=/^(?:Team|Player) (\d+)$/i.exec(name);if(number)return number[1];return Array.from(String(name).trim()).filter(x=>!/\s/u.test(x)).slice(0,2).join("").toUpperCase()||"–";}
 function renderAuroraOverview(st,played,ready,champion){
  const host=$("aurora-overview");host.replaceChildren();
  const pool=["round-robin","league-schedule","swiss-system","group-stage","3-game-guarantee"].includes(t.mode);
@@ -410,7 +410,7 @@ let storedLight=true;try{storedLight=localStorage.getItem(appearanceKey)!=="dark
 const studioTheme=$("studio-theme");
 studioTheme.hidden=false;
 setAppearance(storedLight);
-studioTheme.onclick=()=>{$("ui-theme").click();if(!root.classList.contains("editor-open")){if($("explorer-count"))$("explorer-count").dispatchEvent(new Event("input"));else syncFields()}};
+studioTheme.onclick=()=>{$("ui-theme").click();if(!root.classList.contains("editor-open")){showPlan.redraw?.()}};
 $("ui-theme").onclick=()=>{setAppearance(document.documentElement.dataset.uiTheme!=="light");$("view-options").open=false};
 $("theme-toggle").onclick=()=>{canvasTheme=canvasTheme==="dark"?"light":"dark";$("theme-toggle").textContent=canvasTheme==="dark"?"Light canvas":"Dark canvas";$("theme-toggle").setAttribute("aria-pressed",String(canvasTheme==="dark"));$("canvas").dataset.theme=canvasTheme;render();$("view-options").open=false};
 count.addEventListener("change",()=>{const lines=names.value.split(/\r?\n/).filter(s=>s.trim());if(lines.every((s,i)=>s==="Team "+(i+1)))try{fill()}catch(e){err(e.message)}});
@@ -675,10 +675,11 @@ function showEditor(scroll=true){const wasOpen=root.classList.contains("editor-o
 function setPreviewZoom(expanded){const panel=$("plan-diagram"),b=$("preview-zoom"),changed=panel.classList.contains("preview-expanded")!==expanded;panel.classList.toggle("preview-expanded",expanded);b.setAttribute("aria-pressed",String(expanded));b.textContent=expanded?"Fit overview ↙":"Expand diagram ↗";panel.scrollTo(0,0);if(changed)enterUI(panel.querySelector("svg"),"preview-zoom",1,180)}
 $("preview-zoom").onclick=()=>setPreviewZoom($("preview-zoom").getAttribute("aria-pressed")!=="true");
 function showPlan(format,roster,options={}){
+ showPlan.redraw=()=>showPlan(format,roster,options);
  const panel=$("plan-diagram");try{
  const p=formatPlan(roster.length,format,options),planKey=JSON.stringify([format,roster.length,options.cycles,options.rounds,options.bestOf,options.thirdPlace]),formatChanged=previousPlan?.format!==format,planChanged=previousPlan&&previousPlan.key!==planKey;const title=[...mode.options].find(x=>x.value===format)?.text||format;
  $("plan-title").textContent=title;$("plan-size").textContent=roster.length+" entrants";
- const metrics=$("plan-metrics");metrics.replaceChildren();for(const [label,value] of [["Planned games",p.games],["Rounds",p.rounds],["Min. games",p.minimum]]){const cell=el("div");cell.append(el("strong",value),el("span",label));metrics.append(cell)}
+ const metrics=$("plan-metrics");metrics.replaceChildren();for(const [label,value] of [["Planned games",p.games],["Rounds / stages",p.rounds],["Min. games",p.minimum]]){const cell=el("div");cell.append(el("strong",value),el("span",label));metrics.append(cell)}
  $("plan-note").textContent=p.note;
  // Cap preview geometry, not the actual competition. Labels clearly disclose sample size.
  const knockout=["single-elimination","double-elimination"].includes(format);
