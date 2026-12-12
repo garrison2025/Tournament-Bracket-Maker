@@ -25,10 +25,10 @@ try{
    if(scenario.n===2){await p.locator("#score-next").click();await p.locator("#score-content input").nth(0).fill("2");await p.locator("#score-content input").nth(1).fill("1");await p.getByRole("button",{name:"Save result",exact:true}).click()}
    await p.locator("#print").click();await p.locator("#paper").selectOption(scenario.paper);await p.locator("#orientation").selectOption(scenario.orientation);await p.locator("#print-layout").selectOption(scenario.layout);await p.locator("#print-blank").setChecked(scenario.blank);
    const pdf=dest+"/"+scenario.name+".pdf",xlsx=dest+"/"+scenario.name+".xlsx";
-   const data=await saveDownload(p,"#download-pdf",pdf);assert.equal(data.subarray(0,8).toString(),"%PDF-1.4");
+   const planned=Number((await p.locator("#print-info").innerText()).match(/^(\d+) planned pages/)?.[1]);assert.ok(planned>0);if(scenario.pages)assert.equal(planned,scenario.pages);const data=await saveDownload(p,"#download-pdf",pdf);assert.equal(data.subarray(0,8).toString(),"%PDF-1.4");
    const info=execFileSync("pdfinfo",[pdf],{encoding:"utf8"}),pages=Number(info.match(/^Pages:\s+(\d+)/m)?.[1]),size=info.match(/^Page size:\s+([\d.]+) x ([\d.]+) pts/m);assert.ok(pages>=1&&pages<=160);
    const mm={A4:[210,297],A3:[297,420],Letter:[215.9,279.4]}[scenario.paper],expected=(scenario.orientation==="landscape"?mm.slice().reverse():mm).map(x=>x*72/25.4);
-   assert.ok(size&&Math.abs(+size[1]-expected[0])<1&&Math.abs(+size[2]-expected[1])<1);if(scenario.pages)assert.equal(pages,scenario.pages);
+   assert.ok(size&&Math.abs(+size[1]-expected[0])<1&&Math.abs(+size[2]-expected[1])<1);if(scenario.pages)assert.equal(pages,scenario.pages);assert.ok(pages>=planned,"Direct PDF must retain all planned sections");
    const images=execFileSync("pdfimages",["-list",pdf],{encoding:"utf8"}).split("\n").filter(x=>/^\s*\d+\s+\d+\s+image\s/.test(x));assert.equal(images.length,pages);
    execFileSync("pdftoppm",["-f","1","-l","1","-scale-to","1400","-png",pdf,dest+"/"+scenario.name],{stdio:"ignore"});
    const x=await saveDownload(p,"#download-xlsx",xlsx);assert.equal(x.readUInt32LE(0),0x04034b50);

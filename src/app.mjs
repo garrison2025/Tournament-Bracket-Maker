@@ -5,7 +5,7 @@ import * as storage from "./storage.mjs";
 import {drawRoster,validateDraw,parseDrawSeed} from "./draw.mjs";
 import {parseRosterCSV,rosterColumn,validateRoster,duplicateNames,moveSeed} from "./roster.mjs";
 import {makeSnapshot,encodeSnapshot,blankSetup,freshEvent} from "./snapshot.mjs";
-import {ROSTER_KEY,readRosters,putRoster} from "./roster-library.mjs";
+import {ROSTER_KEY,ROSTER_STORAGE_KEY,readRosters,putRoster,editRoster,rosterFile,readRosterFile} from "./roster-library.mjs";
 import {initOffline} from "./offline.mjs";
 import {appendEvent,readHistory} from "./history.mjs";
 import {formatPlan} from "./format-plan.mjs";
@@ -233,16 +233,28 @@ $("fill").onclick=()=>{try{fill();err("")}catch(e){err(e.message)}};
 function mountRosterLibrary(target,anchor,id){
  const panel=el("details");panel.id=id;panel.append(el("summary","Saved rosters · on this device"));
  const labelNode=el("label","Choose a saved roster"),picker=el("select");picker.id=id+"-select";labelNode.append(picker);
- const buttons=el("div",undefined,"inline"),save=el("button","Save this roster"),load=el("button","Use roster"),remove=el("button","Delete roster"),feedback=el("p");feedback.setAttribute("role","status");
- for(const [node,key] of [[save,"save"],[load,"load"],[remove,"delete"]]){node.type="button";node.id=id+"-"+key;buttons.append(node)}
- panel.append(labelNode,buttons,feedback);anchor.after(panel);
- const read=()=>readRosters(localStorage.getItem(ROSTER_KEY));
- const refresh=()=>{const previous=picker.value;try{const rows=read();picker.replaceChildren(new Option("Choose roster",""),...rows.map(r=>new Option(r.name+" · "+r.names.length,r.name)));picker.value=previous;load.disabled=remove.disabled=!picker.value;}catch(e){feedback.textContent=e.message;load.disabled=remove.disabled=true}};
- picker.onchange=()=>{load.disabled=remove.disabled=!picker.value};panel.addEventListener("toggle",()=>{if(panel.open)refresh()});
- save.onclick=()=>{try{const roster=validateRoster(target.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean));const label=prompt("Save this participant list locally. Enter a roster label:");if(label===null)return;localStorage.setItem(ROSTER_KEY,JSON.stringify(putRoster(read(),label,roster)));refresh();picker.value=label.trim();load.disabled=remove.disabled=false;feedback.textContent="Roster saved on this device."}catch(e){feedback.textContent=e.message}};
- load.onclick=()=>{try{const row=read().find(r=>r.name===picker.value);if(!row)throw Error("Roster not found.");if(target.value.trim()&&!confirm("Replace the current name list with this saved roster?"))return;target.value=row.names.join("\n");if(target===names)count.value=String(row.names.length);target.dispatchEvent(new Event("input",{bubbles:true}));feedback.textContent="Roster loaded."}catch(e){feedback.textContent=e.message}};
- remove.onclick=()=>{try{const name=picker.value;if(!name||!confirm("Delete this saved roster from this device? Existing tournaments are unchanged."))return;localStorage.setItem(ROSTER_KEY,JSON.stringify(read().filter(r=>r.name!==name)));refresh();feedback.textContent="Roster deleted."}catch(e){feedback.textContent=e.message}};
- refresh();
+ const buttons=el("div",undefined,"inline"),feedback=el("p");feedback.setAttribute("role","status");
+ let busy=false,rows=[],rev=0;
+ const make=(name,suffix)=>{const b=el("button",name);b.type="button";b.id=id+"-"+suffix;buttons.append(b);return b};
+ const save=make("Save this roster","save"),load=make("Use roster","load"),edit=make("Update selected","edit"),remove=make("Delete roster","delete"),exp=make("Export roster JSON","export");
+ const input=el("input");input.type="file";input.accept=".json,application/json";input.id=id+"-import";const importLabel=el("label","Import roster JSON");importLabel.append(input);
+ panel.append(labelNode,buttons,importLabel,feedback);anchor.after(panel);
+ const controls=()=>{picker.disabled=save.disabled=input.disabled=busy;for(const b of [load,edit,remove,exp])b.disabled=busy||!picker.value};
+ function populate(wanted=picker.value){picker.replaceChildren(new Option("Choose roster",""),...rows.map(q=>new Option(q.name+" · "+q.names.length,q.name)));picker.value=wanted;controls()}
+ async function read(){const stored=await storage.load(ROSTER_STORAGE_KEY);if(stored){if(stored.data?.version!==1)throw Error("Unknown roster library version.");rows=readRosters(stored.data.rows);rev=stored.revision}
+ else{let legacy=null;try{legacy=localStorage.getItem(ROSTER_KEY)}catch{}rows=readRosters(legacy);rev=0}}
+ async function write(next,wanted){const revision=await storage.save(ROSTER_STORAGE_KEY,{version:1,rows:next},rev);rows=readRosters(next);rev=revision;populate(wanted);feedback.textContent="Roster library saved locally."}
+ async function task(fn){if(busy)return;busy=true;controls();try{await fn()}catch(e){feedback.textContent=e.message}finally{busy=false;controls()}}
+ const refresh=()=>task(async()=>{await read();populate()});
+ picker.onchange=controls;panel.addEventListener("toggle",()=>{if(panel.open)refresh()});
+ const list=()=>validateRoster(target.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean));
+ save.onclick=()=>task(async()=>{const roster=list(),title=prompt("Save this participant list locally. Enter a roster label:");if(title===null)return;await write(putRoster(rows,title,roster),title.trim())});
+ edit.onclick=()=>task(async()=>{const old=picker.value,roster=list(),title=prompt("Update the selected roster using the current draft names. Enter its label:",old);if(title===null||!confirm("Replace this saved roster? Existing tournaments are unchanged."))return;await write(editRoster(rows,old,title,roster),title.trim())});
+ load.onclick=()=>{try{const row=rows.find(q=>q.name===picker.value);if(!row)throw Error("Roster not found.");if(target.value.trim()&&!confirm("Replace the current name list with this saved roster?"))return;target.value=row.names.join("\n");if(target===names)count.value=String(row.names.length);target.dispatchEvent(new Event("input",{bubbles:true}));feedback.textContent="Roster loaded."}catch(e){feedback.textContent=e.message}};
+ remove.onclick=()=>task(async()=>{const title=picker.value;if(title&&confirm("Delete this saved roster from this device? Existing tournaments are unchanged."))await write(rows.filter(q=>q.name!==title),"")});
+ exp.onclick=()=>{try{const row=rows.find(q=>q.name===picker.value);download(JSON.stringify(rosterFile(row)),"roster.json","application/json")}catch(e){feedback.textContent=e.message}};
+ input.onchange=()=>task(async()=>{try{const file=input.files[0];if(!file)return;if(file.size>32000)throw Error("Roster file exceeds 32 KB.");const q=readRosterFile(JSON.parse(await file.text()));const title=prompt("Save imported roster with this label:",q.name);if(title!==null)await write(putRoster(rows,title,q.names),title.trim())}finally{input.value=""}});
+ controls();
 }
 mountRosterLibrary(names,names.closest("label"),"settings-rosters");
 function openRosterTools(target){
@@ -786,11 +798,11 @@ $("rematch-project").onclick=async()=>{
   if(saveBusy||projectLoading||archiveBusy)throw Error("A local project operation is in progress.");
   const title=prompt("Create a separate event with this roster and rules, without scores. Enter a new project name:");
   if(title===null)return;
-  const next=freshEvent(t,title),target="project:"+next.name;
+  let seed;if(confirm("Use a new reproducible random draw? Cancel keeps the current roster order.")){const value=prompt("Draw seed (0–4294967295)",String(randomSeed()));if(value===null)return;seed=parseDrawSeed(value)}const next=freshEvent(t,title,seed),target="project:"+next.name;
   if(target===key||await storage.load(target))throw Error("Choose a new, unused project name.");
   if(!confirm("Save the current event first, then create a separate new event with the same participants and rules?"))return;
   // Save the source first; revision checks prevent overwriting a newer save.
-  await persist(key);if(dirty||$("error").textContent)throw Error("Current event could not be saved. Export JSON before retrying.");
+  if(dirty||!revision)await persist(key);if(dirty||!revision||$("error").textContent)throw Error("Current event could not be saved. Export JSON before retrying.");
   clearTimeout(saveTimer);archiveBusy=true;renderEventLock();showSaveState();
   const data={version:1,project:next,history:[],locks:[],schedule:null,settings:snapshot().settings},newRevision=await storage.save(target,data,0);
   announceRevision(target,newRevision);t=next;key=target;revision=newRevision;remoteRevision=0;dirty=false;undo=[];redo=[];eventHistory=[];locks=[];invalidateSchedule();resetMatchSelection();sync();rememberProject();showEditor(false);err("");msg("New event saved. Original tournament preserved in Local projects.");await refreshProjects().catch(()=>{});

@@ -1,4 +1,5 @@
 import {resolve,createTournament} from "./engine.mjs";
+import {drawRoster,validateDraw} from "./draw.mjs";
 const MODES=new Set(["single-elimination","double-elimination","round-robin","swiss-system","league-schedule","3-game-guarantee","group-stage"]);
 const STATES=new Set(["pending","ready","completed","walkover","canceled","void","bye","conditional","not needed"]);
 export const MAX_FRAGMENT=12000,MAX_ROWS=180;
@@ -32,11 +33,11 @@ export function blankSetup(t){
  return {version:1,project:createTournament(names,t.mode,options),history:[],locks:[],schedule:null,settings:{}};
 }
 
-export function freshEvent(t,name,shuffle=false){
+export function freshEvent(t,name,seed=undefined){
  if(typeof name!=="string"||!name.trim()||name.trim().length>80)throw Error("Use a new project name of 1–80 characters.");
  const next=blankSetup(t).project;
- if(shuffle)throw Error("Shuffling is not supported by this copy operation.");
- const project=createTournament(t.teams.map(q=>q.name),t.mode,next.options);
+ const roster=t.teams.map(q=>q.name);if(seed!==undefined&&t.mode==="group-stage"&&next.options.groupAssignment!==undefined)throw Error("Clear manual group assignments before reshuffling.");const drawn=seed===undefined?null:drawRoster(roster,seed);
+ const project=createTournament(drawn?drawn.names:roster,t.mode,next.options);if(drawn)project.draw=drawn.draw;else if(t.draw)project.draw=validateDraw(t.draw,roster);
  project.name=name.trim();
  return project;
 }

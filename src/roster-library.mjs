@@ -16,3 +16,12 @@ export function putRoster(rows,name,names){
  if(library.length>=20)throw Error("Save up to 20 rosters. Delete an unused roster first.");
  return [...library,{name:id,names:validateRoster(names)}];
 }
+
+// Independent library revision; no tournament object is ever shared with a roster.
+export const ROSTER_STORAGE_KEY="roster-library:v1";
+export function editRoster(rows,oldName,newName,names){
+ const library=readRosters(rows);if(!library.some(x=>x.name===oldName))throw Error("Roster no longer exists.");
+ return putRoster(library.filter(x=>x.name!==oldName),newName,names);
+}
+export function rosterFile(row){const [validated]=readRosters([row]);return {version:1,roster:validated}}
+export function readRosterFile(raw){if(!raw||raw.version!==1)throw Error("Invalid roster file.");return rosterFile(raw.roster).roster}
