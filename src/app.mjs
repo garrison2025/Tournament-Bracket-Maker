@@ -682,10 +682,10 @@ function showPlan(format,roster,options={}){
  const p=formatPlan(roster.length,format,options),planKey=JSON.stringify([format,roster.length,options.cycles,options.rounds,options.bestOf,options.thirdPlace]),formatChanged=previousPlan?.format!==format,planChanged=previousPlan&&previousPlan.key!==planKey;const title=[...mode.options].find(x=>x.value===format)?.text||format;
  $("plan-title").textContent=title;$("plan-size").textContent=roster.length+" entrants";
  const metrics=$("plan-metrics");metrics.replaceChildren();for(const [label,value] of [["Planned games",p.games],["Rounds / stages",p.rounds],["Min. games",p.minimum]]){const cell=el("div");cell.append(el("strong",value),el("span",label));metrics.append(cell)}
- $("plan-note").textContent=p.note;
+ $("plan-note").textContent=p.note.replace(" 0 first-round byes in the seeded tree.","");
  // Cap preview geometry, not the actual competition. Labels clearly disclose sample size.
  const knockout=["single-elimination","double-elimination"].includes(format);
- panel.classList.toggle("fixture-preview",!knockout);$("preview-toolbar").hidden=!knockout;if(!previousPlan||planChanged)setPreviewZoom(false);
+ panel.classList.toggle("fixture-preview",!knockout);$("preview-toolbar").hidden=!knockout;if(!previousPlan||planChanged||previousPlan.small!==smallDraw.matches)setPreviewZoom(Boolean($("explorer-count")&&knockout&&smallDraw.matches&&roster.length>=5));
  if(knockout){
   const sampleNames=roster,sample=createTournament(sampleNames,format,options);
   panel.innerHTML=diagram(sample,{interactive:true,theme:$("explorer-count")?"dark":document.documentElement.dataset.uiTheme==="light"?"light":"dark",layout:$("explorer-count")&&format==="single-elimination"&&roster.length>=5&&roster.length<=16&&!smallDraw.matches?"arena":"preview"});
@@ -704,7 +704,7 @@ function showPlan(format,roster,options={}){
   for(const [i,cell] of [...metrics.querySelectorAll("strong")].entries())if(previousPlan.values[i]!==cell.textContent)enterUI(cell,"metric",1,180);
   if(formatChanged)enterUI(panel,"format",1,230);
  }
- previousPlan={format,key:planKey,values:[...metrics.querySelectorAll("strong")].map(x=>x.textContent)};
+ previousPlan={format,small:smallDraw.matches,key:planKey,values:[...metrics.querySelectorAll("strong")].map(x=>x.textContent)};
  }catch(e){$("preview-toolbar").hidden=true;panel.replaceChildren(el("p","Enter a valid roster to preview the format."));$("plan-title").textContent="Tournament preview";$("plan-size").textContent="";$("plan-metrics").replaceChildren();$("plan-note").textContent=e.message}
 }
 if($("explorer-count")){
