@@ -85,7 +85,8 @@ function parseTieRules(value){return String(value).split(",").map(x=>x.trim().to
 function generate(initial=false,keepName=false,draw=null){err("");try{if(!initial)requireEditable();const list=validateRoster(names.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean));if(!initial&&duplicateNames(list).length&&!confirm("Some participant names are repeated. They will retain separate participant IDs. Continue?"))return false;if(!initial&&t?.matches.some(m=>m.result)&&!confirm("Generate a new tournament? Existing scores will be cleared; undo is available."))return false;const next=createTournament(list,mode.value,{cycles:Number(cycles.value),rounds:Number($("rounds").value),groups:Number($("groups").value),...(mode.value==="group-stage"&&$("group-assignment").value.trim()?{groupAssignment:$("group-assignment").value.split(",").map(x=>Number(x.trim()))}:{}),bestOf:Number($("best-of").value),thirdPlace:mode.value==="single-elimination"&&$("third-place").checked,win:Number($("points-win").value),draw:Number($("points-draw").value),loss:Number($("points-loss").value),...(["round-robin","league-schedule","swiss-system","group-stage","3-game-guarantee"].includes(mode.value)?{tieBreaks:parseTieRules($("tie-rules").value)}:{})});const candidate=draw??pendingDraw;if(candidate){try{next.draw=validateDraw(candidate,list)}catch(e){if(draw)throw e}}else if(keepName&&t?.draw&&JSON.stringify(list)===JSON.stringify(t.teams.map(x=>x.name)))next.draw=t.draw;pendingDraw=null;if(keepName&&t?.name)next.name=t.name;if(!initial)logEvent("generate",t,next);if(t){undo.push(t);if(undo.length>50)undo.shift()}t=next;count.value=list.length;resetMatchSelection();syncQuick();redo=[];locks=[];invalidateSchedule();render();if(!initial)markDirty();msg("Tournament generated.");return true}catch(e){err(e.message);return false}}
 function download(content,name,type){const u=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function syncQuick(){if(!t)return;$("quick-mode").value=t.mode;$("quick-count").value=t.teams.length;document.querySelectorAll("[data-size]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.size)===t.teams.length)))}
-function render(){if(!t)return;if($("score-dialog").open&&$("score-dialog").classList.contains("arena-inline")&&!arenaScoreSaving&&arenaScoreModel!==t)arenaCloseInline();const st=resolve(t),played=t.matches.filter(m=>st.get(m.id).state==="completed").length,ready=t.matches.filter(m=>st.get(m.id).state==="ready").length;
+function useRoundBoard(){return t&&t.matches.length>=1000&&!["single-elimination","double-elimination"].includes(t.mode);}
+function render(){if(!t)return;root.toggleAttribute("data-large-round-board",Boolean(useRoundBoard()&&view==="bracket"));if($("score-dialog").open&&$("score-dialog").classList.contains("arena-inline")&&!arenaScoreSaving&&arenaScoreModel!==t)arenaCloseInline();const st=resolve(t),played=t.matches.filter(m=>st.get(m.id).state==="completed").length,ready=t.matches.filter(m=>st.get(m.id).state==="ready").length;
  $("draw-info").hidden=!t.draw;$("draw-info").textContent=t.draw?"Draw seed "+t.draw.seed+" · "+t.draw.version+" · original order preserved in local JSON backup":"";
  $("result-title").textContent=t.name||[...mode.options].find(o=>o.value===t.mode)?.text||"Tournament";const champion=t.reset?st.get(t.reset)?.winner:t.final?st.get(t.final)?.winner:null;
  $("summary").textContent=t.teams.length+" teams · "+played+" completed · "+ready+" ready"+(t.teams.some(x=>x.withdrawn||x.stageWithdrawn)?" · "+t.teams.filter(x=>x.withdrawn||x.stageWithdrawn).length+" withdrawn":"")+(champion?" · Champion: "+label(t,champion):"")+(t.thirdPlace&&st.get(t.thirdPlace)?.winner?" · Third place: "+label(t,st.get(t.thirdPlace).winner):"");
@@ -93,7 +94,7 @@ function render(){if(!t)return;if($("score-dialog").open&&$("score-dialog").clas
  const total=t.matches.filter(m=>!["bye","not needed","canceled","conditional","walkover","void"].includes(st.get(m.id).state)).length;$("metric-teams").textContent=t.teams.length;$("metric-ready").textContent=ready;$("metric-played").textContent=played;$("match-progress").max=Math.max(1,total);$("match-progress").value=played;$("progress-label").textContent=played+" / "+total;$("zoom-label").textContent=Math.round(zoom*100)+"%";$("board-zoom-value").textContent=$("zoom-label").textContent;
  updateCommand(st,played,ready,champion);$("undo").disabled=!undo.length;$("redo").disabled=!redo.length;$("next-round").hidden=t.mode!=="swiss-system";$("advance-groups").hidden=!t.groups||!!t.groupLocked;$("stage-next").hidden=$("next-round").hidden;$("stage-advance").hidden=$("advance-groups").hidden;
  $("diagram-controls").hidden=view!=="bracket";$("canvas").hidden=view!=="bracket";$("round-sheet").hidden=view!=="bracket";$("mobile-board-controls").hidden=view!=="bracket";$("canvas-caption").hidden=view!=="bracket";$("round-nav").hidden=view!=="bracket";$("match-list").hidden=view!=="matches";$("standings").hidden=view!=="standings";$("schedule").hidden=view!=="schedule";
- if(view==="bracket"){try{$("canvas").innerHTML=diagram(t,{interactive:true,theme:canvasTheme,layout:"standard"});const svg=$("canvas").firstElementChild;svg.style.width=(Number(svg.getAttribute("width"))*zoom)+"px";svg.style.height="auto";renderRoundNav(svg)}catch(e){$("canvas").textContent=e.message;$("round-nav").replaceChildren();$("jump-round").replaceChildren(new Option("Diagram unavailable",""))}renderRoundSheet(st);if($("score-dialog").open)arenaMarkSelection(selectedMatch)}
+ if(view==="bracket"){if(useRoundBoard()){$("canvas").replaceChildren();$("round-nav").replaceChildren();$("jump-round").replaceChildren(new Option("Use round sheet",""));$("jump-round").disabled=true;}else try{$("canvas").innerHTML=diagram(t,{interactive:true,theme:canvasTheme,layout:"standard"});const svg=$("canvas").firstElementChild;svg.style.width=(Number(svg.getAttribute("width"))*zoom)+"px";svg.style.height="auto";renderRoundNav(svg)}catch(e){$("canvas").textContent=e.message;$("round-nav").replaceChildren();$("jump-round").replaceChildren(new Option("Diagram unavailable",""))}renderRoundSheet(st);if($("score-dialog").open)arenaMarkSelection(selectedMatch)}
  if(view==="matches")renderMatches(st);
  renderStandings(st);
  if(lastSchedule)showSchedule(lastSchedule);else $("schedule-results").replaceChildren(el("p","Generate a schedule for resolved matches. "+locks.length+" locked matches retained for revalidation. Unknown knockout participants are not scheduled."));
@@ -316,7 +317,7 @@ $("close-score").onclick=()=>$("score-dialog").close();$("score-dialog").addEven
 
 $("canvas").addEventListener("click",e=>openMatch(e.target.closest("[data-match]")?.dataset.match));
 $("canvas").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const node=e.target.closest("[data-match]");if(node){e.preventDefault();openMatch(node.dataset.match)}}});
-function fitCanvas(){if(view!=="bracket")setView("bracket");if(window.innerWidth<=700)setMobileDiagram(true);const svg=$("canvas").querySelector("svg");if(svg){setBoardZoom(Math.max(.25,Math.min(arenaDesktop.matches?1.12:1,($("canvas").clientWidth-24)/Number(svg.getAttribute("width")))));$("canvas").scrollTo(0,0)}}
+function fitCanvas(){if(view!=="bracket")setView("bracket");if(useRoundBoard())return;if(window.innerWidth<=700)setMobileDiagram(true);const svg=$("canvas").querySelector("svg");if(svg){setBoardZoom(Math.max(.25,Math.min(arenaDesktop.matches?1.12:1,($("canvas").clientWidth-24)/Number(svg.getAttribute("width")))));$("canvas").scrollTo(0,0)}}
 $("fit-canvas").onclick=()=>{fitCanvas();$("view-options").open=false};
 document.addEventListener("pointerdown",e=>{const menu=$("view-options");if(menu.open&&!menu.contains(e.target))menu.open=false});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("view-options").open){$("view-options").open=false;$("view-options").querySelector("summary").focus()}});
@@ -336,7 +337,7 @@ function renderRoundSheet(st){
 }
 function diagramOffset(canvas,svg){const a=canvas.getBoundingClientRect(),b=svg.getBoundingClientRect();return {x:b.left-a.left+canvas.scrollLeft-canvas.clientLeft,y:b.top-a.top+canvas.scrollTop-canvas.clientTop}}
 function locateMatch(id){
- if(view!=="bracket")setView("bracket");if(window.innerWidth<=700)setMobileDiagram(true);
+ if(view!=="bracket")setView("bracket");if(useRoundBoard()){const match=t.matches.find(m=>m.id===id);if(!match)return;roundKey=match.stage+"/"+match.round;renderRoundSheet(resolve(t));const row=[...$("round-sheet").querySelectorAll("[data-node-id]")].find(n=>n.dataset.nodeId===id);if(row){row.scrollIntoView({block:"nearest",behavior:"auto"});const button=row.querySelector("button:not(:disabled)");if(button)button.focus({preventScroll:true});else{row.tabIndex=-1;row.focus({preventScroll:true});}}return;}if(window.innerWidth<=700)setMobileDiagram(true);
  const canvas=$("canvas");let node=[...canvas.querySelectorAll("[data-node-id]")].find(g=>g.dataset.nodeId===id);
  if(!node)return;
  if(zoom<.75){setBoardZoom(.85);node=[...canvas.querySelectorAll("[data-node-id]")].find(g=>g.dataset.nodeId===id)}
@@ -580,13 +581,14 @@ function showSaveState(){
 async function refreshProjects(){
  const rows=await storage.list(),picker=$("projects");
  const home=el("option","This page");home.value="";
- const named=rows.filter(row=>typeof row.key==="string"&&row.key.startsWith("project:")).sort((a,b)=>a.key.localeCompare(b.key));
+ const named=rows.filter(row=>typeof row.key==="string"&&row.key!==pageKey).sort((a,b)=>a.key.localeCompare(b.key));
  picker.replaceChildren(home);
- for(const row of named){const option=el("option",row.key.slice(8));option.value=row.key;picker.append(option)}
+ for(const row of named){const option=el("option",projectLabel(row.key));option.value=row.key;picker.append(option)}
  // Do not accidentally select or overwrite another project if enumeration is stale.
- if(key!==pageKey&&!named.some(row=>row.key===key)){const option=el("option",key.slice(8));option.value=key;picker.append(option)}
+ if(key!==pageKey&&!named.some(row=>row.key===key)){const option=el("option",projectLabel(key));option.value=key;picker.append(option)}
  picker.value=key===pageKey?"":key;
 }
+function projectLabel(value){return value.startsWith("project:")?value.slice(8):value==="/"?"Home tournament":"Saved tournament · "+value;}
 function rememberProject(){
  try{localStorage.setItem("bracket-project:"+pageKey,key)}catch{}
 }
@@ -768,7 +770,16 @@ if($("explorer-count")){
  for(const b of buttons)b.onclick=()=>{chosen=b.dataset.format;input.value=n();refresh()};refresh();
  $("open-example").onclick=()=>{const size=n();mode.value=chosen;count.value=size;names.value=demoNames(size).join("\n");cycles.value=1;syncFields();if(generate())showEditor()};
 }else $("open-example").onclick=()=>showEditor();
-$("resume-local").onclick=async()=>{try{const previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey;if(await loadProject(previous))showEditor()}catch(e){const node=$("wizard-error");if(node)node.textContent=e.message;else $("resume-local").textContent=e.message}};
+const resumeStatus=el("p");resumeStatus.setAttribute("role","status");resumeStatus.hidden=true;$("resume-local").after(resumeStatus);
+function resumeMessage(message){resumeStatus.textContent=message;resumeStatus.hidden=!message;}
+function chooseSaved(rows){
+ const dialog=el("dialog"),heading=el("h2","Open a saved tournament"),select=el("select"),actions=el("div"),open=el("button","Open"),cancel=el("button","Cancel");
+ heading.id="saved-project-heading";dialog.setAttribute("aria-labelledby",heading.id);select.setAttribute("aria-label","Saved tournaments");
+ for(const row of rows)select.add(new Option(projectLabel(row.key),row.key));
+ open.type=cancel.type="button";actions.append(open,cancel);dialog.append(heading,select,actions);document.body.append(dialog);
+ return new Promise(resolve=>{let choice=null;open.onclick=()=>{choice=select.value;dialog.close()};cancel.onclick=()=>dialog.close();dialog.addEventListener("close",()=>{dialog.remove();resolve(choice)},{once:true});dialog.showModal();select.focus()});
+}
+$("resume-local").onclick=async()=>{resumeMessage("");try{let previous=pageKey;try{previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey}catch{}const rows=await storage.list();if(!rows.length){resumeMessage("No saved tournaments in this browser yet. Create or import a tournament first.");return;}const target=rows.some(row=>row.key===previous)?previous:await chooseSaved(rows);if(target&&await loadProject(target))showEditor()}catch(e){resumeMessage(e.message)}};
 $("back-setup").onclick=()=>{if(t?.finalizedAt||archiveBusy)return;root.classList.remove("editor-open");root.querySelector(".workspace").hidden=true;root.querySelector(".landing").hidden=false;window.scrollTo(0,0);enterUI(root.querySelector(".landing-inner"),"setup-return",-1,200)};
 if($("wizard-next")){
  const wizardClear=el("button","Clear names");wizardClear.type="button";wizardClear.id="arena-wizard-clear";$("wizard-fill").after(wizardClear);wizardClear.onclick=()=>{$("wizard-names").value="";$("wizard-names").dispatchEvent(new Event("input"));$("wizard-names").focus()};

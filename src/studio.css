@@ -316,3 +316,9 @@
  :root[data-arena-experiment] main:has(.is-home) .related .links{grid-template-columns:1fr}
  }
 }
+
+/* Large round-based tournaments use the existing bounded round sheet, not one giant SVG. */
+@media screen {
+ main[data-large-round-board] #canvas,main[data-large-round-board] .diagram-controls,main[data-large-round-board] #round-nav,main[data-large-round-board] .mobile-board-controls,main[data-large-round-board] .canvas-caption {display:none!important}
+ main[data-large-round-board] #round-sheet:not([hidden]) {display:block!important;margin:10px;min-width:0}
+}
