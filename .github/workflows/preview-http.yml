@@ -1,4 +1,4 @@
-name: Full preview HTTP verification
+name: Full production HTTP verification
 on:
   workflow_dispatch:
   push:
@@ -24,6 +24,8 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run build
+        env:
+          BRACKET_TARGET: combined
       - run: node scripts/preview-http.mjs
       - uses: actions/upload-artifact@v4
         if: always()

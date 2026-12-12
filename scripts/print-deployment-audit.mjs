@@ -1,6 +1,6 @@
 import {chromium} from "playwright";import {mkdir,readFile,writeFile} from "node:fs/promises";import {spawn,execFileSync} from "node:child_process";import {createHash} from "node:crypto";import assert from "node:assert/strict";
 const dest="release-evidence/ui/print-deployment";await mkdir(dest,{recursive:true});
-const remote="https://tournament-bracket-maker-64w.pages.dev",deployment=[],prints=[];let browser,server;
+const remote="https://bracketmakertools.com",deployment=[],prints=[];let browser,server;
 const hash=b=>createHash("sha256").update(b).digest("hex");
 for(const path of ["/","/single-elimination/8-team/","/assets/style.css","/assets/app.mjs","/assets/theme.mjs"]){
  try{const local=await readFile("dist"+path+(path.endsWith("/")?"index.html":"")),res=await fetch(remote+path,{cache:"no-store",signal:AbortSignal.timeout(15000)}),body=Buffer.from(await res.arrayBuffer());deployment.push({path,status:res.status,finalURL:res.url,expected:hash(local),actual:hash(body),match:res.ok&&hash(local)===hash(body)})}catch(e){deployment.push({path,match:false,error:e.message})}
