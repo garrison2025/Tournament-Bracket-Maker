@@ -127,7 +127,7 @@ if(combined&&indexPublic){
  // Host-specific indexing restrictions belong to HTML documents, not shared assets.
  // Avoid contaminating cached CSS/images across Pages aliases.
  const hosts=["https://tournament-bracket-maker-64w.pages.dev","https://:version.tournament-bracket-maker-64w.pages.dev","https://www.bracketmakertools.com"];
- const documentPaths=[...routes.map(r=>r.path),"/contact/","/about/","/privacy/","/terms/","/snapshot/","/404.html"];
+ const documentPaths=["/",...new Set(routes.filter(r=>r.path!=="/").map(r=>"/"+r.path.split("/")[1]+"/*")),"/contact/","/about/","/privacy/","/terms/","/snapshot/","/404.html"];
  const aliases=hosts.flatMap(host=>documentPaths.map(path=>host+path+"\n  X-Robots-Tag: noindex, follow\n"));
  await writeFile(out+"/_headers",await readFile(out+"/_headers","utf8")+"\n"+aliases.join("\n")+"\nhttps://bracketmakertools.com/*\n  ! X-Robots-Tag\n");
 }
@@ -137,4 +137,5 @@ if(!publicSite){
  await walk("");files.sort((a,b)=>a.url.localeCompare(b.url));const total=files.reduce((s,f)=>s+f.size,0);if(total>50*1024*1024)throw Error("Offline static bundle exceeds 50 MiB.");const runtime=await readFile("src/sw-runtime.js","utf8"),manifest=files.map(f=>[f.url,f.sha]);const version=createHash("sha256").update(JSON.stringify(manifest)+runtime).digest("hex").slice(0,24);await writeFile(out+"/sw.js","const CACHE_NAME="+JSON.stringify("bracketlab-static-"+version)+",STATIC_FILES="+JSON.stringify(manifest)+";\n"+runtime);console.log("Offline static resources",files.length,total,"bytes",version);
  await writeFile(out+"/_headers",await readFile(out+"/_headers","utf8")+"\n/sw.js\n  ! Cache-Control\n  Cache-Control: no-cache, max-age=0, must-revalidate, no-store, no-transform\n  CDN-Cache-Control: no-store\n  Cloudflare-CDN-Cache-Control: no-store\n"+(contactEmail?"\n/contact/\n  ! Cache-Control\n  Cache-Control: no-cache, no-transform\n":""));
 }
+const headerText=await readFile(out+"/_headers","utf8");if(headerText.split("\n").filter(line=>/^(?:\/|https:\/\/)/.test(line)).length>100||headerText.split("\n").some(line=>line.length>2000))throw Error("Cloudflare Pages header rule budget exceeded.");
 if(routes.length!==57||new Set(routes.map(r=>r.path)).size!==57||new Set(routes.map(r=>r.title)).size!==57)throw Error("Route contract failed");console.log("Built "+routes.length+" "+(indexPublic?"indexable":"noindex")+" "+target+" pages in "+out);

@@ -26,3 +26,5 @@ Full HTTP run 48949944526 reached 367/368: only /assets/brackets/home.svg retain
 
 ## 0d149c79 follow-up
 All 75 unit tests, full local browser quality (including live-session smoke), and printing passed. Two HTTP jobs reported 368/369 and 367/369; only the same intermittent CSS/SVG robots headers failed. The live browser passed Chromium and Firefox at both widths, then WebKit test instrumentation failed because `waitForFunction` attempted string evaluation under strict CSP. Use the existing DOM-state polling helper instead; do not enable unsafe-eval. Alias noindex headers are now scoped to HTML routes rather than all assets, preserving the apex exclusion and PDF rules. This addresses a likely cross-host header contamination path, not proven cache-root cause; dashboard purge and repeated verification may still be necessary.
+
+Header rule implementation uses route-family patterns plus exact root/trust paths to fit Cloudflare Pages' documented maximum of 100 rules. Build asserts the rule and line length budgets. See https://developers.cloudflare.com/pages/configuration/headers/.
