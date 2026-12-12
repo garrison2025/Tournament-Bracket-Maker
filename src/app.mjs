@@ -674,6 +674,8 @@ async function loadProject(target,ask=true){
 function showEditor(scroll=true){const wasOpen=root.classList.contains("editor-open");$("editor-reconfigure").open=false;root.classList.add("editor-open");root.querySelector(".workspace").hidden=false;root.querySelector(".landing").hidden=true;setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false);if(scroll)window.scrollTo({top:0,behavior:"auto"});if(!wasOpen&&scroll)enterUI(root.querySelector(".results"),"editor",1,280)}
 function setPreviewZoom(expanded){const panel=$("plan-diagram"),b=$("preview-zoom"),changed=panel.classList.contains("preview-expanded")!==expanded;panel.classList.toggle("preview-expanded",expanded);b.setAttribute("aria-pressed",String(expanded));b.textContent=expanded?"Fit overview ↙":"Expand diagram ↗";panel.scrollTo(0,0);if(changed)enterUI(panel.querySelector("svg"),"preview-zoom",1,180)}
 $("preview-zoom").onclick=()=>setPreviewZoom($("preview-zoom").getAttribute("aria-pressed")!=="true");
+const smallDraw=matchMedia("(max-width: 760px)");
+smallDraw.addEventListener("change",()=>{if($("explorer-count"))showPlan.redraw?.()});
 function showPlan(format,roster,options={}){
  showPlan.redraw=()=>showPlan(format,roster,options);
  const panel=$("plan-diagram");try{
@@ -686,7 +688,7 @@ function showPlan(format,roster,options={}){
  panel.classList.toggle("fixture-preview",!knockout);$("preview-toolbar").hidden=!knockout;if(!previousPlan||planChanged)setPreviewZoom(false);
  if(knockout){
   const sampleNames=roster,sample=createTournament(sampleNames,format,options);
-  panel.innerHTML=diagram(sample,{interactive:true,theme:document.documentElement.dataset.uiTheme==="light"?"light":"dark",layout:"preview"});
+  panel.innerHTML=diagram(sample,{interactive:true,theme:$("explorer-count")?"dark":document.documentElement.dataset.uiTheme==="light"?"light":"dark",layout:$("explorer-count")&&format==="single-elimination"&&roster.length>=5&&roster.length<=16&&!smallDraw.matches?"arena":"preview"});
   const svg=panel.querySelector("svg");svg.setAttribute("role","img");svg.setAttribute("aria-label","Illustrative "+sampleNames.length+"-participant "+title+" diagram");svg.querySelectorAll("[data-match]").forEach(g=>{for(const key of ["data-match","tabindex","role","aria-label"])g.removeAttribute(key)});
   const w=Number(svg.getAttribute("width")),h=Number(svg.getAttribute("height"));svg.style.setProperty("--diagram-width",w+"px");svg.style.setProperty("--diagram-height",h+"px");
   if(roster.length>8)$("plan-note").textContent+=" Full seeded tree · "+roster.length+" entrants. Expand or scroll to inspect every match.";
@@ -708,13 +710,16 @@ function showPlan(format,roster,options={}){
 if($("explorer-count")){
  let chosen=root.dataset.mode;const input=$("explorer-count"),buttons=[...document.querySelectorAll("[data-format]")];
  const n=()=>Math.min(64,Math.max(chosen==="3-game-guarantee"?4:2,Math.round(Number(input.value)||2)));
- const refresh=()=>{const size=n();const roster=Array.from({length:size},(_,i)=>"Team "+(i+1));showPlan(chosen,roster,{rounds:3,cycles:1});
+ const presets=[...document.querySelectorAll(".quick-size button")];
+ const demoNames=size=>Array.from({length:size},(_,i)=>["Falcons","Wolves","Comets","Bears","Sharks","Tigers","Ravens","Bulls"][i]||"Team "+(i+1));
+ const refresh=()=>{const size=n();for(const b of presets)b.setAttribute("aria-pressed",String(+b.dataset.size===size));const roster=demoNames(size);showPlan(chosen,roster,{rounds:3,cycles:1});
  for(const b of buttons){const format=b.dataset.format;const count=b.querySelector(".format-matches");b.setAttribute("aria-pressed",String(format===chosen));try{count.textContent=formatPlan(size,format,{rounds:3,cycles:1}).games+" games"}catch{count.textContent="4+ entrants"}}
- $("explorer-start").href="/"+chosen+"/?teams="+size;const p=formatPlan(size,chosen,{rounds:3,cycles:1});$("selected-summary").textContent=p.games+" games · "+size+" entrants";
+ $("explorer-start").href="/"+chosen+"/?teams="+size;const p=formatPlan(size,chosen,{rounds:3,cycles:1});$("explorer-start").firstChild.textContent=(chosen==="league-schedule"||chosen==="round-robin")?"Create schedule ":"Create bracket ";$("selected-summary").textContent=p.games+" games · "+size+" entrants";
  };
+ for(const b of presets)b.onclick=()=>{input.value=b.dataset.size;refresh()};
  input.oninput=refresh;input.onchange=()=>{input.value=n();refresh()};$("explorer-minus").onclick=()=>{input.value=Math.max(chosen==="3-game-guarantee"?4:2,n()-1);refresh()};$("explorer-plus").onclick=()=>{input.value=Math.min(64,n()+1);refresh()};
  for(const b of buttons)b.onclick=()=>{chosen=b.dataset.format;input.value=n();refresh()};refresh();
- $("open-example").onclick=()=>{const size=n();mode.value=chosen;count.value=size;names.value=Array.from({length:size},(_,i)=>"Team "+(i+1)).join("\n");cycles.value=1;syncFields();if(generate())showEditor()};
+ $("open-example").onclick=()=>{const size=n();mode.value=chosen;count.value=size;names.value=demoNames(size).join("\n");cycles.value=1;syncFields();if(generate())showEditor()};
 }else $("open-example").onclick=()=>showEditor();
 $("resume-local").onclick=async()=>{try{const previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey;if(await loadProject(previous))showEditor()}catch(e){const node=$("wizard-error");if(node)node.textContent=e.message;else $("resume-local").textContent=e.message}};
 $("back-setup").onclick=()=>{if(t?.finalizedAt||archiveBusy)return;root.classList.remove("editor-open");root.querySelector(".workspace").hidden=true;root.querySelector(".landing").hidden=false;window.scrollTo(0,0);enterUI(root.querySelector(".landing-inner"),"setup-return",-1,200)};
