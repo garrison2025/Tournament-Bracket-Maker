@@ -842,6 +842,14 @@ function chooseSaved(rows){
 async function openProjectLibrary(){if(saveBusy||projectLoading||archiveBusy||document.querySelector(".saved-project-dialog[open]"))return;resumeMessage("");try{const rows=await storage.list();if(!rows.length){resumeMessage("No saved tournaments in this browser yet. Create or import a tournament first.");if(root.classList.contains("editor-open"))msg("No saved tournaments in this browser yet.");return;}const target=await chooseSaved(rows);if(target&&await loadProject(target))showEditor()}catch(e){resumeMessage(e.message);if(root.classList.contains("editor-open"))err(e.message)}}
 const libraryButton=el("button","My tournaments","resume-local");libraryButton.type="button";libraryButton.id="project-library";libraryButton.onclick=openProjectLibrary;$("resume-local").after(libraryButton);
 const editorLibrary=el("button","My tournaments");editorLibrary.type="button";editorLibrary.id="editor-project-library";editorLibrary.onclick=openProjectLibrary;$("projects").closest("label").after(editorLibrary);
+// Keep the old origin usable for existing browser-local projects. No automatic redirect,
+// cross-origin storage read, data upload or transfer in a URL.
+if(location.hostname==="tournament-bracket-maker-64w.pages.dev"){
+ const notice=el("aside",undefined,"standings-group"),heading=el("strong","New official domain: bracketmakertools.com"),open=el("button","Open saved tournaments"),go=el("a","Continue to official website");
+ notice.id="legacy-domain-migration";notice.setAttribute("aria-label","Move locally saved tournaments");open.type="button";open.onclick=openProjectLibrary;go.href="https://bracketmakertools.com"+location.pathname+location.search;
+ notice.append(heading,el("p","Your saved tournaments stay in this browser on the old address. Open saved tournaments and export JSON backups first. On the official website, open a sample or create a bracket, import each backup and save it locally. Keep the original backups."),open,el("p"),go);
+ root.querySelector(".landing").before(notice);
+}
 $("resume-local").onclick=async()=>{resumeMessage("");try{let previous=pageKey;try{previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey}catch{}const rows=await storage.list();if(!rows.length){resumeMessage("No saved tournaments in this browser yet. Create or import a tournament first.");return;}const target=rows.some(row=>row.key===previous)?previous:await chooseSaved(rows);if(target&&await loadProject(target))showEditor()}catch(e){resumeMessage(e.message)}};
 $("back-setup").onclick=()=>{if(t?.finalizedAt||archiveBusy)return;clearResumeMarker();root.classList.remove("editor-open");root.querySelector(".workspace").hidden=true;root.querySelector(".landing").hidden=false;window.scrollTo(0,0);enterUI(root.querySelector(".landing-inner"),"setup-return",-1,200)};
 if($("wizard-next")){
