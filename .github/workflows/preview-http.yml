@@ -6,6 +6,7 @@ on:
     paths:
       - 'src/**'
       - 'scripts/build.mjs'
+      - 'scripts/blank-pdf.mjs'
       - 'scripts/preview-http.mjs'
       - '.github/workflows/preview-http.yml'
       - 'package.json'

@@ -4,6 +4,8 @@ on:
     paths:
       - '.github/workflows/print-deployment.yml'
       - 'scripts/print-deployment-audit.mjs'
+      - 'scripts/blank-pdf.mjs'
+      - 'scripts/blank-pdf-audit.mjs'
       - 'src/**'
       - 'scripts/build.mjs'
       - 'package.json'
