@@ -322,3 +322,7 @@
  main[data-large-round-board] #canvas,main[data-large-round-board] .diagram-controls,main[data-large-round-board] #round-nav,main[data-large-round-board] .mobile-board-controls,main[data-large-round-board] .canvas-caption {display:none!important}
  main[data-large-round-board] #round-sheet:not([hidden]) {display:block!important;margin:10px;min-width:0}
 }
+
+/* Preserve the compact home guide while exposing its contracted headings. */
+:root[data-arena-experiment] #learn .guide-title{font-size:30px;line-height:1.15;letter-spacing:-1px;margin:0 0 16px;font-weight:750}
+:root[data-arena-experiment] #learn .field-guide summary h2{font:inherit;letter-spacing:normal;margin:0;color:inherit}

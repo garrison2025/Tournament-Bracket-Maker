@@ -32,9 +32,9 @@ function createTournament(names,mode="single-elimination",options={}){
  const version=options.guaranteeVersion??"pool-playoff-v1";if(!["legacy-rr-v1","pool-playoff-v1"].includes(version))throw Error("Unknown guarantee format version.");t.options.guaranteeVersion=version;
  if(ids.length===6){t.groups=[[],[]];ids.forEach((id,i)=>t.groups[Math.floor(i/2)%2?1-i%2:i%2].push(id));t.groups.forEach((g,i)=>circle(g,1,"Group "+(i+1)))}
  else if(ids.length>=8&&version==="pool-playoff-v1"){
-  const sizes=guaranteeGroupSizes(ids.length);t.groups=sizes.map(()=>[]);const order=[];let index=0;
+  const sizes=guaranteeGroupSizes(ids.length);t.groups=sizes.map(()=>[]);let index=0;
   // Seed in alternating group order, skipping groups that have reached their planned capacity.
-  for(let r=0;index<ids.length;r++){const pass=Array.from({length:sizes.length},(_,i)=>r%2?sizes.length-1-i:i);for(const g of pass)if(t.groups[g].length<sizes[g]){t.groups[g].push(ids[index++]);order.push(g);}}
+  for(let r=0;index<ids.length;r++){const pass=Array.from({length:sizes.length},(_,i)=>r%2?sizes.length-1-i:i);for(const g of pass)if(t.groups[g].length<sizes[g]){t.groups[g].push(ids[index++]);}}
   t.groups.forEach((g,i)=>circle(g,1,"Group "+(i+1)));
  }else circle(ids,1,"Guaranteed round robin")
 }
