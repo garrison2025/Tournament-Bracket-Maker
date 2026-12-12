@@ -338,3 +338,6 @@
 :root[data-arena-experiment] .landing-secondary-actions #project-library{min-height:44px;padding:5px 8px;border:0;background:transparent;color:var(--c-secondary);font-size:13px;font-weight:600;white-space:nowrap}
 :root[data-arena-experiment] .landing-secondary-actions #project-library:hover{text-decoration:underline}
 }
+
+/* Bounded round workspace: direct navigation even for 126-round leagues. */
+@media screen{.sheet-round-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:end;margin:0 0 12px;padding:8px 0}.sheet-round-controls label{min-width:0;display:grid;gap:4px;font-size:12px;color:var(--c-secondary)}.sheet-round-controls select{min-width:0;width:100%;min-height:44px}.sheet-round-controls button{min-height:44px;padding:6px 12px;white-space:nowrap}.sheet-round-position{grid-column:1/-1;color:var(--c-muted);font-size:12px;text-align:center}.sheet-round-controls button:disabled{opacity:.6}.sheet-round-controls :focus-visible{outline:2px solid var(--c-focus);outline-offset:2px}@media(max-width:420px){.sheet-round-controls{gap:5px}.sheet-round-controls button{font-size:12px;padding:6px}.sheet-round-controls label{font-size:11px}}}
