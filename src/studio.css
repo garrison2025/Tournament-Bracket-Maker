@@ -330,3 +330,5 @@
 .saved-project-dialog{width:min(560px,calc(100vw - 24px));max-height:85dvh;overflow:auto;box-sizing:border-box;padding:20px;background:var(--c-surface);color:var(--c-ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 60px var(--c-shadow-strong)}
 .saved-project-dialog::backdrop{background:var(--c-overlay)}
 .saved-project-dialog h2{margin:0 0 8px}.saved-project-dialog input,.saved-project-dialog select{display:block;width:100%;margin:8px 0;box-sizing:border-box}.saved-project-dialog select[size]{min-height:144px;max-height:34vh}.saved-project-actions{display:flex;flex-wrap:wrap;gap:8px}.saved-project-actions button{flex:1 1 auto}.saved-project-dialog p{overflow-wrap:anywhere}
+
+#wizard-quick-create{flex:1 1 auto;min-height:44px;border:1px solid var(--c-control);font-weight:650}#wizard-quick-create[hidden]{display:none!important}@media(max-width:420px){.wizard-navigation:has(#wizard-quick-create:not([hidden])){flex-wrap:wrap}.wizard-navigation:has(#wizard-quick-create:not([hidden])) button{flex:1 1 125px}}
