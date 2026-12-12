@@ -7,7 +7,7 @@ const config = [
 ["league-schedule","League Schedule Maker",[]],
 ["3-game-guarantee","3 Game Guarantee Bracket Generator",[]]
 ];
-export const routes=[{path:"/",mode:"single-elimination",count:6,h1:"Tournament Bracket Maker",title:"Free Tournament Bracket Maker – Create & Print Online",description:"Create a tournament bracket for free. Set up participants, customize rules, manage results, and print or export. No account required."}];
+export const routes=[{path:"/",mode:"single-elimination",count:8,h1:"Tournament Bracket Maker",title:"Free Tournament Bracket Maker – Create & Print Online",description:"Create a tournament bracket for free. Set up participants, customize rules, manage results, and print or export. No account required."}];
 for(const [mode,name,counts] of config){
  const phrase=mode==="round-robin"?"round robin schedule":mode==="swiss-system"?"Swiss tournament":mode==="league-schedule"?"league schedule":name.toLowerCase();
  routes.push({path:"/"+mode+"/",mode,count:6,h1:name,title:"Free "+name+" – Create & Print Online",description:mode==="3-game-guarantee"?"Plan a three-game guarantee tournament with a supported format. Review the minimum planned games per eligible team before generating.":(mode==="round-robin"||mode==="league-schedule"?"Generate a ":"Create a ")+phrase+" for free. Set up participants, customize rules, manage results, and print or export. No account required."});
