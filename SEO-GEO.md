@@ -1,0 +1,11 @@
+# Production SEO / GEO enhancement — 2026-12-12
+
+57 canonical interactive tools; preserve all existing route ownership, primary title, H1 and related links. The production build adds visible answer/calculation/assumptions blocks, a WebSite + WebApplication + WebPage graph, breadcrumb trails on 56 non-homepage tools, a site favicon, and distinct 1200x630 OG/Twitter cards. No invented ratings, reviews, author credentials or publication dates. No FAQ rich-result claims. Social images are generated at build time, not put into the offline cache. No extra runtime requests or third-party executable scripts. Snapshot and trust pages retain noindex.
+
+Calculations are mathematical consequences of the supported formats, not universal federation rules. Swiss page links the official FIDE rules for regulated chess as a separate reference and explicitly denies certification. All examples are fictional. Original 689-row keyword reconciliation is documented in KEYWORD-INTENT-COVERAGE.md; mapping is not proof of live rank or full US SERP coverage.
+
+Sources reviewed: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide ; https://developers.google.com/search/docs/appearance/site-names ; https://developers.google.com/search/docs/appearance/structured-data/breadcrumb ; https://developers.google.com/search/docs/appearance/structured-data/software-app ; https://handbook.fide.com/chapter/C0401202507 . Structured data does not guarantee rich results or AI inclusion. No special GEO schema or llms.txt requirement.
+
+Run node scripts/geo-audit.mjs to build and inspect all 57 routes. The existing production domain diagnostic includes synthetic crawler user-agent probes. Cloudflare managed robots, verified bot IP access, real Google/Bing indexing and AI citations require external verification; simulated requests do not prove these. Search Console, Bing Webmaster Tools, actual SERP review, field Core Web Vitals, external backlinks and observed AI citations remain outstanding. No account changes or additional scheduled tasks.
+
+Prior HTTP run 48939161214: 250/253, contact fixed; home.svg and style.css had unexpected noindex headers despite matching bytes; sw.js bytes matched but cache-control max-age=14400,must-revalidate. Do not relax security or verification to conceal these differences; inspect Cloudflare cache and headers settings.

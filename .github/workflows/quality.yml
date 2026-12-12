@@ -24,6 +24,7 @@ jobs:
       - run: node scripts/seo-task-audit.mjs
       - run: node scripts/build-isolation.mjs
       - run: node scripts/index-build-audit.mjs
+      - run: node scripts/geo-audit.mjs
 
   browser:
     runs-on: ubuntu-22.04
