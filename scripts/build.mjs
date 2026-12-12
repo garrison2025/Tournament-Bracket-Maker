@@ -110,7 +110,7 @@ const trust=[
 ];
 if(contactEmail)trust.push(["contact","Contact","Contact BracketLab about tool issues and feedback.",[["How to get help","Send a description of the tool, device and browser, and reproducible steps. Do not include private tournament rosters or unnecessary personal information."]]]);
 for(const [path,title,description,sections] of trust){
- const content='<main class="intro trust-page"><h1>'+esc(title)+'</h1><p>'+esc(description)+'</p>'+sections.map(([h,p])=>'<h2>'+esc(h)+'</h2><p>'+esc(p)+'</p>').join("")+(path==="contact"?'<p><a href="mailto:'+esc(contactEmail)+'">'+esc(contactEmail)+'</a></p>':"")+'</main>';
+ const content='<main class="intro trust-page"><h1>'+esc(title)+'</h1><p>'+esc(description)+'</p>'+sections.map(([h,p])=>'<h2>'+esc(h)+'</h2><p>'+esc(p)+'</p>').join("")+(path==="contact"?'<!--email_off--><p><a href="mailto:'+esc(contactEmail)+'">'+esc(contactEmail)+'</a></p><!--/email_off-->':"")+'</main>';
  await mkdir(out+"/"+path,{recursive:true});await writeFile(out+"/"+path+"/index.html",shell(title,description,content,"/"+path+"/"));
 }
 if(!contactEmail)console.log("Contact page not published: approved BRACKET_CONTACT_EMAIL not configured.");
@@ -122,6 +122,6 @@ if(combined&&indexPublic)await writeFile(out+"/_headers",await readFile(out+"/_h
 if(!publicSite){
  const files=[];async function walk(dir){for(const item of await readdir(out+dir,{withFileTypes:true})){const path=dir+"/"+item.name;if(item.isDirectory())await walk(path);else if(/\.(?:mjs|css|html|svg|png)$/.test(item.name)&&item.name!=="404.html"){const bytes=await readFile(out+path),url=path.endsWith("/index.html")?path.slice(0,-10):path;files.push({url,sha:createHash("sha256").update(bytes).digest("hex"),size:bytes.length});}}}
  await walk("");files.sort((a,b)=>a.url.localeCompare(b.url));const total=files.reduce((s,f)=>s+f.size,0);if(total>50*1024*1024)throw Error("Offline static bundle exceeds 50 MiB.");const runtime=await readFile("src/sw-runtime.js","utf8"),manifest=files.map(f=>[f.url,f.sha]);const version=createHash("sha256").update(JSON.stringify(manifest)+runtime).digest("hex").slice(0,24);await writeFile(out+"/sw.js","const CACHE_NAME="+JSON.stringify("bracketlab-static-"+version)+",STATIC_FILES="+JSON.stringify(manifest)+";\n"+runtime);console.log("Offline static resources",files.length,total,"bytes",version);
- await writeFile(out+"/_headers",await readFile(out+"/_headers","utf8")+"\n/sw.js\n  Cache-Control: no-cache\n");
+ await writeFile(out+"/_headers",await readFile(out+"/_headers","utf8")+"\n/sw.js\n  ! Cache-Control\n  Cache-Control: no-cache, max-age=0, must-revalidate\n"+(contactEmail?"\n/contact/\n  ! Cache-Control\n  Cache-Control: no-cache, no-transform\n":""));
 }
 if(routes.length!==57||new Set(routes.map(r=>r.path)).size!==57||new Set(routes.map(r=>r.title)).size!==57)throw Error("Route contract failed");console.log("Built "+routes.length+" "+(indexPublic?"indexable":"noindex")+" "+target+" pages in "+out);

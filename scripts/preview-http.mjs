@@ -14,7 +14,7 @@ async function verify({path,local}){
  const checks={status:r.status===200,hash:expected===actual,mime:types[kind].test(mime),noGlobalNoindex:!/noindex/i.test(r.headers.get("x-robots-tag")||""),referrer:r.headers.get("referrer-policy")==="no-referrer",nosniff:r.headers.get("x-content-type-options")==="nosniff",noCookies:!r.headers.has("set-cookie"),csp:/frame-ancestors 'none'/.test(r.headers.get("content-security-policy")||"")&&/connect-src 'self'/.test(r.headers.get("content-security-policy")||"")};
  if(kind==="html"){const html=bytes.toString("utf8"),tool=toolPaths.has(path);checks.meta=html.includes('content="'+(tool?"index,follow":"noindex,follow")+'"');if(tool)checks.canonical=html.includes('rel="canonical" href="'+base+path+'"');}
  if(path==="/sw.js")checks.workerCache=/no-cache/i.test(r.headers.get("cache-control")||"");
- return {path,pass:Object.values(checks).every(Boolean),expected,actual,status:r.status,checks};
+ return {path,pass:Object.values(checks).every(Boolean),expected,actual,status:r.status,checks,...(["/contact/","/sw.js"].includes(path)?{diagnostics:{cacheControl:r.headers.get("cache-control"),cfCacheStatus:r.headers.get("cf-cache-status"),age:r.headers.get("age"),emailObfuscated:kind==="html"&&/cdn-cgi\/l\/email-protection|data-cfemail|email-decode\.min\.js/.test(bytes.toString("utf8")),contactEmail:kind==="html"&&bytes.toString("utf8").includes("mailto:contact@bracketmakertools.com")}}:{})};
  }catch(e){return {path,pass:false,error:e.message};}
 }
 // GitHub push and Cloudflare build are independent. Check key bytes before the full gate.
