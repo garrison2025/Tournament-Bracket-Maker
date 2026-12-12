@@ -55,6 +55,8 @@ jobs:
         if: always()
       - run: node scripts/large-round-recovery-smoke.mjs
         if: always()
+      - run: node scripts/independent-event-smoke.mjs
+        if: always()
       - run: node scripts/release-width-smoke.mjs
         if: always()
       - run: node scripts/final-ui-audit.mjs

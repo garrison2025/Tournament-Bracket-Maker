@@ -26,4 +26,4 @@ export async function save(key,data,expected){
  }catch(e){abort(e);}
  };});}finally{d.close();}
 }
-export async function list(){const d=await db();try{return await transaction(d,"readonly",(s,set,abort)=>{const r=s.getAll();r.onsuccess=()=>{try{set(r.result.map(x=>({key:x.key,revision:x.revision})));}catch(e){abort(e);}};r.onerror=()=>abort(r.error);});}finally{d.close();}}
+export async function list(){const d=await db();try{return await transaction(d,"readonly",(s,set,abort)=>{const r=s.getAll();r.onsuccess=()=>{try{set(r.result.map(x=>({key:x.key,revision:x.revision,name:typeof x.data?.project?.name==="string"?x.data.project.name:"",count:Array.isArray(x.data?.project?.teams)?x.data.project.teams.length:0})));}catch(e){abort(e);}};r.onerror=()=>abort(r.error);});}finally{d.close();}}

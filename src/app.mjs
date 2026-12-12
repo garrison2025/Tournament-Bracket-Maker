@@ -583,12 +583,17 @@ async function refreshProjects(){
  const home=el("option","This page");home.value="";
  const named=rows.filter(row=>typeof row.key==="string"&&row.key!==pageKey).sort((a,b)=>a.key.localeCompare(b.key));
  picker.replaceChildren(home);
- for(const row of named){const option=el("option",projectLabel(row.key));option.value=row.key;picker.append(option)}
+ for(const row of named){const option=el("option",projectLabel(row.key,row));option.value=row.key;picker.append(option)}
  // Do not accidentally select or overwrite another project if enumeration is stale.
  if(key!==pageKey&&!named.some(row=>row.key===key)){const option=el("option",projectLabel(key));option.value=key;picker.append(option)}
  picker.value=key===pageKey?"":key;
 }
-function projectLabel(value){return value.startsWith("project:")?value.slice(8):value==="/"?"Home tournament":"Saved tournament · "+value;}
+function projectLabel(value,row){if(value.startsWith("event:"))return (row?.name||"Tournament")+" · "+(row?.count?row.count+" teams · ":"")+value.slice(6,14);return value.startsWith("project:")?value.slice(8):value==="/"?"Home tournament":"Saved tournament · "+value;}
+function autoPreference(){try{return localStorage.getItem("bracket-autosave")}catch{return null}}
+function beginCreatedEvent(){
+ clearTimeout(saveTimer);savePending=false;key="event:"+Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,"0")).join("");revision=0;remoteRevision=0;syncCheck++;undo=[];redo=[];eventHistory=[];logEvent("generate");
+ $("autosave").checked=autoPreference()!=="false";
+}
 function rememberProject(){
  try{localStorage.setItem("bracket-project:"+pageKey,key)}catch{}
 }
@@ -655,6 +660,7 @@ async function loadProject(target,ask=true){
   redo=[];
   t=next;eventHistory=history;
   key=target;
+  if(target.startsWith("event:"))$("autosave").checked=autoPreference()!=="false";
   revision=x.revision;remoteRevision=0;
   dirty=false;
   rememberProject();
@@ -775,7 +781,7 @@ function resumeMessage(message){resumeStatus.textContent=message;resumeStatus.hi
 function chooseSaved(rows){
  const dialog=el("dialog"),heading=el("h2","Open a saved tournament"),select=el("select"),actions=el("div"),open=el("button","Open"),cancel=el("button","Cancel");
  heading.id="saved-project-heading";dialog.setAttribute("aria-labelledby",heading.id);select.setAttribute("aria-label","Saved tournaments");
- for(const row of rows)select.add(new Option(projectLabel(row.key),row.key));
+ for(const row of rows)select.add(new Option(projectLabel(row.key,row),row.key));
  open.type=cancel.type="button";actions.append(open,cancel);dialog.append(heading,select,actions);document.body.append(dialog);
  return new Promise(resolve=>{let choice=null;open.onclick=()=>{choice=select.value;dialog.close()};cancel.onclick=()=>dialog.close();dialog.addEventListener("close",()=>{dialog.remove();resolve(choice)},{once:true});dialog.showModal();select.focus()});
 }
@@ -798,7 +804,9 @@ if($("wizard-next")){
  validateRoster(roster);if(step<3){step++;updateStep(1);return}
  let drawn=null;pendingDraw=null;if($("wizard-seed").value==="random"){const seed=$("wizard-draw-seed").value.trim();drawn=drawRoster(roster,seed?parseDrawSeed(seed):randomSeed());$("wizard-draw-seed").value=String(drawn.draw.seed);}const shuffled=drawn?drawn.names:roster.slice();
  mode.value=routeMode;count.value=shuffled.length;names.value=shuffled.join("\n");cycles.value=$("wizard-cycles").value;$("best-of").value=$("wizard-best").value;$("third-place").checked=routeMode==="single-elimination"&&$("wizard-third-place").checked;$("rounds").value=$("wizard-rounds").value;for(const key of ["win","draw","loss"])$("points-"+key).value=$("wizard-"+key).value;$("tie-rules").value=$("wizard-tie-rules").value;
- if(generate(false,false,drawn?.draw??null)){t.name=$("wizard-name").value.trim().slice(0,100);for(const id of ["courts","duration","rest"])$(id).value=$("wizard-"+id).value;markDirty();showEditor()}else $("wizard-error").textContent=$("error").textContent;
+ if(saveBusy||projectLoading||archiveBusy)throw Error("Finish the current local save first.");
+ if(dirty&&!t?.matches.some(m=>m.result)&&!confirm("Create a new tournament? Unsaved changes to the current tournament will be discarded."))return;
+ if(generate(false,false,drawn?.draw??null)){beginCreatedEvent();t.name=$("wizard-name").value.trim().slice(0,100);for(const id of ["courts","duration","rest"])$(id).value=$("wizard-"+id).value;markDirty();showEditor()}else $("wizard-error").textContent=$("error").textContent;
  }catch(e){$("wizard-error").textContent=e.message}};
  updateStep()
 }
@@ -825,11 +833,13 @@ window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.return
 (async()=>{
  try{
   // Restore the preference before any asynchronous list request. A list failure cannot block restoration.
-  const auto=localStorage.getItem("bracket-autosave")==="true";
+  const preference=autoPreference(),previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey;
+  const reload=performance.getEntriesByType("navigation")[0]?.type==="reload";
+  // Fresh visits start on the requested tool rather than opening or overwriting another event.
+  const auto=reload&&(previous.startsWith("event:")?preference!=="false":preference==="true");
   $("autosave").checked=auto;
-  if(auto){const previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey;
-   await loadProject(previous,false).catch(e=>{if(e.message!=="No saved tournament for this project.")throw e;});
-  }
+  if(auto){await loadProject(previous,false).catch(e=>{if(e.message!=="No saved tournament for this project.")throw e;});}
+
  }catch(e){err("Could not restore the local tournament: "+e.message)}
  finally{await refreshProjects().catch(e=>console.warn("Could not list saved projects:",e.message));showSaveState()}
 })();
