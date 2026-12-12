@@ -153,3 +153,20 @@ test("new unresolved group tie reopens rather than inventing advancement",async(
 test("read-only snapshot codec and anonymous setup",async()=>{const {makeSnapshot,encodeSnapshot,decodeSnapshot,blankSetup}=await import("../src/snapshot.mjs");const t=createTournament(["<script>alert(1)</script>","東京","Team C","Team D"]);t.name="Private event";record(t,t.matches[0].id,3,0);const data=makeSnapshot(t,"2026-12-10T10:00:00.000Z"),fragment=encodeSnapshot(data);assert.deepEqual(decodeSnapshot(fragment),data);assert.ok(!fragment.includes("Private"));assert.throws(()=>decodeSnapshot("#v1="+"A".repeat(13000)));assert.throws(()=>decodeSnapshot("#v1=bad"));const bad=structuredClone(data);bad.matches[0][3]="T999";assert.throws(()=>encodeSnapshot(bad));const blank=blankSetup(t);assert.ok(!JSON.stringify(blank).includes("Private event"));assert.ok(!JSON.stringify(blank).includes("東京"));assert.ok(blank.project.matches.every(m=>!m.result));assert.throws(()=>makeSnapshot(createTournament(names(64),"round-robin")));});
 
 test("schedule retention keeps unchanged slots and protects hard locks",async()=>{const {retainSchedule,recordForfeit,schedule,validateSchedule}=await import("../src/engine.mjs");const t=createTournament(names(4),"single-elimination");const initial=schedule(t,2,30,15),first=t.matches[0],second=t.matches[1];assert.equal(initial.slots.length,2);record(t,first.id,3,0);const unchanged=retainSchedule(t,initial.slots,2,30,15);assert.deepEqual(unchanged.slots,initial.slots);record(t,second.id,3,0);const partial=retainSchedule(t,initial.slots,2,30,15);assert.equal(partial.omitted.length,1);const filled=schedule(t,2,30,15,{preferred:partial.slots});assert.equal(filled.slots.length,3);for(const slot of initial.slots)assert.deepEqual(filled.slots.find(x=>x.id===slot.id),slot);validateSchedule(t,filled.slots,2,30,15);record(t,first.id,0,3);const revised=retainSchedule(t,filled.slots,2,30,15);assert.equal(revised.slots.length,2);assert.ok(revised.dropped.includes(t.final));const locked=filled.slots.find(s=>s.id===t.final);assert.throws(()=>retainSchedule(t,filled.slots,2,30,15,{locks:[locked]}));recordForfeit(t,first.id,first.a);const noForfeit=retainSchedule(t,revised.slots,2,30,15);assert.ok(noForfeit.dropped.includes(first.id));});
+
+test("versioned three-game guarantee: all 4–64 fields, group winners, playable totals and legacy graphs",async()=>{
+ const {advanceGroups,canFinalize,participantGames}=await import("../src/engine.mjs");
+ const {formatPlan,guaranteeGroupSizes}=await import("../src/format-plan.mjs");
+ const score=(t,m)=>{const s=resolve(t).get(m.id);if(s.state==="ready"){const a=Number(s.a.slice(1)),b=Number(s.b.slice(1));record(t,m.id,a<b?3:0,a<b?0:3);}};
+ for(let n=4;n<=64;n++){
+  const t=createTournament(names(n),"3-game-guarantee"),plan=formatPlan(n,t.mode);
+  if(n>=8){assert.deepEqual(t.groups.map(g=>g.length),guaranteeGroupSizes(n));assert.equal(new Set(t.groups.flat()).size,n);assert.ok(t.groups.every(g=>g.length>=4));}
+  for(const m of t.matches)score(t,m);
+  if(t.groups){advanceGroups(t);if(n>=8){assert.equal(t.qualifiers,1);assert.equal(t.playoffSeedOrder.length,t.groups.length);assert.equal(t.playoffFormat,"single-elimination");}for(const m of t.matches)score(t,m);}
+  assert.ok(canFinalize(t),String(n));assert.equal(t.matches.filter(m=>resolve(t).get(m.id).state==="completed").length,Number(plan.games),String(n));
+  for(const team of t.teams)assert.ok(participantGames(t).get(team.id).played>=3,n+" "+team.id);
+  if(n>=8||n===6)assert.ok(resolve(t).get(t.final)?.winner);
+  const old=createTournament(names(n),"3-game-guarantee",{guaranteeVersion:"legacy-rr-v1"});if(n!==6)assert.equal(old.matches.length,n*(n-1)/2);
+ }
+ assert.throws(()=>createTournament(names(8),"3-game-guarantee",{guaranteeVersion:"unknown"}));
+});

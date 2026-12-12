@@ -1,3 +1,4 @@
+import {guaranteeGroupSizes} from "./format-plan.mjs";
 function seedSlots(size){let s=[1,2];while(s.length<size){const z=s.length*2+1;s=s.flatMap(x=>[x,z-x])}return s}
 
 function createTournament(names,mode="single-elimination",options={}){
@@ -26,7 +27,17 @@ function createTournament(names,mode="single-elimination",options={}){
  const ids=teams.map(x=>x.id);
  if(mode==="single-elimination"||mode==="double-elimination"){const f=knockout(ids,mode==="double-elimination");if(mode==="single-elimination")t.final=f.id}
  else if(mode==="round-robin"||mode==="league-schedule"){circle(ids,t.options.cycles===2?2:1,"League")}
- else if(mode==="3-game-guarantee"){if(ids.length<4)throw Error("At least four teams are required.");if(ids.length===6){t.groups=[[],[]];ids.forEach((id,i)=>t.groups[Math.floor(i/2)%2?1-i%2:i%2].push(id));t.groups.forEach((g,i)=>circle(g,1,"Group "+(i+1)))}else circle(ids,1,"Guaranteed round robin")}
+ else if(mode==="3-game-guarantee"){
+ if(ids.length<4)throw Error("At least four teams are required.");
+ const version=options.guaranteeVersion??"pool-playoff-v1";if(!["legacy-rr-v1","pool-playoff-v1"].includes(version))throw Error("Unknown guarantee format version.");t.options.guaranteeVersion=version;
+ if(ids.length===6){t.groups=[[],[]];ids.forEach((id,i)=>t.groups[Math.floor(i/2)%2?1-i%2:i%2].push(id));t.groups.forEach((g,i)=>circle(g,1,"Group "+(i+1)))}
+ else if(ids.length>=8&&version==="pool-playoff-v1"){
+  const sizes=guaranteeGroupSizes(ids.length);t.groups=sizes.map(()=>[]);const order=[];let index=0;
+  // Seed in alternating group order, skipping groups that have reached their planned capacity.
+  for(let r=0;index<ids.length;r++){const pass=Array.from({length:sizes.length},(_,i)=>r%2?sizes.length-1-i:i);for(const g of pass)if(t.groups[g].length<sizes[g]){t.groups[g].push(ids[index++]);order.push(g);}}
+  t.groups.forEach((g,i)=>circle(g,1,"Group "+(i+1)));
+ }else circle(ids,1,"Guaranteed round robin")
+}
  else if(mode==="swiss-system"){t.options.rounds=Math.min(ids.length-1,Math.max(1,Math.floor(Number(options.rounds)||3)));nextSwiss(t)}
  else if(mode==="group-stage"){const groups=Number(options.groups)||2;if(!Number.isInteger(groups)||groups<2||groups>8||ids.length<groups*2)throw Error("Choose 2–8 groups with at least two teams each.");t.groups=Array.from({length:groups},()=>[]);const assignment=options.groupAssignment;if(assignment!==undefined){if(!Array.isArray(assignment)||assignment.length!==ids.length||assignment.some(x=>!Number.isInteger(x)||x<1||x>groups))throw Error("Assign each participant to a group number from 1 to "+groups+".");ids.forEach((id,i)=>t.groups[assignment[i]-1].push(id));if(t.groups.some(g=>g.length<2))throw Error("Every group requires at least two participants.");}else ids.forEach((id,i)=>{const r=Math.floor(i/groups),j=i%groups;t.groups[r%2?groups-1-j:j].push(id)});t.groups.forEach((g,i)=>circle(g,t.options.cycles===2?2:1,"Group "+(i+1)))}
  else throw Error("Unsupported format");return t
@@ -325,7 +336,8 @@ function advanceGroups(t,qualifiers=2,format="single-elimination",tieOrders={},c
  const equal=(a,b)=>a&&b&&a.rank===b.rank;
  for(const g of ranks){for(let i=0;i<g.length;){let j=i+1;while(j<g.length&&equal(g[i],g[j]))j++;if(j-i>1){const ids=g.slice(i,j).map(x=>x.id),key=ids.slice().sort().join("|"),order=tieOrders[key];if(!Array.isArray(order)||order.length!==ids.length||new Set(order).size!==ids.length||order.some(id=>!ids.includes(id)))throw Error("Resolve tied teams explicitly: "+ids.join(", "));g.splice(i,j-i,...order.map(id=>g.find(x=>x.id===id)));}i=j;}}
  if(config.avoidSameGroup!==undefined&&typeof config.avoidSameGroup!=="boolean")throw Error("Invalid rematch policy.");
- if(t.mode==="3-game-guarantee"){if(ranks.length!==2)throw Error("Expected two placement groups.");const pairs=Math.min(ranks[0].length,ranks[1].length);if(!pairs)throw Error("No eligible cross-group placement pairing.");t.tieOrders=structuredClone(tieOrders);const first=t.matches.length;for(let i=0;i<pairs;i++)t.matches.push({id:"M"+(t.matches.length+1),a:ranks[0][i].id,b:ranks[1][i].id,stage:"Placement "+(2*i+1)+"–"+(2*i+2),round:1,conditional:false,result:null});t.final=t.matches[first].id;t.groupLocked=true;return}
+ if(t.mode==="3-game-guarantee"&&t.teams.length===6){if(ranks.length!==2)throw Error("Expected two placement groups.");const pairs=Math.min(ranks[0].length,ranks[1].length);if(!pairs)throw Error("No eligible cross-group placement pairing.");t.tieOrders=structuredClone(tieOrders);const first=t.matches.length;for(let i=0;i<pairs;i++)t.matches.push({id:"M"+(t.matches.length+1),a:ranks[0][i].id,b:ranks[1][i].id,stage:"Placement "+(2*i+1)+"–"+(2*i+2),round:1,conditional:false,result:null});t.final=t.matches[first].id;t.groupLocked=true;return}
+ if(t.mode==="3-game-guarantee"){qualifiers=1;format="single-elimination";}
  if(!Number.isInteger(qualifiers)||qualifiers<1||ranks.some(g=>g.length<qualifiers))throw Error("Invalid number of qualifiers.");
  if(ranks.length*qualifiers<2)throw Error("At least two qualifiers are required.");
  let ids=[];for(let i=0;i<qualifiers;i++){for(const g of (i%2?[...ranks].reverse():ranks))ids.push(g[i].id)}

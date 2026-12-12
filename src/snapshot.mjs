@@ -28,6 +28,6 @@ export function decodeSnapshot(fragment){
 }
 export function blankSetup(t){
  const names=Array.from({length:t.teams.length},(_,i)=>"Team "+(i+1)),o=t.options;
- const options={};for(const key of ["win","draw","loss","cycles","rounds","groups","bestOf","thirdPlace","withdrawalPolicy","tieBreaks","groupAssignment"])if(o[key]!==undefined)options[key]=structuredClone(o[key]);
+ const options={};for(const key of ["win","draw","loss","cycles","rounds","groups","bestOf","thirdPlace","withdrawalPolicy","tieBreaks","groupAssignment","guaranteeVersion"])if(o[key]!==undefined)options[key]=structuredClone(o[key]);
  return {version:1,project:createTournament(names,t.mode,options),history:[],locks:[],schedule:null,settings:{}};
 }
