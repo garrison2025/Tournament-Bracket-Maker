@@ -1,3 +1,4 @@
+import {formatPlan} from "./format-plan.mjs";
 // Public route configuration distilled from approved V1.4; no proprietary research metrics.
 const config = [
 ["single-elimination","Single Elimination Bracket",[3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,22,23,24,25,28,30,32]],
@@ -50,6 +51,6 @@ export function rule(r){const n=r.count, size=2**Math.ceil(Math.log2(n)),byes=si
  if(r.mode==="single-elimination")return {count:n-1,detail:"A "+n+"-team single elimination tournament requires "+(n-1)+" played matches. A "+size+"-slot seeded tree has "+byes+" first-round byes; byes are advances, not played matches. Each loss eliminates a team."};
  if(r.mode==="double-elimination")return {count:2*n-2+"–"+(2*n-1),detail:"A "+n+"-team strict double elimination tournament requires "+(2*n-2)+" or "+(2*n-1)+" played matches. Each eliminated team loses twice. If the losers-bracket finalist wins the first grand final, a reset final determines the champion. A "+size+"-slot tree has "+byes+" empty seed slots."};
  if(r.mode==="swiss-system")return {count:"Varies",detail:"Swiss rounds are generated after the preceding round is completed. The general-purpose pairing engine prioritizes similar scores and avoids repeat opponents within a bounded search; it is not a certified chess pairing system."};
- if(r.mode==="3-game-guarantee")return {count:n===6?9:n*(n-1)/2,detail:n===6?"Six teams play in two groups of three (six group matches), then teams of equal group rank meet in three placement matches. Every eligible team is scheduled for exactly three matches. Complete group scores and resolve ties before generating placement matches.":"For other supported counts, at least four teams can use a full single round robin. Cancellations and withdrawals can change actual match counts."};
+ if(r.mode==="3-game-guarantee"){const plan=formatPlan(n,r.mode);return {count:Number(plan.games),detail:plan.note+" Every eligible participant is scheduled for at least "+plan.minimum+" matches before withdrawals or cancellations."};}
  const cycles=r.cycles||1;return {count:n*(n-1)/2*cycles,detail:"A "+n+"-team "+(cycles===2?"double":"single")+" round robin schedules "+(n*(n-1)/2*cycles)+" matches. Each pair meets "+cycles+" time(s), and each participant plays "+((n-1)*cycles)+" times. "+(n%2?"One team has a bye in each round.":"All teams can play once per round.")};
 }

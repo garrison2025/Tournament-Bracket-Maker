@@ -2,6 +2,7 @@ import {mkdir,writeFile,cp,rm,readFile,readdir} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import {themeCSS} from "../src/theme.mjs";
 import {pageContract} from "../src/page-contract.mjs";
+import {taskFaq} from "../src/intent-content.mjs";
 import {Resvg} from "@resvg/resvg-js";
 import {routes,formats,related,rule,primary,faq} from "../src/routes.mjs";
 import {createTournament,resolve} from "../src/engine.mjs";
@@ -51,7 +52,7 @@ for(const r of routes){
  const [,iw,ih]=dimensions,imgSize=' width="'+iw+'" height="'+ih+'"';
  await writeFile(out+asset,svg);await writeFile(out+blankAsset,blankSvg);
  const png=new Resvg(svg,{font:{loadSystemFonts:true,defaultFontFamily:"DejaVu Sans"}}).render();if(png.width!==Number(iw)||png.height!==Number(ih))throw Error("PNG dimensions mismatch "+r.path);await writeFile(out+pngAsset,png.asPng());
- const questions=faq(r).map(([q,a])=>"<h3>"+esc(q)+"</h3><p>"+esc(a)+"</p>").join("");const state=resolve(sample);const ready=sample.matches.filter(m=>state.get(m.id).state==="ready");const sampleRows=ready.map(m=>{const s=state.get(m.id);return "<tr><td>"+esc(m.id)+"</td><td>"+esc(m.stage)+" / "+m.round+"</td><td>"+esc(label(sample,s.a))+"</td><td>"+esc(label(sample,s.b))+"</td></tr>"}).join("");const exampleTable="<div class=\"example-table\" tabindex=\"0\" role=\"region\" aria-label=\"Worked example match table\"><table><thead><tr><th>Match</th><th>Stage / round</th><th>Participant A</th><th>Participant B</th></tr></thead><tbody>"+sampleRows+"</tbody></table></div>";const links=editorial.links.map(path=>{const target=routes.find(x=>x.path===path);if(!target)throw Error("Invalid contract link "+path);return target;}).map(x=>'<a href="'+x.path+'">'+esc(x.h1)+' <span>↗</span></a>').join("");
+ const questions=[...faq(r),...taskFaq(r)].map(([q,a])=>"<h3>"+esc(q)+"</h3><p>"+esc(a)+"</p>").join("");const state=resolve(sample);const ready=sample.matches.filter(m=>state.get(m.id).state==="ready");const sampleRows=ready.map(m=>{const s=state.get(m.id);return "<tr><td>"+esc(m.id)+"</td><td>"+esc(m.stage)+" / "+m.round+"</td><td>"+esc(label(sample,s.a))+"</td><td>"+esc(label(sample,s.b))+"</td></tr>"}).join("");const exampleTable="<div class=\"example-table\" tabindex=\"0\" role=\"region\" aria-label=\"Worked example match table\"><table><thead><tr><th>Match</th><th>Stage / round</th><th>Participant A</th><th>Participant B</th></tr></thead><tbody>"+sampleRows+"</tbody></table></div>";const links=editorial.links.map(path=>{const target=routes.find(x=>x.path===path);if(!target)throw Error("Invalid contract link "+path);return target;}).map(x=>'<a href="'+x.path+'">'+esc(x.h1)+' <span>↗</span></a>').join("");
  const teamLinks=routes.filter(x=>editorial.links.includes(x.path)&&x.mode===r.mode&&x.path!==r.path&&x.path.includes("-team/")).map(x=>'<a class="chip" href="'+x.path+'">'+x.count+' teams</a>').join("");
  const editorialCopy=guideCopy(r,info,ready,state,sample);
  const opening=ready.filter(m=>m.round===1),openingNames=opening.map(m=>{const s=state.get(m.id);return label(sample,s.a)+" vs "+label(sample,s.b)});
