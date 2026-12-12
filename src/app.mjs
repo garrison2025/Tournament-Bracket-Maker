@@ -1,4 +1,4 @@
-import {createTournament,resolve,record,standings,nextSwiss,schedule,advanceGroups,setCanceled,clearLeagueResult,setWithdrawn,recordForfeit,setWithdrawalPolicy,reopenGroups,rePairSwiss,restoreSwiss,validateSchedule,setStageWithdrawn,participantGames,canFinalize,finalizeEvent,tieBreakRules,retainSchedule} from "./engine.mjs";
+import {seriesTotals,createTournament,resolve,record,standings,nextSwiss,schedule,advanceGroups,setCanceled,clearLeagueResult,setWithdrawn,recordForfeit,setWithdrawalPolicy,reopenGroups,rePairSwiss,restoreSwiss,validateSchedule,setStageWithdrawn,participantGames,canFinalize,finalizeEvent,tieBreakRules,retainSchedule} from "./engine.mjs";
 import {diagram,csv,label,printTiles,needsNameKey,workbookRows} from "./export.mjs";
 
 import * as storage from "./storage.mjs";
@@ -70,9 +70,14 @@ function applyTournament(next,kind="change",ids=[]){
  render();if(retentionNotice)$("schedule-feedback").textContent=retentionNotice;markDirty();
 }
 function change(fn,kind="change",ids=[]){const copy=structuredClone(t);fn(copy);applyTournament(copy,kind,ids)}
-function saveResult(id,sa,sb,winner,forfeit=false){
+function saveResult(id,sa,sb,winner,forfeit=false,games=undefined){
+ const previous=t.matches.find(m=>m.id===id)?.result;
+ if(previous?.games&&games===undefined){
+  if(winner===undefined&&previous.sa===sa&&previous.sb===sb)games=previous.games;
+  else if(!confirm("Changing the aggregate result will remove the recorded game details. Continue?"))return false;
+ }
  const next=structuredClone(t);
- const cleared=forfeit?recordForfeit(next,id,winner):record(next,id,sa,sb,winner);
+ const cleared=forfeit?recordForfeit(next,id,winner):record(next,id,sa,sb,winner,{games});
  const oldMatch=t.matches.find(m=>m.id===id),groupCorrection=!!(oldMatch?.result&&oldMatch.stage.startsWith("Group ")&&t.groupLocked);
  if(groupCorrection){
  const after=resolve(next),before=resolve(t),retained=t.matches.filter(m=>!m.stage.startsWith("Group ")&&m.result&&next.matches.some(q=>q.id===m.id&&JSON.stringify(q.result)===JSON.stringify(m.result))).length;
@@ -149,6 +154,7 @@ function renderMatches(st=resolve(t)){
    if(winner)try{saveResult(m.id,0,0,winner)}catch(e){err(e.message)}
   };
   row.append(meta,el("span",label(t,p.a),"name"),scores[0],el("span",label(t,p.b),"name"),scores[1],apply,decision);
+  if(t.options.bestOf>1&&["ready","completed"].includes(p.state)){const gamesButton=el("button",m.result?.games?"Edit games ("+m.result.games.length+")":"Game details");gamesButton.type="button";gamesButton.onclick=()=>openMatch(m.id);row.append(gamesButton);}
    if(["walkover","canceled","void"].includes(p.state)){for(const input of [...scores,apply,decision])input.disabled=true;meta.textContent+=" · "+(p.state==="walkover"?"Withdrawal walkover":p.state==="void"?"Void result (retained for restoration)":"Canceled");}else if(m.result?.kind==="walkover"){meta.textContent+=" · Forfeit";}
   if(["round-robin","league-schedule"].includes(t.mode)&&!t.teams.some(q=>q.withdrawn&&(q.id===p.a||q.id===p.b))){
    const action=el("button",p.state==="canceled"?"Restore match":m.result?"Clear result":"Cancel match","match-exception");
@@ -297,11 +303,21 @@ function openMatch(id){if(t?.finalizedAt){msg("Results locked. Reopen tournament
  if(!dialog.open)scoreReturn={element:document.activeElement,id};arenaScoreModel=t;selectedMatch=id;arenaMarkSelection(id);err("");$("score-context").textContent=m.id+" / "+m.stage+" "+m.round;$("score-title").textContent=m.result?"Update result":"Record result";
  const content=$("score-content");content.replaceChildren();const form=el("form",undefined,"score-form");const scores=[];
  for(const [i,team] of [p.a,p.b].entries()){const field=el("label",undefined,"score-field"),name=el("span",label(t,team)),input=el("input");input.type="number";input.inputMode="decimal";input.min="0";input.step="any";input.required=true;input.setAttribute("aria-label","Score "+label(t,team));input.value=(i?m.result?.sb:m.result?.sa)??"";field.append(name,input);form.append(field);scores.push(input)}
+ let gameInput=null;
+ if(t.options.bestOf>1){
+  const details=el("details"),heading=el("summary","Record individual game scores (optional)"),field=el("label"),hint=el("small","One game per line, in the team order above: 11, 8. A completed series is required. Aggregate game wins are calculated automatically.");
+  gameInput=el("textarea");gameInput.rows=Math.min(7,t.options.bestOf);gameInput.setAttribute("aria-label","Individual game scores");gameInput.placeholder="11, 8\n8, 11\n11, 6";gameInput.value=(m.result?.games||[]).map(g=>g.join(", ")).join("\n");field.append(hint,gameInput);details.append(heading,field);details.open=!!m.result?.games;form.append(details);
+  form.noValidate=true;
+  const update=()=>{const active=!!gameInput.value.trim();for(const input of scores)input.readOnly=active;if(active){try{const totals=seriesTotals(t.options.bestOf,parseGames());scores[0].value=totals.sa;scores[1].value=totals.sb;}catch{scores.forEach(input=>input.value="");}}};
+  gameInput.addEventListener("input",update);update();
+ }
+ function parseGames(){return gameInput.value.trim().split(/\r?\n/).map(line=>{const parts=line.split(",").map(x=>x.trim());if(parts.length!==2||parts.some(x=>!/^\d+$/.test(x)))throw Error("Use two whole-number scores separated by a comma on each line.");return parts.map(Number);});}
  const commit=(winner,continueScoring=false,forfeit=false)=>{
   try{
+   let games;if(winner===undefined&&gameInput?.value.trim()){games=parseGames();const totals=seriesTotals(t.options.bestOf,games);scores[0].value=totals.sa;scores[1].value=totals.sb;}
    if(winner===undefined&&scores.some(input=>input.value===""))throw Error("Enter both scores.");
    if(arenaScoreModel!==t)throw Error("Tournament changed. Reopen the match before saving.");
-   let saved;arenaScoreSaving=true;try{saved=saveResult(id,Number(scores[0].value),Number(scores[1].value),winner,forfeit)}finally{arenaScoreSaving=false}if(!saved)return;
+   let saved;arenaScoreSaving=true;try{saved=saveResult(id,Number(scores[0].value),Number(scores[1].value),winner,forfeit,games)}finally{arenaScoreSaving=false}if(!saved)return;
    if(continueScoring){
     const state=resolve(t),next=t.matches.find(match=>state.get(match.id).state==="ready");
     if(next){
@@ -522,7 +538,7 @@ function readBackup(raw){if(!raw||raw.version!==1||!raw.project||!Array.isArray(
  if(p.mode==="swiss-system"){restoreSwiss(next,p);if(typeof p.name==="string")next.name=p.name.slice(0,100);if(p.finalizedAt!==undefined)finalizeEvent(next,p.finalizedAt);return next;}
  if(p.teams.some(x=>x.stageWithdrawn!==undefined&&typeof x.stageWithdrawn!=="boolean"||x.stageWithdrawn&&(!p.groupLocked||!["group-stage","3-game-guarantee"].includes(p.mode)||x.withdrawn)))throw Error("Invalid final-stage withdrawal.");
  p.teams.forEach((team,i)=>{if(team.withdrawn===true)next.teams[i].withdrawn=true;if(team.stageWithdrawn===true)next.teams[i].stageWithdrawn=true});
- for(const m of p.matches){if(m.canceled){if(m.result)throw Error("Canceled match cannot have a result.");if(next.groups&&p.groupLocked&&!next.matches.find(x=>x.id===m.id)&&!next.groupLocked)advanceGroups(next,p.qualifiers||2,p.playoffFormat||"single-elimination",p.tieOrders||{},{avoidSameGroup:p.avoidSameGroup===true});setCanceled(next,m.id,true);continue}if(!m.result)continue;if(p.mode==="swiss-system"&&!next.matches.find(x=>x.id===m.id))nextSwiss(next);if(next.groups&&!next.matches.find(x=>x.id===m.id))advanceGroups(next,p.qualifiers||2,p.playoffFormat||"single-elimination",p.tieOrders||{},{avoidSameGroup:p.avoidSameGroup===true});const q=next.matches.find(x=>x.id===m.id);if(!q)throw Error("Invalid match reference.");const s=resolve(next).get(q.id);if(m.result.a!==s.a||m.result.b!==s.b)throw Error("Inconsistent participants.");if(m.result.sa===null&&m.result.sb===null)record(next,q.id,0,0,m.result.winner,{historical:true,kind:m.result.kind});else record(next,q.id,m.result.sa,m.result.sb,undefined,{historical:true,kind:m.result.kind})}
+ for(const m of p.matches){if(m.canceled){if(m.result)throw Error("Canceled match cannot have a result.");if(next.groups&&p.groupLocked&&!next.matches.find(x=>x.id===m.id)&&!next.groupLocked)advanceGroups(next,p.qualifiers||2,p.playoffFormat||"single-elimination",p.tieOrders||{},{avoidSameGroup:p.avoidSameGroup===true});setCanceled(next,m.id,true);continue}if(!m.result)continue;if(p.mode==="swiss-system"&&!next.matches.find(x=>x.id===m.id))nextSwiss(next);if(next.groups&&!next.matches.find(x=>x.id===m.id))advanceGroups(next,p.qualifiers||2,p.playoffFormat||"single-elimination",p.tieOrders||{},{avoidSameGroup:p.avoidSameGroup===true});const q=next.matches.find(x=>x.id===m.id);if(!q)throw Error("Invalid match reference.");const s=resolve(next).get(q.id);if(m.result.a!==s.a||m.result.b!==s.b)throw Error("Inconsistent participants.");if(m.result.sa===null&&m.result.sb===null)record(next,q.id,0,0,m.result.winner,{historical:true,kind:m.result.kind,games:m.result.games});else record(next,q.id,m.result.sa,m.result.sb,undefined,{historical:true,kind:m.result.kind,games:m.result.games})}
  if(next.groups&&p.groupLocked&&!next.groupLocked)advanceGroups(next,p.qualifiers||2,p.playoffFormat||"single-elimination",p.tieOrders||{},{avoidSameGroup:p.avoidSameGroup===true});if(p.mode==="swiss-system"&&next.matches.length<p.matches.length)nextSwiss(next);if(p.mode==="3-game-guarantee"){const shape=x=>x.matches.map(m=>[m.id,m.a,m.b,m.stage,m.round,!!m.conditional]);if(JSON.stringify(shape(next))!==JSON.stringify(shape(p)))throw Error("Inconsistent guarantee template or match graph.");}if(typeof p.name==="string")next.name=p.name.slice(0,100);if(p.finalizedAt!==undefined)finalizeEvent(next,p.finalizedAt);return next;
 }
 function restoreSchedule(raw){

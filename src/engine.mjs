@@ -6,7 +6,7 @@ function createTournament(names,mode="single-elimination",options={}){
  if(options.thirdPlace===true&&(mode!=="single-elimination"||names.length<4))throw Error("A third-place match requires single elimination with at least four participants.");
  if(options.withdrawalPolicy!==undefined&&!["keep","void"].includes(options.withdrawalPolicy))throw Error("Invalid withdrawal policy.");
  if(options.tieBreaks!==undefined)tieBreakRules(mode,options.tieBreaks);
- const bestOf=Number(options.bestOf??1);if(![1,3,5].includes(bestOf))throw Error("Choose best of 1, 3 or 5.");
+ const bestOf=Number(options.bestOf??1);if(![1,3,5,7].includes(bestOf))throw Error("Choose best of 1, 3, 5 or 7.");
  for(const key of ["win","draw","loss"]){if(options[key]!==undefined&&(!Number.isSafeInteger(options[key])||Math.abs(options[key])>100))throw Error("Invalid points rule.");}
  const teams=names.map((name,i)=>({id:"T"+(i+1),name:name.trim()}));const matches=[];const t={version:1,mode,teams,matches,options:{win:3,draw:1,loss:0,cycles:1,...options,bestOf}};
  const add=(a,b,stage,round,conditional=false)=>{const id="M"+(matches.length+1);matches.push({id,a,b,stage,round,conditional,result:null});return id};
@@ -48,12 +48,26 @@ function resolve(t){
  else if(m.result&&m.result.a===a&&m.result.b===b&&a!==null&&b!==null){const r=m.result;x={...x,state:"completed",winner:r.winner,loser:r.winner===null?null:r.winner===a?b:a,kind:r.kind}}else if(m.canceled){x={...x,state:"canceled",winner:null,loser:null}}else {const wa=a!==null&&stageWithdrawn(t,m,a),wb=b!==null&&stageWithdrawn(t,m,b);if(wa||wb){const winner=poolStage(m)||m.stage==="Swiss"?null:wa?(wb?null:b):a;x={...x,state:winner===null?"canceled":"walkover",winner,loser:null}}else if(a===null||b===null)x={...x,state:"bye",winner:a??b,loser:null};else x.state="ready"}}out.set(m.id,x)}return out
 }
 
-function record(t,id,sa,sb,winnerOverride,{historical=false,kind}={}){
+// Completed series only; raw game points never replace aggregate game wins in standings.
+function seriesTotals(bestOf,games){
+ if(![3,5,7].includes(bestOf)||!Array.isArray(games)||games.length<1||games.length>bestOf)throw Error("Invalid best-of game list.");
+ const need=(bestOf+1)/2;let sa=0,sb=0;
+ for(const g of games){
+  if(sa===need||sb===need)throw Error("A series cannot continue after the winning game.");
+  if(!Array.isArray(g)||g.length!==2||g.some(v=>!Number.isSafeInteger(v)||v<0)||g[0]===g[1])throw Error("Each game needs two nonnegative integer scores and a winner.");
+  if(g[0]>g[1])sa++;else sb++;
+ }
+ if(Math.max(sa,sb)!==need)throw Error("The series is not complete. One side needs "+need+" game wins.");
+ return {sa,sb};
+}
+function record(t,id,sa,sb,winnerOverride,{historical=false,kind,games}={}){
  const before=resolve(t),m=t.matches.find(x=>x.id===id),p=before.get(id);if(!m||!p||(!["ready","completed"].includes(p.state)&&!(historical&&!m.canceled&&["walkover","canceled","void"].includes(p.state)&&p.a!=null&&p.b!=null)))throw Error("Match is not ready.");if(kind!==undefined&&(kind!=="walkover"||winnerOverride===undefined))throw Error("Invalid result kind.");
  const league=["League","Guaranteed round robin","Swiss"].includes(m.stage)||m.stage.startsWith("Group ");
  let winner;if(winnerOverride!==undefined){if(![p.a,p.b].includes(winnerOverride))throw Error("Invalid winner");winner=winnerOverride;sa=null;sb=null}else{if(!Number.isFinite(sa)||!Number.isFinite(sb)||sa<0||sb<0)throw Error("Enter valid nonnegative scores.");if(sa===sb&&!league)throw Error("Elimination matches require a winner.");if(t.options.bestOf>1){const need=(t.options.bestOf+1)/2;if(!Number.isInteger(sa)||!Number.isInteger(sb)||Math.max(sa,sb)!==need||Math.min(sa,sb)>=need)throw Error("A best-of-"+t.options.bestOf+" series must end when one side reaches "+need+" game wins.");}winner=sa===sb?null:sa>sb?p.a:p.b}
- const old=m.result; m.result={a:p.a,b:p.b,sa,sb,winner,...(kind?{kind}:{})};let cleared=[];
- if(old&&JSON.stringify(old)!==JSON.stringify(m.result)){
+ if(games!==undefined){if(winnerOverride!==undefined||kind!==undefined)throw Error("A decided winner or forfeit cannot include played game scores.");const totals=seriesTotals(t.options.bestOf,games);if(totals.sa!==sa||totals.sb!==sb)throw Error("Game scores do not match the series result.");}
+ const old=m.result; m.result={a:p.a,b:p.b,sa,sb,winner,...(kind?{kind}:{}),...(games!==undefined?{games:games.map(g=>g.slice())}:{})};let cleared=[];
+ // Editing game details without changing the aggregate must not invalidate later rounds.
+ if(old&&(old.sa!==sa||old.sb!==sb||old.winner!==winner||old.kind!==kind)){
    if(m.stage.startsWith("Group ")&&t.groupLocked)cleared.push(...reconcilePlayoff(t));
    if(t.mode==="swiss-system"){const removed=t.matches.filter(q=>q.round>m.round);cleared.push(...removed.map(q=>q.id));t.matches=t.matches.filter(q=>q.round<=m.round);t.swissByeRounds=(t.swissByeRounds||[]).filter(x=>x.round<=m.round);t.swissByes=t.swissByeRounds.map(x=>x.id);t.swissRounds=(t.swissRounds||[]).filter(x=>x.round<=m.round);if(t.swissRounds.length)delete t.swissRounds.at(-1).closedWithdrawnIds;for(const q of t.matches)if(q.round===m.round)delete q.withdrawalClosed;}
  }
@@ -207,7 +221,7 @@ function restoreSwiss(t,p){
   const actual=t.matches.filter(m=>m.round===r),saved=p.matches.filter(m=>m.round===r);
   if(actual.length!==saved.length)throw Error("Invalid Swiss round matches.");
   for(let i=0;i<actual.length;i++){const m=actual[i],s=saved[i];if(m.id!==s.id||m.a!==s.a||m.b!==s.b||s.stage!=="Swiss"||s.canceled)throw Error("Invalid Swiss pairing.");
-   if(s.result){const v=s.result;if(v.a!==m.a||v.b!==m.b)throw Error("Inconsistent Swiss result.");if(v.sa===null&&v.sb===null)record(t,m.id,0,0,v.winner,{historical:true,kind:v.kind});else record(t,m.id,v.sa,v.sb,undefined,{historical:true,kind:v.kind});}
+   if(s.result){const v=s.result;if(v.a!==m.a||v.b!==m.b)throw Error("Inconsistent Swiss result.");if(v.sa===null&&v.sb===null)record(t,m.id,0,0,v.winner,{historical:true,kind:v.kind,games:v.games});else record(t,m.id,v.sa,v.sb,undefined,{historical:true,kind:v.kind,games:v.games});}
   }
  }
  if(p.matches.length!==t.matches.length||p.matches.some((m,i)=>Boolean(m.withdrawalClosed)!==Boolean(t.matches[i].withdrawalClosed)))throw Error("Invalid Swiss closure history.");
@@ -380,4 +394,4 @@ function finalizeEvent(t,at=new Date().toISOString()){
  if(typeof at!=="string"||!Number.isFinite(Date.parse(at))||new Date(at).toISOString()!==at)throw Error("Invalid completion timestamp.");
  t.finalizedAt=at;return t;
 }
-export { retainSchedule,canFinalize,finalizeEvent,tieBreakRules, seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule, advanceGroups, setCanceled, clearLeagueResult, setWithdrawn, recordForfeit, setWithdrawalPolicy, reopenGroups, rePairSwiss, restoreSwiss, validateSchedule, setStageWithdrawn, participantGames };
+export { seriesTotals,retainSchedule,canFinalize,finalizeEvent,tieBreakRules, seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule, advanceGroups, setCanceled, clearLeagueResult, setWithdrawn, recordForfeit, setWithdrawalPolicy, reopenGroups, rePairSwiss, restoreSwiss, validateSchedule, setStageWithdrawn, participantGames };
