@@ -9,6 +9,8 @@
     "preview": "python3 -m http.server 4173 --directory dist"
   },
   "devDependencies": {
-    "@resvg/resvg-js": "2.6.2"
+    "@resvg/resvg-js": "2.6.2",
+    "qrcode-generator": "2.0.4",
+    "jsqr": "1.4.0"
   }
 }

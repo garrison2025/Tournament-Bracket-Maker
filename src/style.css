@@ -888,3 +888,5 @@ main[data-active-view]:not([data-active-view=bracket]) #score-next{width:auto}
 .print-sheet[data-export-theme=arena] h2{color:#365b35}
 .print-sheet[data-export-theme=arena] th{background:#e6efe2;color:#1e2922}
 @media print{.print-sheet[data-export-theme=arena] th{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+#share-qr-preview{padding:12px;background:#fff;border:1px solid var(--c-line);border-radius:8px;text-align:center}#share-qr-preview svg{display:block;width:min(100%,420px);height:auto;margin:0 auto}#share-qr-status{font-size:12px;color:var(--c-muted);overflow-wrap:anywhere}

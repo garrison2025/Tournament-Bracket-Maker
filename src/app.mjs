@@ -527,10 +527,29 @@ $("share-setup").onclick=()=>{try{download(JSON.stringify(blankSetup(t)),"blank-
 $("share-snapshot").onclick=()=>{try{
  if(!confirm("Create a read-only snapshot link containing your tournament name, participant names and scores? Anyone with the link can read or forward them. It is not encrypted or access-controlled. Use an anonymous setup or file export instead if needed."))return;
  const fragment=encodeSnapshot(makeSnapshot(t)),link=location.origin+"/snapshot/"+fragment;
- const dialog=$("share-dialog");$("share-url").value=link;$("share-size").textContent=link.length+" characters · Fixed snapshot, not live.";dialog.showModal();$("share-url").focus();$("share-url").select();
+ const dialog=$("share-dialog");resetShareQR();$("share-url").value=link;$("share-size").textContent=link.length+" characters · Fixed snapshot, not live.";dialog.showModal();$("share-url").focus();$("share-url").select();
  }catch(e){err(e.message)}};
 $("copy-share").onclick=async()=>{try{await navigator.clipboard.writeText($("share-url").value);$("share-size").textContent="Link copied. Review before sending.";}catch{$("share-url").focus();$("share-url").select();$("share-size").textContent="Select and copy the link manually.";}};
-$("share-dialog").addEventListener("close",()=>{$("share-url").value="";});const printRoot=el("div");printRoot.id="print-output";printRoot.hidden=true;document.body.append(printRoot);const printToolbar=el("div",undefined,"print-toolbar");const backPrint=el("button","Close preview"),printAgain=el("button","Print / Save PDF");printToolbar.append(el("strong","Print preview"),backPrint,printAgain);backPrint.onclick=()=>{printRoot.hidden=true;$("print").focus({preventScroll:true});$("print").scrollIntoView({block:"center",behavior:"auto"})};printAgain.onclick=()=>$("print-now").click();
+let shareQR=null,shareQRRevision=0;
+function resetShareQR(){shareQR=null;shareQRRevision++;$("share-qr-preview").replaceChildren();$("share-qr-preview").hidden=true;$("download-share-qr").hidden=true;$("share-qr-status").textContent="";$("generate-share-qr").disabled=false;}
+$("generate-share-qr").onclick=async()=>{
+ const link=$("share-url").value,rev=++shareQRRevision,status=$("share-qr-status"),button=$("generate-share-qr");
+ shareQR=null;$("share-qr-preview").replaceChildren();$("share-qr-preview").hidden=true;$("download-share-qr").hidden=true;
+ try{
+  if(!link.startsWith(location.origin+"/snapshot/#v1=")||new TextEncoder().encode(link).length>1000)throw Error("This snapshot is too long for a practical QR code. Copy the link or export a file instead.");
+  // The URL is ASCII (origin + base64url fragment); no remote QR service is used.
+  if(!/^[\x21-\x7e]+$/.test(link))throw Error("Use Copy link for this snapshot.");
+  button.disabled=true;status.textContent="Generating QR locally…";
+  const {default:qrcode}=await import("./qrcode-vendor.mjs");if(rev!==shareQRRevision||!$("share-dialog").open||$("share-url").value!==link)return;
+  const qr=qrcode(0,"M");qr.addData(link,"Byte");qr.make();const n=qr.getModuleCount(),ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),rect=document.createElementNS(ns,"rect"),path=document.createElementNS(ns,"path"),size=n+8;
+  svg.setAttribute("xmlns",ns);svg.setAttribute("viewBox","0 0 "+size+" "+size);svg.setAttribute("width",String(size*5));svg.setAttribute("height",String(size*5));svg.setAttribute("role","img");svg.setAttribute("aria-label","Read-only tournament snapshot QR code");svg.setAttribute("shape-rendering","crispEdges");
+  rect.setAttribute("width",String(size));rect.setAttribute("height",String(size));rect.setAttribute("fill","#fff");
+  let d="";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))d+="M"+(c+4)+" "+(r+4)+"h1v1h-1z";
+  path.setAttribute("d",d);path.setAttribute("fill","#000");svg.append(rect,path);shareQR=new XMLSerializer().serializeToString(svg);$("share-qr-preview").append(svg);$("share-qr-preview").hidden=false;$("download-share-qr").hidden=false;status.textContent="Fixed snapshot QR code. Anyone who scans it can read or forward the shared results.";
+ }catch(e){if(rev===shareQRRevision)status.textContent=e.message;}finally{if(rev===shareQRRevision)button.disabled=false;}
+};
+$("download-share-qr").onclick=()=>{if(shareQR)download(shareQR,"tournament-snapshot-qr.svg","image/svg+xml");};
+$("share-dialog").addEventListener("close",()=>{$("share-url").value="";resetShareQR();});const printRoot=el("div");printRoot.id="print-output";printRoot.hidden=true;document.body.append(printRoot);const printToolbar=el("div",undefined,"print-toolbar");const backPrint=el("button","Close preview"),printAgain=el("button","Print / Save PDF");printToolbar.append(el("strong","Print preview"),backPrint,printAgain);backPrint.onclick=()=>{printRoot.hidden=true;$("print").focus({preventScroll:true});$("print").scrollIntoView({block:"center",behavior:"auto"})};printAgain.onclick=()=>$("print-now").click();
 $("print-layout").append(new Option("Filtered schedule","schedule"),new Option("Standings","standings"),new Option("Referee scorecards","scorecards"));
 $("print-preset").onchange=()=>{const p=$("print-preset").value;if(!p)return;$("print-layout").value=["blank","filled"].includes(p)?"tiles":p;$("print-blank").checked=p==="blank";if(p==="scorecards")$("orientation").value="portrait";refreshPrint()};
 $("download-xlsx").onclick=async()=>{try{if(slots.length)checkSchedule(slots);const {workbook}=await import("./xlsx.mjs");const bytes=workbook(workbookRows(t,slots,slots.length?currentCalendar():null,$("print-blank").checked));download(bytes,"tournament.xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");$("print-info").textContent="Excel workbook exported: matches and participants, plus available game scores, attendance and timers. Blank mode excludes all match-day records."}catch(e){$("print-info").textContent=e.message}};
