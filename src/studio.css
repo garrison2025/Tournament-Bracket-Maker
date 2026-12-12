@@ -358,3 +358,5 @@
  :root[data-arena-experiment] .schedule-fields{grid-template-columns:minmax(0,1fr)}
  :root[data-arena-experiment] .schedule-fields :is(input,select,textarea){min-width:0;max-width:100%;width:100%}
 }
+
+@media screen and (max-width:359px){:root[data-arena-experiment] .actions{min-width:0;max-width:100%;box-sizing:border-box}:root[data-arena-experiment] .actions .project-select{flex:1 1 100%;min-width:0;max-width:100%;flex-wrap:wrap}:root[data-arena-experiment] #projects{flex:1 1 100px;min-width:0;width:100%;max-width:100%}:root[data-arena-experiment] #editor-project-library{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}}

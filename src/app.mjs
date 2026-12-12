@@ -598,15 +598,18 @@ async function refreshProjects(){
 function projectLabel(value,row){if(value.startsWith("event:"))return (row?.name||"Tournament")+" · "+(row?.count?row.count+" teams · ":"")+value.slice(6,14);return value.startsWith("project:")?value.slice(8):value==="/"?"Home tournament":"Saved tournament · "+value;}
 function autoPreference(){try{return localStorage.getItem("bracket-autosave")}catch{return null}}
 function beginCreatedEvent(){
- clearTimeout(saveTimer);savePending=false;try{history.replaceState({...history.state,bracketResume:null},"")}catch{}key="event:"+Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,"0")).join("");revision=0;remoteRevision=0;syncCheck++;undo=[];redo=[];eventHistory=[];logEvent("generate");
+ clearTimeout(saveTimer);savePending=false;clearResumeMarker();key="event:"+Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,"0")).join("");revision=0;remoteRevision=0;syncCheck++;undo=[];redo=[];eventHistory=[];logEvent("generate");
  $("autosave").checked=autoPreference()!=="false";
  if($("autosave").checked)try{localStorage.setItem("bracket-autosave","true")}catch{}
 }
+function resumeAddress(){const url=new URL(location.href);url.searchParams.delete("workspace");return url;}
+function resumeSessionKey(){const url=resumeAddress();return "bracket-workspace:"+url.pathname+url.search;}
+function clearResumeMarker(){try{sessionStorage.removeItem(resumeSessionKey())}catch{}try{history.replaceState(null,"",resumeAddress())}catch{}}
 function rememberProject(){
  try{localStorage.setItem("bracket-project:"+pageKey,key)}catch{}
- // Associate a saved event with this exact history entry. Navigation timing
- // alone is not reliable for reload detection in every browser.
- try{history.replaceState({...history.state,bracketResume:{path:pageKey,key}},"")}catch{}
+ // The URL contains only a generic workspace flag, never an event ID or roster.
+ // A per-tab pointer survives reloads even when navigation timing reports navigate.
+ try{sessionStorage.setItem(resumeSessionKey(),key);const url=resumeAddress();url.searchParams.set("workspace","1");history.replaceState(null,"",url)}catch{}
 }
 function flushPendingSave(){
  if(!savePending)return;
@@ -804,9 +807,9 @@ function chooseSaved(rows){
 }
 async function openProjectLibrary(){if(saveBusy||projectLoading||archiveBusy||document.querySelector(".saved-project-dialog[open]"))return;resumeMessage("");try{const rows=await storage.list();if(!rows.length){resumeMessage("No saved tournaments in this browser yet. Create or import a tournament first.");if(root.classList.contains("editor-open"))msg("No saved tournaments in this browser yet.");return;}const target=await chooseSaved(rows);if(target&&await loadProject(target))showEditor()}catch(e){resumeMessage(e.message);if(root.classList.contains("editor-open"))err(e.message)}}
 const libraryButton=el("button","My tournaments","resume-local");libraryButton.type="button";libraryButton.id="project-library";libraryButton.onclick=openProjectLibrary;$("resume-local").after(libraryButton);
-const editorLibrary=el("button","My tournaments");editorLibrary.type="button";editorLibrary.id="editor-project-library";editorLibrary.onclick=openProjectLibrary;$("projects").after(editorLibrary);
+const editorLibrary=el("button","My tournaments");editorLibrary.type="button";editorLibrary.id="editor-project-library";editorLibrary.onclick=openProjectLibrary;$("projects").closest("label").after(editorLibrary);
 $("resume-local").onclick=async()=>{resumeMessage("");try{let previous=pageKey;try{previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey}catch{}const rows=await storage.list();if(!rows.length){resumeMessage("No saved tournaments in this browser yet. Create or import a tournament first.");return;}const target=rows.some(row=>row.key===previous)?previous:await chooseSaved(rows);if(target&&await loadProject(target))showEditor()}catch(e){resumeMessage(e.message)}};
-$("back-setup").onclick=()=>{if(t?.finalizedAt||archiveBusy)return;root.classList.remove("editor-open");root.querySelector(".workspace").hidden=true;root.querySelector(".landing").hidden=false;window.scrollTo(0,0);enterUI(root.querySelector(".landing-inner"),"setup-return",-1,200)};
+$("back-setup").onclick=()=>{if(t?.finalizedAt||archiveBusy)return;clearResumeMarker();root.classList.remove("editor-open");root.querySelector(".workspace").hidden=true;root.querySelector(".landing").hidden=false;window.scrollTo(0,0);enterUI(root.querySelector(".landing-inner"),"setup-return",-1,200)};
 if($("wizard-next")){
  const wizardClear=el("button","Clear names");wizardClear.type="button";wizardClear.id="arena-wizard-clear";$("wizard-fill").after(wizardClear);wizardClear.onclick=()=>{$("wizard-names").value="";$("wizard-names").dispatchEvent(new Event("input"));$("wizard-names").focus()};
  let step=0,players=false;const quickCreate=el("button","Quick create");quickCreate.type="button";quickCreate.id="wizard-quick-create";$("wizard-next").before(quickCreate);const wn=$("wizard-names"),list=()=>wn.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),updateCount=()=>{const roster=list(),size=roster.length,min=routeMode==="3-game-guarantee"?4:2,valid=size>=min&&size<=64&&roster.every(n=>n.length<=100);const counter=$("wizard-count");counter.textContent=size+" participants";counter.dataset.valid=String(valid);wn.setAttribute("aria-invalid",String(!valid));$("wizard-roster-hint").textContent=valid?min+"–64 participants · one name per line":size<min?"Add "+(min-size)+" more participant"+(min-size===1?"":"s")+" to continue.":size>64?"Remove "+(size-64)+" participant"+(size-64===1?"":"s")+" to continue.":"Each name must be at most 100 characters.";if(valid&&$("wizard-error").dataset.kind==="roster"){$("wizard-error").textContent="";delete $("wizard-error").dataset.kind;}showPlan(routeMode,list(),{cycles:Number($("wizard-cycles").value),rounds:Number($("wizard-rounds").value),bestOf:Number($("wizard-best").value),thirdPlace:routeMode==="single-elimination"&&$("wizard-third-place").checked})};
@@ -856,13 +859,11 @@ window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.return
 (async()=>{
  try{
   // Restore the preference before any asynchronous list request. A list failure cannot block restoration.
-  const preference=autoPreference(),entry=history.state?.bracketResume;
-  const ownEntry=entry?.path===pageKey&&typeof entry.key==="string"&&entry.key.length>0;
-  const previous=ownEntry?entry.key:localStorage.getItem("bracket-project:"+pageKey)||pageKey;
-  const reload=performance.getEntriesByType("navigation")[0]?.type==="reload"||performance.navigation?.type===1;
-  // Restore this history entry, not a different event opened on the same route
-  // in another tab. Fresh navigations remain on the requested tool.
-  const auto=(ownEntry||reload)&&(previous.startsWith("event:")?preference!=="false":preference==="true");
+  const preference=autoPreference(),marked=new URLSearchParams(location.search).get("workspace")==="1";
+  let tabProject=null;try{if(marked)tabProject=sessionStorage.getItem(resumeSessionKey())}catch{}
+  const reload=performance.getEntriesByType("navigation")[0]?.type==="reload";
+  const previous=tabProject||(!marked&&reload?localStorage.getItem("bracket-project:"+pageKey)||pageKey:pageKey);
+  const auto=(!!tabProject||(!marked&&reload))&&(previous.startsWith("event:")?preference!=="false":preference==="true");
   $("autosave").checked=auto;
   if(auto){await loadProject(previous,false).catch(e=>{if(e.message!=="No saved tournament for this project.")throw e;});}
 
