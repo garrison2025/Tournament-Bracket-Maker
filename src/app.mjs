@@ -10,7 +10,7 @@ import {initOffline} from "./offline.mjs";
 import {appendEvent,readHistory} from "./history.mjs";
 import {formatPlan} from "./format-plan.mjs";
 import {capacityPlan,capacityText} from "./capacity.mjs";
-import {readMatchday,checkIn,changeTimer,reconcileMatchday,elapsedMs,clockText} from "./matchday.mjs";
+import {readMatchday,checkIn,changeTimer,reconcileMatchday,elapsedMs,clockText,saveGameDraft} from "./matchday.mjs";
 import {recommendedGuarantee,guaranteeChoice,guaranteePlan,COMPACT} from "./guarantee-plan.mjs";
 import {palette as P} from "./theme.mjs";
 import {parseCalendar,calendarTime,calendarKey} from "./calendar.mjs";
@@ -100,6 +100,7 @@ function saveResult(id,sa,sb,winner,forfeit=false,games=undefined){
   if(winner===undefined&&previous.sa===sa&&previous.sb===sb)games=previous.games;
   else if(!confirm("Changing the aggregate result will remove the recorded game details. Continue?"))return false;
  }
+ if(t.matchday?.drafts?.some(q=>q.id===id)&&games===undefined&&!confirm("This final result will replace the saved individual game progress. Continue?"))return false;
  const next=structuredClone(t);
  const cleared=forfeit?recordForfeit(next,id,winner):record(next,id,sa,sb,winner,{games});
  const oldMatch=t.matches.find(m=>m.id===id),groupCorrection=!!(oldMatch?.result&&oldMatch.stage.startsWith("Group ")&&t.groupLocked);
@@ -178,7 +179,7 @@ function renderMatches(st=resolve(t)){
    if(winner)try{saveResult(m.id,0,0,winner)}catch(e){err(e.message)}
   };
   row.append(meta,el("span",label(t,p.a),"name"),scores[0],el("span",label(t,p.b),"name"),scores[1],apply,decision);
-  if(["ready","completed"].includes(p.state)){const gamesButton=el("button",t.options.bestOf>1?(m.result?.games?"Edit games ("+m.result.games.length+")":"Game details / timer"):"Match timer");gamesButton.type="button";gamesButton.onclick=()=>openMatch(m.id);row.append(gamesButton);}
+  if(["ready","completed"].includes(p.state)){const draft=t.matchday?.drafts?.find(q=>q.id===m.id);const gamesButton=el("button",t.options.bestOf>1?(m.result?.games?"Edit games ("+m.result.games.length+")":draft?"Resume games ("+draft.games.length+")":"Game details / timer"):"Match timer");gamesButton.type="button";gamesButton.onclick=()=>openMatch(m.id);row.append(gamesButton);}
    if(["walkover","canceled","void"].includes(p.state)){for(const input of [...scores,apply,decision])input.disabled=true;meta.textContent+=" · "+(p.state==="walkover"?"Withdrawal walkover":p.state==="void"?"Void result (retained for restoration)":"Canceled");}else if(m.result?.kind==="walkover"){meta.textContent+=" · Forfeit";}
   if(["round-robin","league-schedule"].includes(t.mode)&&!t.teams.some(q=>q.withdrawn&&(q.id===p.a||q.id===p.b))){
    const action=el("button",p.state==="canceled"?"Restore match":m.result?"Clear result":"Cancel match","match-exception");
@@ -329,10 +330,12 @@ function openMatch(id){if(t?.finalizedAt){msg("Results locked. Reopen tournament
  for(const [i,team] of [p.a,p.b].entries()){const field=el("label",undefined,"score-field"),name=el("span",label(t,team)),input=el("input");input.type="number";input.inputMode="decimal";input.min="0";input.step="any";input.required=true;input.setAttribute("aria-label","Score "+label(t,team));input.value=(i?m.result?.sb:m.result?.sa)??"";field.append(name,input);form.append(field);scores.push(input)}
  let gameInput=null;
  if(t.options.bestOf>1){
-  const details=el("details"),heading=el("summary","Record individual game scores (optional)"),field=el("label"),hint=el("small","One game per line, in the team order above: 11, 8. A completed series is required. Aggregate game wins are calculated automatically.");
-  gameInput=el("textarea");gameInput.rows=Math.min(7,t.options.bestOf);gameInput.setAttribute("aria-label","Individual game scores");gameInput.placeholder="11, 8\n8, 11\n11, 6";gameInput.value=(m.result?.games||[]).map(g=>g.join(", ")).join("\n");field.append(hint,gameInput);details.append(heading,field);details.open=!!m.result?.games;form.append(details);
+  const draft=t.matchday?.drafts?.find(q=>q.id===id),details=el("details"),heading=el("summary","Record individual game scores (optional)"),field=el("label"),hint=el("small","One game per line, in the team order above: 11, 8. Save progress between games, or save the final result once one side reaches the required wins.");
+  gameInput=el("textarea");gameInput.rows=Math.min(7,t.options.bestOf);gameInput.setAttribute("aria-label","Individual game scores");gameInput.placeholder="11, 8\n8, 11\n11, 6";gameInput.value=(m.result?.games||draft?.games||[]).map(g=>g.join(", ")).join("\n");field.append(hint,gameInput);details.append(heading,field);details.open=!!(m.result?.games||draft);form.append(details);
   form.noValidate=true;
-  const update=()=>{const active=!!gameInput.value.trim();for(const input of scores)input.readOnly=active;if(active){try{const totals=seriesTotals(t.options.bestOf,parseGames());scores[0].value=totals.sa;scores[1].value=totals.sb;}catch{scores.forEach(input=>input.value="");}}};
+  const feedback=el("p",undefined,"series-progress");feedback.setAttribute("aria-live","polite");details.append(feedback);
+  const progress=el("button","Save game progress");progress.type="button";progress.id="save-game-progress";if(p.state==="ready"){details.append(progress);progress.onclick=()=>{try{if(arenaScoreModel!==t)throw Error("Tournament changed. Reopen this match.");const games=gameInput.value.trim()?parseGames():[];if(!games.length&&t.matchday?.drafts?.some(q=>q.id===id)&&!confirm("Clear saved game progress?"))return;applyMatchday(c=>saveGameDraft(c,id,games),"game-progress",[id]);feedback.textContent=games.length?"Game progress saved. Match remains unfinished.":"Game progress cleared.";msg("Game progress updated. Save the project to keep a backup.");}catch(e){err(e.message)}};}
+  const update=()=>{const active=!!gameInput.value.trim();for(const input of scores)input.readOnly=active;feedback.textContent="";if(active){try{const totals=seriesTotals(t.options.bestOf,parseGames(),{partial:true});scores[0].value=totals.sa;scores[1].value=totals.sb;const complete=Math.max(totals.sa,totals.sb)===(t.options.bestOf+1)/2;feedback.textContent=complete?"Series complete · Save result":totals.sa+"–"+totals.sb+" · Series in progress";progress.disabled=complete;}catch(e){scores.forEach(input=>input.value="");feedback.textContent=e.message;progress.disabled=true;}}else{scores.forEach((input,i)=>input.value=(i?m.result?.sb:m.result?.sa)??"");progress.disabled=false;}};
   gameInput.addEventListener("input",update);update();
  }
  function parseGames(){return gameInput.value.trim().split(/\r?\n/).map(line=>{const parts=line.split(",").map(x=>x.trim());if(parts.length!==2||parts.some(x=>!/^\d+$/.test(x)))throw Error("Use two whole-number scores separated by a comma on each line.");return parts.map(Number);});}

@@ -49,7 +49,7 @@ function resolve(t){
 }
 
 // Completed series only; raw game points never replace aggregate game wins in standings.
-function seriesTotals(bestOf,games){
+function seriesTotals(bestOf,games,{partial=false}={}){
  if(![3,5,7].includes(bestOf)||!Array.isArray(games)||games.length<1||games.length>bestOf)throw Error("Invalid best-of game list.");
  const need=(bestOf+1)/2;let sa=0,sb=0;
  for(const g of games){
@@ -57,7 +57,7 @@ function seriesTotals(bestOf,games){
   if(!Array.isArray(g)||g.length!==2||g.some(v=>!Number.isSafeInteger(v)||v<0)||g[0]===g[1])throw Error("Each game needs two nonnegative integer scores and a winner.");
   if(g[0]>g[1])sa++;else sb++;
  }
- if(Math.max(sa,sb)!==need)throw Error("The series is not complete. One side needs "+need+" game wins.");
+ if(!partial&&Math.max(sa,sb)!==need)throw Error("The series is not complete. One side needs "+need+" game wins.");
  return {sa,sb};
 }
 function record(t,id,sa,sb,winnerOverride,{historical=false,kind,games}={}){
@@ -226,6 +226,8 @@ function restoreSwiss(t,p){
  }
  if(p.matches.length!==t.matches.length||p.matches.some((m,i)=>Boolean(m.withdrawalClosed)!==Boolean(t.matches[i].withdrawalClosed)))throw Error("Invalid Swiss closure history.");
  if(p.swissByeRounds&&JSON.stringify(p.swissByeRounds)!==JSON.stringify(t.swissByeRounds))throw Error("Invalid Swiss bye history.");
+ if(p.swissByeRounds===undefined&&!t.swissByeRounds.length)delete t.swissByeRounds;
+ if(p.swissByes===undefined&&!t.swissByes.length)delete t.swissByes;
  for(let i=0;i<t.teams.length;i++)if(p.teams[i].withdrawn===true)t.teams[i].withdrawn=true;
  return t;
 }
