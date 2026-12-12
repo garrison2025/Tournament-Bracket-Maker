@@ -593,6 +593,7 @@ function autoPreference(){try{return localStorage.getItem("bracket-autosave")}ca
 function beginCreatedEvent(){
  clearTimeout(saveTimer);savePending=false;key="event:"+Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,"0")).join("");revision=0;remoteRevision=0;syncCheck++;undo=[];redo=[];eventHistory=[];logEvent("generate");
  $("autosave").checked=autoPreference()!=="false";
+ if($("autosave").checked)try{localStorage.setItem("bracket-autosave","true")}catch{}
 }
 function rememberProject(){
  try{localStorage.setItem("bracket-project:"+pageKey,key)}catch{}
