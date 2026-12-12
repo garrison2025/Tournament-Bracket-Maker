@@ -4,6 +4,8 @@ on:
     paths:
       - '.github/workflows/print-deployment.yml'
       - 'scripts/print-deployment-audit.mjs'
+      - 'scripts/direct-export-audit.mjs'
+      - 'scripts/direct-export-readback.py'
       - 'src/**'
       - 'scripts/build.mjs'
       - 'package.json'
@@ -13,7 +15,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,6 +26,12 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils
       - run: node scripts/print-deployment-audit.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install openpyxl==3.1.5
+      - run: node scripts/direct-export-audit.mjs
+      - run: python scripts/direct-export-readback.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
