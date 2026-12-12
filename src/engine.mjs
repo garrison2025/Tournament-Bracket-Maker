@@ -402,3 +402,19 @@ function finalizeEvent(t,at=new Date().toISOString()){
  t.finalizedAt=at;return t;
 }
 export { scheduleQuality,retainSchedule,canFinalize,finalizeEvent,tieBreakRules, seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule, advanceGroups, setCanceled, clearLeagueResult, setWithdrawn, recordForfeit, setWithdrawalPolicy, reopenGroups, rePairSwiss, restoreSwiss, validateSchedule, setStageWithdrawn, participantGames };
+
+// A/B labels are fixture orientation, not an assignment of home venues.
+// Preserve historical pairing identity and do not rearrange saved fixtures.
+export function fixtureSideReview(t,slots=[]){
+ if(!["round-robin","league-schedule"].includes(t.mode))return null;
+ const rows=new Map(t.teams.map(q=>[q.id,{id:q.id,name:q.name,fixtureA:0,fixtureB:0,scheduledA:0,scheduledB:0}]));
+ for(const m of t.matches)if(m.stage==="League"){const a=rows.get(m.a),b=rows.get(m.b);if(a&&b){a.fixtureA++;b.fixtureB++;}}
+ for(const s of slots){const a=rows.get(s.a),b=rows.get(s.b);if(a&&b){a.scheduledA++;b.scheduledB++;}}
+ const participants=[...rows.values()].map(q=>({...q,fixtureDifference:Math.abs(q.fixtureA-q.fixtureB),scheduledDifference:Math.abs(q.scheduledA-q.scheduledB)}));
+ return {participants,maximumFixtureDifference:Math.max(0,...participants.map(q=>q.fixtureDifference)),maximumScheduledDifference:Math.max(0,...participants.map(q=>q.scheduledDifference))};
+}
+export function scheduleReview(t,slots,courts=2,duration=30,rest=15,options={}){
+ let error=null;try{validateSchedule(t,slots,courts,duration,rest,options);}catch(e){error=e.message;}
+ const state=resolve(t),placed=new Set(slots.map(s=>s.id)),eligible=t.matches.filter(m=>["ready","completed"].includes(state.get(m.id).state)&&m.result?.kind!=="walkover"),omitted=eligible.filter(m=>!placed.has(m.id)).map(m=>m.id),unresolved=t.matches.filter(m=>["pending","conditional"].includes(state.get(m.id).state)).map(m=>m.id);
+ return {version:1,validPlacedSlots:error===null,error,scheduled:slots.length,eligible:eligible.length,omitted,unresolved,excluded:t.matches.length-eligible.length-unresolved.length,completeKnownSchedule:error===null&&omitted.length===0,checks:["Resolved participant identities and duplicate match IDs","Duration, scheduling window and court/referee ranges","Court blackouts and participant availability","Preservation of supplied match locks","Court and referee overlap","Participant overlap, minimum rest and directional travel","Precedence when prerequisite and successor are both scheduled"],limitations:["Checks the placed matches, not feasibility of omitted matches.","Unresolved and conditional matches are not placed until participants are known.","Does not prove global optimality, fixture-round ordering, home venue assignment or home/away streak limits."],sideBalance:fixtureSideReview(t,slots)};
+}
