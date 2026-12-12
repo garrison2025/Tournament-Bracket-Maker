@@ -14,7 +14,7 @@ let t,undo=[],redo=[],view="bracket",zoom=1,selectedMatch=null,canvasTheme="dark
 const pageSize=24;
 let matchPage=0, editVersion=0,eventHistory=[],pendingDraw=null;let scheduleFilter={team:"",court:"",round:""};
 const scheduleFields=["courts","duration","rest","referees","schedule-limit","blackouts","event-zone","event-windows","participant-unavailable","court-travel"];
-const pageKey=location.pathname;let key=pageKey,remoteRevision=0,syncCheck=0;let projectChannel=null;try{if(typeof BroadcastChannel==="function")projectChannel=new BroadcastChannel("bracketlab-project-revisions-v1")}catch{}
+const pageKey=location.pathname;let key=pageKey,remoteRevision=0,remoteDeleted=false,syncCheck=0;let projectChannel=null;try{if(typeof BroadcastChannel==="function")projectChannel=new BroadcastChannel("bracketlab-project-revisions-v1")}catch{}
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)"),motionRuns=new WeakMap(),motionCurve="cubic-bezier(.2,.8,.2,1)";
 let previousFrame=null,previousPlan=null;
 function animateUI(node,frames,duration=220,kind="transition",delay=0){
@@ -561,13 +561,13 @@ $("reopen-event").onclick=async()=>{try{
 };
 function announceRevision(projectKey,rev){try{projectChannel?.postMessage({key:projectKey,revision:rev})}catch{}}
 function showRevisionNotice(){
- const node=$("remote-revision"),stale=remoteRevision>revision;
- node.hidden=!stale;$("remote-revision-text").textContent=stale?(dirty?"Another tab saved a newer version. Your edits remain local. Export JSON or save a new project before refreshing.":"A newer saved version is available in another tab."):"";
- $("refresh-remote").disabled=saveBusy||projectLoading||archiveBusy;
+ const node=$("remote-revision"),stale=remoteRevision>revision||remoteDeleted;
+ node.hidden=!stale;$("remote-revision-text").textContent=remoteDeleted?"This saved event was deleted in another tab. Your current workspace remains available; export JSON or save a new project to keep it.":stale?(dirty?"Another tab saved a newer version. Your edits remain local. Export JSON or save a new project before refreshing.":"A newer saved version is available in another tab."):"";
+ $("refresh-remote").disabled=saveBusy||projectLoading||archiveBusy||remoteDeleted;
 }
 async function checkRevision(){
  const token=++syncCheck,target=key;try{const saved=await storage.load(target);
- if(token!==syncCheck||target!==key||!saved||saved.revision<=revision)return;
+ if(token!==syncCheck||target!==key)return;if(!saved){if(revision>0&&target.startsWith("event:")){remoteDeleted=true;clearTimeout(saveTimer);savePending=false;$("autosave").checked=false;clearResumeMarker();showRevisionNotice();}return;}if(saved.revision<=revision)return;
  remoteRevision=Math.max(remoteRevision,saved.revision);showRevisionNotice();
  if(!dirty&&!saveBusy&&!projectLoading&&!archiveBusy&&document.body.classList.contains("presentation")&&!document.querySelector("dialog[open]")){
   const priorView=view;await loadProject(target,false);setView(priorView);
@@ -597,8 +597,9 @@ async function refreshProjects(){
 }
 function projectLabel(value,row){if(value.startsWith("event:"))return (row?.name||"Tournament")+" · "+(row?.count?row.count+" teams · ":"")+value.slice(6,14);return value.startsWith("project:")?value.slice(8):value==="/"?"Home tournament":"Saved tournament · "+value;}
 function autoPreference(){try{return localStorage.getItem("bracket-autosave")}catch{return null}}
+function newEventKey(){return "event:"+Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,"0")).join("");}
 function beginCreatedEvent(){
- clearTimeout(saveTimer);savePending=false;clearResumeMarker();key="event:"+Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,"0")).join("");revision=0;remoteRevision=0;syncCheck++;undo=[];redo=[];eventHistory=[];logEvent("generate");
+ clearTimeout(saveTimer);savePending=false;clearResumeMarker();key=newEventKey();revision=0;remoteRevision=0;remoteDeleted=false;syncCheck++;undo=[];redo=[];eventHistory=[];logEvent("generate");
  $("autosave").checked=autoPreference()!=="false";
  if($("autosave").checked)try{localStorage.setItem("bracket-autosave","true")}catch{}
 }
@@ -627,7 +628,7 @@ async function persist(target=key){
   const next=await storage.save(target,data,expected);
   key=target;
   revision=next;
-  remoteRevision=0;announceRevision(target,next);
+  remoteRevision=0;remoteDeleted=false;announceRevision(target,next);
   if(editVersion===version)dirty=false;
   rememberProject();
   err("");
@@ -675,7 +676,7 @@ async function loadProject(target,ask=true){
   t=next;eventHistory=history;
   key=target;
   if(target.startsWith("event:"))$("autosave").checked=autoPreference()!=="false";
-  revision=x.revision;remoteRevision=0;
+  revision=x.revision;remoteRevision=0;remoteDeleted=false;
   dirty=false;
   rememberProject();
   invalidateSchedule();
@@ -793,16 +794,19 @@ if($("explorer-count")){
 const resumeStatus=el("p");resumeStatus.setAttribute("role","status");resumeStatus.hidden=true;$("resume-local").after(resumeStatus);
 function resumeMessage(message){resumeStatus.textContent=message;resumeStatus.hidden=!message;}
 function chooseSaved(rows){
- const dialog=el("dialog",undefined,"saved-project-dialog"),heading=el("h2","Open a saved tournament"),search=el("input"),select=el("select"),sort=el("select"),filter=el("select"),details=el("p"),feedback=el("p"),actions=el("div",undefined,"saved-project-actions"),open=el("button","Open","primary"),backup=el("button","Export JSON backup"),cancel=el("button","Cancel");
+ const dialog=el("dialog",undefined,"saved-project-dialog"),heading=el("h2","Open a saved tournament"),search=el("input"),select=el("select"),sort=el("select"),filter=el("select"),details=el("p"),feedback=el("p"),actions=el("div",undefined,"saved-project-actions"),manage=el("details",undefined,"saved-project-manage"),name=el("input"),manageActions=el("div",undefined,"saved-project-actions"),rename=el("button","Rename"),duplicate=el("button","Duplicate with results"),reuse=el("button","Reuse roster and rules"),remove=el("button","Delete saved event"),open=el("button","Open","primary"),backup=el("button","Export JSON backup"),cancel=el("button","Cancel");let changing=false;
  heading.id="saved-project-heading";dialog.setAttribute("aria-labelledby",heading.id);select.setAttribute("aria-label","Saved tournaments");select.size=5;search.type="search";search.placeholder="Search by name or format";search.setAttribute("aria-label","Search saved tournaments");
  sort.setAttribute("aria-label","Sort saved tournaments");sort.append(new Option("Recently saved","recent"),new Option("Name A–Z","name"));
  filter.setAttribute("aria-label","Filter saved tournaments");filter.append(new Option("All tournaments","all"),new Option("In progress","active"),new Option("Completed","finished"));
  details.setAttribute("aria-live","polite");feedback.setAttribute("role","status");
  const labelOf=row=>projectLabel(row.key,row),get=()=>rows.find(row=>row.key===select.value);
- function describe(){const row=get();details.textContent=row?[row.mode.replaceAll("-"," ")||"Tournament",row.count?row.count+" participants":"",row.finished?"Completed":"In progress",row.updatedAt?"Saved "+new Date(row.updatedAt).toLocaleString():"Older save · date unavailable"].filter(Boolean).join(" · "):"No matching tournaments";open.disabled=backup.disabled=!row;}
+ function describe(){const row=get();details.textContent=row?[row.mode.replaceAll("-"," ")||"Tournament",row.count?row.count+" participants":"",row.finished?"Completed":"In progress",row.updatedAt?"Saved "+new Date(row.updatedAt).toLocaleString():"Older save · date unavailable"].filter(Boolean).join(" · "):"No matching tournaments";open.disabled=backup.disabled=duplicate.disabled=reuse.disabled=changing||!row;rename.disabled=changing||!row||!row.key.startsWith("event:")||row.key===key&&dirty;remove.disabled=changing||!row||!row.key.startsWith("event:")||row.key===key;cancel.disabled=changing;search.disabled=sort.disabled=filter.disabled=select.disabled=name.disabled=changing;}
  function refresh(){const before=select.value,q=search.value.trim().toLowerCase(),visible=rows.filter(row=>(filter.value==="all"||(filter.value==="finished")===row.finished)&&[labelOf(row),row.name,row.mode.replaceAll("-"," ")].join(" ").toLowerCase().includes(q));visible.sort((a,b)=>sort.value==="recent"?b.updatedAt-a.updatedAt||labelOf(a).localeCompare(labelOf(b)):labelOf(a).localeCompare(labelOf(b)));select.replaceChildren(...visible.map(row=>new Option(labelOf(row),row.key)));if(visible.some(row=>row.key===before))select.value=before;else select.selectedIndex=visible.length?0:-1;describe();}
  search.oninput=sort.onchange=filter.onchange=refresh;select.onchange=describe;
- open.type=backup.type=cancel.type="button";actions.append(open,backup,cancel);dialog.append(heading,el("p","Stored only in this browser. Export a backup before clearing browser data."),search,sort,filter,select,details,feedback,actions);document.body.append(dialog);refresh();
+ name.setAttribute("aria-label","New tournament name");name.placeholder="New tournament name (optional for copies)";name.maxLength=100;open.type=backup.type=cancel.type=rename.type=duplicate.type=reuse.type=remove.type="button";actions.append(open,backup,cancel);manageActions.append(rename,duplicate,reuse,remove);manage.append(el("summary","Manage saved event"),el("p","Manage the last saved version. Copies get independent IDs. Reusing a setup retains participant names and rules, but clears results, history and scheduled slots. Older route or named saves can be copied; rename and delete apply to independent events. The currently open event cannot be deleted."),name,manageActions);dialog.append(heading,el("p","Stored only in this browser. Export a backup before clearing browser data."),search,sort,filter,select,details,actions,manage,feedback);document.body.append(dialog);refresh();
+ function setList(items,target){rows=items;search.value="";filter.value="all";refresh();if(target&&rows.some(r=>r.key===target))select.value=target;describe();}
+ async function manageEvent(action){const row=get();if(!row||changing||saveBusy||projectLoading||archiveBusy)return;const entered=name.value.trim();if(action==="rename"&&(!entered||!row.key.startsWith("event:")||row.key===key&&dirty)){feedback.textContent="Enter a new name. Save any unsaved changes before renaming.";return;}if(action==="delete"&&(!row.key.startsWith("event:")||row.key===key))return;changing=true;projectLoading=true;showSaveState();describe();let target=row.key,changed=false;try{const record=await storage.load(row.key);if(!record||record.revision!==row.revision)throw Error("Saved tournament changed. Reopen or refresh the library.");const raw=structuredClone(record.data),validated=readBackup(raw);if(action==="delete"){if(!confirm("Download a JSON backup and permanently delete this saved event? This cannot be undone in the library."))return;download(JSON.stringify(raw),"tournament-backup.json","application/json");await storage.removeEvent(row.key,row.revision);announceRevision(row.key,row.revision+1);try{for(const k of Object.keys(localStorage))if(k.startsWith("bracket-project:")&&localStorage.getItem(k)===row.key)localStorage.removeItem(k)}catch{}target=null;changed=true;feedback.textContent="Saved event deleted. Keep the downloaded backup if you need it again.";}else if(action==="rename"){raw.project.name=entered;const next=await storage.save(row.key,raw,row.revision);announceRevision(row.key,next);if(row.key===key){t.name=entered;for(const old of [...undo,...redo])old.name=entered;revision=next;remoteRevision=0;remoteDeleted=false;render();}changed=true;feedback.textContent="Tournament renamed.";}else{const title=(entered||(validated.name||"Tournament")+(action==="reuse"?" · new event":" · copy")).slice(0,100);let data=raw;if(action==="reuse"){const clean=blankSetup(validated);clean.project=createTournament(validated.teams.map(q=>q.name),validated.mode,clean.project.options);clean.settings=Object.fromEntries(["courts","duration","rest","referees","schedule-limit"].filter(k=>raw.settings?.[k]!==undefined).map(k=>[k,raw.settings[k]]));data=clean;}data.project.name=title;target=newEventKey();readBackup(data);const next=await storage.save(target,data,0);announceRevision(target,next);changed=true;feedback.textContent=action==="reuse"?"New tournament saved with roster and rules; no old scores or schedule.":"Independent copy saved with results.";}name.value="";}catch(e){feedback.textContent=e.message;}finally{if(changed){try{setList(await storage.list(),target);await refreshProjects()}catch(e){feedback.textContent+=" List refresh failed: "+e.message;}}changing=false;projectLoading=false;describe();showSaveState();flushPendingSave();}}
+ rename.onclick=()=>manageEvent("rename");duplicate.onclick=()=>manageEvent("duplicate");reuse.onclick=()=>manageEvent("reuse");remove.onclick=()=>manageEvent("delete");dialog.addEventListener("cancel",e=>{if(changing)e.preventDefault()});
  return new Promise(resolve=>{let choice=null;open.onclick=()=>{if(!get())return;choice=select.value;dialog.close()};backup.onclick=async()=>{const target=get();if(!target)return;backup.disabled=true;try{const record=await storage.load(target.key);if(!record)throw Error("This tournament is no longer saved.");download(JSON.stringify(record.data),"tournament-backup.json","application/json");feedback.textContent="Backup exported."}catch(e){feedback.textContent=e.message}finally{describe()}};cancel.onclick=()=>dialog.close();dialog.addEventListener("close",()=>{dialog.remove();resolve(choice)},{once:true});dialog.showModal();search.focus()});
 }
 async function openProjectLibrary(){if(saveBusy||projectLoading||archiveBusy||document.querySelector(".saved-project-dialog[open]"))return;resumeMessage("");try{const rows=await storage.list();if(!rows.length){resumeMessage("No saved tournaments in this browser yet. Create or import a tournament first.");if(root.classList.contains("editor-open"))msg("No saved tournaments in this browser yet.");return;}const target=await chooseSaved(rows);if(target&&await loadProject(target))showEditor()}catch(e){resumeMessage(e.message);if(root.classList.contains("editor-open"))err(e.message)}}
@@ -865,7 +869,7 @@ window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.return
   const previous=tabProject||(!marked&&reload?localStorage.getItem("bracket-project:"+pageKey)||pageKey:pageKey);
   const auto=(!!tabProject||(!marked&&reload))&&(previous.startsWith("event:")?preference!=="false":preference==="true");
   $("autosave").checked=auto;
-  if(auto){await loadProject(previous,false).catch(e=>{if(e.message!=="No saved tournament for this project.")throw e;});}
+  if(auto){await loadProject(previous,false).catch(e=>{if(e.message!=="No saved tournament for this project.")throw e;clearResumeMarker();$("autosave").checked=false;});}
 
  }catch(e){err("Could not restore the local tournament: "+e.message)}
  finally{await refreshProjects().catch(e=>console.warn("Could not list saved projects:",e.message));showSaveState()}

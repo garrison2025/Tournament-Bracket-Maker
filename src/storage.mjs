@@ -27,3 +27,10 @@ export async function save(key,data,expected){
  };});}finally{d.close();}
 }
 export async function list(){const d=await db();try{return await transaction(d,"readonly",(s,set,abort)=>{const r=s.getAll();r.onsuccess=()=>{try{set(r.result.map(x=>({key:x.key,revision:x.revision,name:typeof x.data?.project?.name==="string"?x.data.project.name:"",count:Array.isArray(x.data?.project?.teams)?x.data.project.teams.length:0,mode:typeof x.data?.project?.mode==="string"?x.data.project.mode:"",finished:!!x.data?.project?.finalizedAt,updatedAt:Number.isFinite(x.updatedAt)?x.updatedAt:0})));}catch(e){abort(e);}};r.onerror=()=>abort(r.error);});}finally{d.close();}}
+
+// Only generated event keys are deletable; they are never reused. An older tab
+// cannot overwrite a deleted event because its expected revision is nonzero.
+export async function removeEvent(key,expected){
+ if(!/^event:[0-9a-f]{32}$/.test(key)||!Number.isSafeInteger(expected)||expected<1)throw Error("Only independent saved events can be deleted.");
+ const d=await db();try{return await transaction(d,"readwrite",(s,set,abort)=>{const read=s.get(key);read.onerror=()=>abort(read.error);read.onsuccess=()=>{try{if(!read.result||read.result.revision!==expected)throw Error("Saved tournament changed. Reopen the library before deleting.");const del=s.delete(key);del.onerror=()=>abort(del.error);set(true);}catch(e){abort(e);}};});}finally{d.close();}
+}
