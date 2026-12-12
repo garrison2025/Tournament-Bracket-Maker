@@ -23,7 +23,10 @@ const toolPaths=new Set(routes.map(r=>r.path));
 const out=preview||combined?"dist":publicSite?"dist-public":"dist-app";
 await rm(out,{recursive:true,force:true});await mkdir(out+"/assets/brackets",{recursive:true});
 if(!publicSite)for(const name of ["engine.mjs","export.mjs","app.mjs","routes.mjs","storage.mjs","schedule-worker.mjs","format-plan.mjs","theme.mjs","calendar.mjs","history.mjs","draw.mjs","roster.mjs","offline.mjs","snapshot.mjs","snapshot-view.mjs","live-session.mjs"])await cp("src/"+name,out+"/assets/"+name);
-await writeFile(out+"/assets/style.css",themeCSS+await readFile("src/style.css","utf8")+await readFile("src/studio.css","utf8"));
+// A stable policy revision changes the content validators on the two previously
+// contaminated assets; no per-build timestamp, random value or URL change.
+const cachePolicyRevision=combined&&indexPublic?"production-cache-policy-20261212-r2":"";
+await writeFile(out+"/assets/style.css",(cachePolicyRevision?"/* "+cachePolicyRevision+" */\n":"")+themeCSS+await readFile("src/style.css","utf8")+await readFile("src/studio.css","utf8"));
 const slug=p=>p==="/"?"home":p.replace(/^\/|\/$/g,"").replaceAll("/","-");
 const opt=formats.map(([id,n])=>'<option value="'+id+'">'+n+'</option>').join("");
 const formatIcon=id=>{
@@ -61,7 +64,7 @@ for(const r of routes){
  const editorial=pageContract[r.path];if(!editorial||editorial.h1!==r.h1)throw Error("Missing editorial contract "+r.path);const info=rule(r),sample=createTournament(Array.from({length:r.count},(_,i)=>"Team "+(i+1)),r.mode,{cycles:r.cycles||1}),asset="/assets/brackets/"+slug(r.path)+".svg",blankAsset=asset.replace(".svg","-blank.svg");
  const svg=diagram(sample),blankSvg=diagram(sample,{blank:true}),pngAsset=asset.replace(".svg",".png"),dimensions=svg.match(/width="(\d+)" height="(\d+)" viewBox=/);if(!dimensions)throw Error("SVG dimensions missing");
  const [,iw,ih]=dimensions,imgSize=' width="'+iw+'" height="'+ih+'"';
- await writeFile(out+asset,svg);await writeFile(out+blankAsset,blankSvg);if(directPdf)await writeFile(out+blankPdfPath(r),blankPdf(r,sample));
+ await writeFile(out+asset,cachePolicyRevision&&r.path==="/"?svg+"\n<!-- "+cachePolicyRevision+" -->\n":svg);await writeFile(out+blankAsset,blankSvg);if(directPdf)await writeFile(out+blankPdfPath(r),blankPdf(r,sample));
  const png=new Resvg(svg,{font:{loadSystemFonts:true,defaultFontFamily:"DejaVu Sans"}}).render();if(png.width!==Number(iw)||png.height!==Number(ih))throw Error("PNG dimensions mismatch "+r.path);await writeFile(out+pngAsset,png.asPng());if(combined&&indexPublic){const social=new Resvg(socialSvg(r),{font:{loadSystemFonts:true,defaultFontFamily:"DejaVu Sans"}}).render();if(social.width!==1200||social.height!==630)throw Error("Invalid share image");await writeFile(out+socialPath(r),social.asPng());}
  const questions=[...faq(r),...taskFaq(r,{directPdf})].map(([q,a])=>"<h3>"+esc(q)+"</h3><p>"+esc(a)+"</p>").join("");const state=resolve(sample);const ready=sample.matches.filter(m=>state.get(m.id).state==="ready");const sampleRows=ready.map(m=>{const s=state.get(m.id);return "<tr><td>"+esc(m.id)+"</td><td>"+esc(m.stage)+" / "+m.round+"</td><td>"+esc(label(sample,s.a))+"</td><td>"+esc(label(sample,s.b))+"</td></tr>"}).join("");const exampleTable="<div class=\"example-table\" tabindex=\"0\" role=\"region\" aria-label=\"Worked example match table\"><table><thead><tr><th>Match</th><th>Stage / round</th><th>Participant A</th><th>Participant B</th></tr></thead><tbody>"+sampleRows+"</tbody></table></div>";const relatedTargets=editorial.links.map(path=>{const target=routes.find(x=>x.path===path);if(!target)throw Error("Invalid contract link "+path);return target;});
  const sameFormat=x=>x.mode===r.mode&&x.path.includes("-team/");
@@ -131,6 +134,7 @@ if(combined&&indexPublic){
  const aliases=hosts.flatMap(host=>documentPaths.map(path=>host+path+"\n  X-Robots-Tag: noindex, follow\n"));
  await writeFile(out+"/_headers",await readFile(out+"/_headers","utf8")+"\n"+aliases.join("\n")+"\nhttps://bracketmakertools.com/*\n  ! X-Robots-Tag\n");
 }
+if(cachePolicyRevision)await writeFile(out+"/_headers",await readFile(out+"/_headers","utf8")+["/assets/style.css","/assets/brackets/home.svg"].map(path=>"\n"+path+"\n  ! Cache-Control\n  Cache-Control: no-cache, max-age=0, must-revalidate, no-transform\n  CDN-Cache-Control: no-store\n  Cloudflare-CDN-Cache-Control: no-store\n").join(""));
 if(directPdf)await writeFile(out+"/_headers",await readFile(out+"/_headers","utf8")+"\n/assets/pdf/*\n  X-Robots-Tag: noindex, follow\n");
 if(!publicSite){
  const files=[];async function walk(dir){for(const item of await readdir(out+dir,{withFileTypes:true})){const path=dir+"/"+item.name;if(item.isDirectory()){if(path!=="/assets/social")await walk(path);}else if(/\.(?:mjs|css|html|svg|png)$/.test(item.name)&&item.name!=="404.html"){const bytes=await readFile(out+path),url=path.endsWith("/index.html")?path.slice(0,-10):path;files.push({url,sha:createHash("sha256").update(bytes).digest("hex"),size:bytes.length});}}}
