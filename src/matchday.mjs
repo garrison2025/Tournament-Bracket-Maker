@@ -1,0 +1,36 @@
+import {resolve} from "./engine.mjs";
+const integer=v=>Number.isSafeInteger(v)&&v>=0;
+const clock=v=>{if(!integer(v))throw Error("Invalid device clock.");return v;};
+const validPair=(p,q)=>p&&["ready","completed"].includes(p.state)&&p.a===q.a&&p.b===q.b&&p.a!=null&&p.b!=null;
+const empty=()=>({checkins:[],timers:[]});
+export function elapsedMs(timer,now=Date.now()){clock(now);return Math.min(Number.MAX_SAFE_INTEGER,timer.elapsedMs+(timer.startedAt===null?0:Math.max(0,now-timer.startedAt)));}
+export function readMatchday(t,raw){
+ if(raw===undefined)return undefined;
+ if(!raw||!Array.isArray(raw.checkins)||!Array.isArray(raw.timers)||raw.checkins.length>t.teams.length||raw.timers.length>t.matches.length)throw Error("Invalid match-day data.");
+ const ids=new Set(t.teams.map(q=>q.id)),state=resolve(t),seen=new Set();
+ const checkins=raw.checkins.map(q=>{if(!q||!ids.has(q.id)||seen.has(q.id)||!integer(q.at))throw Error("Invalid participant check-in.");seen.add(q.id);return {id:q.id,at:q.at};});
+ seen.clear();
+ const timers=raw.timers.map(q=>{const p=q&&state.get(q.id);if(!q||!validPair(p,q)||seen.has(q.id)||!integer(q.elapsedMs)||!(q.startedAt===null||integer(q.startedAt))||p.state==="completed"&&q.startedAt!==null)throw Error("Invalid match timer.");seen.add(q.id);return {id:q.id,a:q.a,b:q.b,elapsedMs:q.elapsedMs,startedAt:q.startedAt};});
+ return {checkins,timers};
+}
+export function checkIn(t,id,checked,now=Date.now()){
+ if(t.finalizedAt||!t.teams.some(q=>q.id===id)||typeof checked!=="boolean")throw Error("Cannot change participant attendance.");
+ clock(now);const state=t.matchday??empty(),checkins=state.checkins.filter(q=>q.id!==id);
+ if(checked)checkins.push({id,at:now});t.matchday={...state,checkins};
+}
+export function changeTimer(t,id,action,now=Date.now()){
+ clock(now);const p=resolve(t).get(id);
+ if(t.finalizedAt||!p||p.state!=="ready"||!["start","pause","reset"].includes(action))throw Error("Only ready matches can change their timer.");
+ const state=t.matchday??empty(),prior=state.timers.find(q=>q.id===id&&validPair(p,q)),timer=prior?{...prior}:{id,a:p.a,b:p.b,elapsedMs:0,startedAt:null};
+ if(action==="start"&&timer.startedAt===null)timer.startedAt=now;
+ if(action==="pause"&&timer.startedAt!==null){timer.elapsedMs=elapsedMs(timer,now);timer.startedAt=null;}
+ if(action==="reset"){timer.elapsedMs=0;timer.startedAt=null;}
+ t.matchday={...state,timers:[...state.timers.filter(q=>q.id!==id),timer]};
+}
+// Never inherit timers from a replaced pairing. Finishing freezes the clock.
+export function reconcileMatchday(t,now=Date.now()){
+ if(!t.matchday)return;
+ const state=resolve(t),ids=new Set(t.teams.map(q=>q.id));
+ t.matchday={checkins:t.matchday.checkins.filter(q=>ids.has(q.id)),timers:t.matchday.timers.flatMap(q=>{const p=state.get(q.id);if(!validPair(p,q))return [];return [p.state==="completed"&&q.startedAt!==null?{...q,elapsedMs:elapsedMs(q,now),startedAt:null}:q];})};
+}
+export function clockText(ms){const seconds=Math.floor(ms/1000),hours=Math.floor(seconds/3600),minutes=Math.floor(seconds/60)%60;return (hours?String(hours)+":":"")+String(minutes).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");}

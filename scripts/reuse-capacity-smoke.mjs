@@ -25,6 +25,9 @@ try{
    await p.locator('[data-view="schedule"]').click();assert.match(await p.locator("#schedule-capacity").innerText(),/13 planned matches/);await p.locator("#make-schedule").click();await p.locator("#schedule-results table").waitFor();assert.match(await p.locator("#schedule-results").innerText(),/Latest placed match ends at minute/);
    // Fresh browser route: one-click creation and reuse, without touching the existing named project.
    await p.goto(base+"/single-elimination/4-team/");await p.locator("#wizard-names").fill("One\nTwo\nThree\nFour");await p.locator("#wizard-quick").click();await p.locator("#score-next").waitFor();assert.equal(await p.locator("#metric-teams").innerText(),"4");
+   await p.locator('[data-view="standings"]').click();await p.locator("#participant-management summary").click();await p.getByRole("button",{name:"Check in One (T1)",exact:true}).click();await p.getByRole("button",{name:"Undo check-in One (T1)",exact:true}).waitFor();await p.locator('[data-view="bracket"]').click();
+   await p.locator("#score-next").click();await p.locator('[data-clock-action="start"]').click();await p.locator('[data-clock-state]').filter({hasText:"Running"}).waitFor();await p.locator('[data-clock-action="pause"]').click();await p.locator('[data-clock-action="start"]').waitFor();assert.equal(await p.locator('[data-clock-action="start"]').isEnabled(),true);
+   await p.locator("#close-score").click();await p.locator("#quick-save").click();await p.locator('#project-state[data-state="saved"]').waitFor();const matchday=await p.evaluate(async()=>{const s=await import("/assets/storage.mjs");return (await s.load(location.pathname)).data.project.matchday});assert.equal(matchday.checkins[0].id,"T1");assert.equal(matchday.timers[0].startedAt,null);
    assert.deepEqual(errors,[]);console.log("Roster save/reuse, rematch source preservation, capacity, schedule and quick creation",width,"passed");
   }finally{await ctx.close()}
  }

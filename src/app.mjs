@@ -10,6 +10,7 @@ import {initOffline} from "./offline.mjs";
 import {appendEvent,readHistory} from "./history.mjs";
 import {formatPlan} from "./format-plan.mjs";
 import {capacityPlan,capacityText} from "./capacity.mjs";
+import {readMatchday,checkIn,changeTimer,reconcileMatchday,elapsedMs,clockText} from "./matchday.mjs";
 import {recommendedGuarantee,guaranteeChoice,guaranteePlan,COMPACT} from "./guarantee-plan.mjs";
 import {palette as P} from "./theme.mjs";
 import {parseCalendar,calendarTime,calendarKey} from "./calendar.mjs";
@@ -62,6 +63,7 @@ function requireEditable(){if(t?.finalizedAt||archiveBusy)throw Error("Tournamen
 let archiveBusy=false;
 function applyTournament(next,kind="change",ids=[]){
  requireEditable();
+ reconcileMatchday(next);
  logEvent(kind,t,next,ids);
  if(t){undo.push(t);if(undo.length>50)undo.shift()}
  const priorSlots=slots.slice(),hadSchedule=!!lastSchedule;t=next;redo=[];invalidateSchedule();
@@ -70,6 +72,28 @@ function applyTournament(next,kind="change",ids=[]){
  render();if(retentionNotice)$("schedule-feedback").textContent=retentionNotice;markDirty();
 }
 function change(fn,kind="change",ids=[]){const copy=structuredClone(t);fn(copy);applyTournament(copy,kind,ids)}
+function applyMatchday(fn,kind,ids){
+ requireEditable();if(projectLoading)throw Error("Project is loading.");
+ const prior=t,next=structuredClone(t);fn(next);logEvent(kind,prior,next,ids);
+ undo.push(prior);if(undo.length>50)undo.shift();redo=[];t=next;
+ if(arenaScoreModel===prior)arenaScoreModel=next;
+ render();markDirty();
+}
+function updateMatchClock(){
+ const panel=document.querySelector("#score-content [data-clock-match]");if(!panel||!$("score-dialog").open||arenaScoreModel!==t)return;
+ const id=panel.dataset.clockMatch,q=t.matchday?.timers.find(x=>x.id===id),ready=resolve(t).get(id)?.state==="ready"&&!t.finalizedAt&&!archiveBusy;
+ panel.querySelector("output").textContent=clockText(q?elapsedMs(q):0);
+ panel.querySelector("[data-clock-state]").textContent=q?.startedAt!=null?"Running":q?.elapsedMs?"Paused / stopped":"Not started";
+ for(const b of panel.querySelectorAll("button"))b.disabled=!ready||(b.dataset.clockAction==="start"&&q?.startedAt!=null)||(b.dataset.clockAction==="pause"&&q?.startedAt==null)||(b.dataset.clockAction==="reset"&&!q);
+}
+function matchClockPanel(id){
+ const panel=el("section",undefined,"matchday-clock");panel.dataset.clockMatch=id;
+ const head=el("div",undefined,"standings-heading"),out=el("output","00:00");out.setAttribute("aria-label","Elapsed match time");const status=el("span","Not started");status.dataset.clockState="";head.append(el("strong","Match timer"),out,status);panel.append(head);
+ const controls=el("div",undefined,"score-actions");for(const [action,title] of [["start","Start / resume"],["pause","Pause"],["reset","Reset timer"]]){
+ const b=el("button",title);b.type="button";b.dataset.clockAction=action;b.onclick=()=>{try{if(arenaScoreModel!==t)throw Error("Tournament changed. Reopen this match.");if(action==="reset"&&!confirm("Reset elapsed time for this match?"))return;applyMatchday(c=>changeTimer(c,id,action),"timer",[id]);updateMatchClock();}catch(e){err(e.message)}};controls.append(b);}
+ panel.append(controls,el("small","Elapsed device time only. Keeps running when the tab is closed; scoring stops it automatically. Does not affect scheduling or scores."));return panel;
+}
+setInterval(()=>{if($("score-dialog").open)updateMatchClock();},1000);
 function saveResult(id,sa,sb,winner,forfeit=false,games=undefined){
  const previous=t.matches.find(m=>m.id===id)?.result;
  if(previous?.games&&games===undefined){
@@ -154,7 +178,7 @@ function renderMatches(st=resolve(t)){
    if(winner)try{saveResult(m.id,0,0,winner)}catch(e){err(e.message)}
   };
   row.append(meta,el("span",label(t,p.a),"name"),scores[0],el("span",label(t,p.b),"name"),scores[1],apply,decision);
-  if(t.options.bestOf>1&&["ready","completed"].includes(p.state)){const gamesButton=el("button",m.result?.games?"Edit games ("+m.result.games.length+")":"Game details");gamesButton.type="button";gamesButton.onclick=()=>openMatch(m.id);row.append(gamesButton);}
+  if(["ready","completed"].includes(p.state)){const gamesButton=el("button",t.options.bestOf>1?(m.result?.games?"Edit games ("+m.result.games.length+")":"Game details / timer"):"Match timer");gamesButton.type="button";gamesButton.onclick=()=>openMatch(m.id);row.append(gamesButton);}
    if(["walkover","canceled","void"].includes(p.state)){for(const input of [...scores,apply,decision])input.disabled=true;meta.textContent+=" · "+(p.state==="walkover"?"Withdrawal walkover":p.state==="void"?"Void result (retained for restoration)":"Canceled");}else if(m.result?.kind==="walkover"){meta.textContent+=" · Forfeit";}
   if(["round-robin","league-schedule"].includes(t.mode)&&!t.teams.some(q=>q.withdrawn&&(q.id===p.a||q.id===p.b))){
    const action=el("button",p.state==="canceled"?"Restore match":m.result?"Clear result":"Cancel match","match-exception");
@@ -177,7 +201,7 @@ function renderStandings(st){
  const stages=[...new Set(t.matches.map(m=>m.stage).filter(s=>s.startsWith("Group ")))];
  let management;
  {
-  management=el("details",undefined,"standings-group participant-management");management.id="participant-management";management.open=wasManaging;management.append(el("summary","Manage participants · "+t.teams.length+" entrants"),el("p","Withdraw or restore participants. Review changes before confirming."));
+  management=el("details",undefined,"standings-group participant-management");management.id="participant-management";management.open=wasManaging;management.append(el("summary","Manage participants · "+t.teams.length+" entrants"),el("p","Withdraw or restore participants. Review changes before confirming."),el("p",(t.matchday?.checkins.length||0)+" / "+t.teams.length+" checked in · Attendance only; no automatic forfeits."));
    if(["round-robin","league-schedule","group-stage","3-game-guarantee"].includes(t.mode)){
     const field=el("label","Withdrawal standings policy "),select=el("select");select.id="withdrawal-policy";select.append(new Option("Keep completed results; cancel remaining matches","keep"),new Option("Void all matches of withdrawn participants; retain original scores","void"));select.value=t.options.withdrawalPolicy||"keep";select.disabled=!!t.withdrawalPolicyLocked||!!t.groupLocked;select.onchange=()=>{try{change(c=>setWithdrawalPolicy(c,select.value),"policy");msg("Withdrawal policy saved.")}catch(e){err(e.message)}};field.append(select);management.append(field);
     if(t.groupLocked){const reopen=el("button","Reopen group stage");reopen.type="button";reopen.onclick=()=>{const next=structuredClone(t),removed=reopenGroups(next);if(confirm("Reopen groups? This removes playoff matches "+removed.join(", ")+". Group results stay intact; undo is available.")){applyTournament(next,"reopen");msg("Group stage reopened.")}};management.append(reopen);}
@@ -186,7 +210,7 @@ function renderStandings(st){
    const counts=participantGames(t);if(t.mode==="3-game-guarantee"){const p=guaranteePlan(t.teams.length,t.options.guaranteeTemplate);management.append(el("p",p.games+" planned games · "+p.minimum+" minimum · "+(p.template===COMPACT&&p.sizes.length>1?"Group champions advance to single elimination. ":"")+"Three games are a planned minimum for the original field, not a guarantee after withdrawals or cancellations."));}
    if(t.groupLocked)management.append(el("p","Final-stage withdrawal preserves group results and seedings. Reopen groups to change earlier eligibility."));
    for(const team of t.teams){const stage=!!t.groupLocked,withdrawn=stage?!!team.stageWithdrawn:!!team.withdrawn,eligible=!stage||(!team.withdrawn&&t.matches.some(m=>!m.stage.startsWith("Group ")&&(m.a===team.id||m.b===team.id)));const row=el("div",undefined,"standings-heading"),action=el("button",withdrawn?"Restore participant":"Withdraw participant");action.type="button";action.disabled=!eligible;action.setAttribute("aria-label",(withdrawn?"Restore ":"Withdraw ")+team.name+" ("+team.id+")");const games=counts.get(team.id);row.append(el("span",team.name+" ("+team.id+") · "+(team.withdrawn||withdrawn?"Withdrawn":eligible?"Not withdrawn":"Not in final stage")+" · "+games.played+" played ("+games.voidPlayed+" void), "+games.forfeits+" forfeits, "+games.walkovers+" walkovers"),action);
-     action.onclick=()=>{try{const next=structuredClone(t),cleared=stage?setStageWithdrawn(next,team.id,!withdrawn):setWithdrawn(next,team.id,!withdrawn);const before=resolve(t),after=resolve(next),changed=next.matches.filter(m=>before.get(m.id)?.state!==after.get(m.id)?.state||before.get(m.id)?.winner!==after.get(m.id)?.winner).map(m=>m.id);if(!confirm((withdrawn?"Restore ":"Withdraw ")+team.name+"? "+(changed.length?"Changed matches: "+changed.slice(0,24).join(", ")+(changed.length>24?" and "+(changed.length-24)+" more":"")+". ":"")+(cleared.length?"Affected dependent matches to clear: "+cleared.join(", ")+". ":"")+"Schedule must be revalidated. Undo is available."))return;applyTournament(next,withdrawn?"restore":"withdraw",[team.id]);msg(withdrawn?"Participant restored.":"Participant withdrawn.");err("");}catch(e){err(e.message)}};management.append(row);}
+     action.onclick=()=>{try{const next=structuredClone(t),cleared=stage?setStageWithdrawn(next,team.id,!withdrawn):setWithdrawn(next,team.id,!withdrawn);const before=resolve(t),after=resolve(next),changed=next.matches.filter(m=>before.get(m.id)?.state!==after.get(m.id)?.state||before.get(m.id)?.winner!==after.get(m.id)?.winner).map(m=>m.id);if(!confirm((withdrawn?"Restore ":"Withdraw ")+team.name+"? "+(changed.length?"Changed matches: "+changed.slice(0,24).join(", ")+(changed.length>24?" and "+(changed.length-24)+" more":"")+". ":"")+(cleared.length?"Affected dependent matches to clear: "+cleared.join(", ")+". ":"")+"Schedule must be revalidated. Undo is available."))return;applyTournament(next,withdrawn?"restore":"withdraw",[team.id]);msg(withdrawn?"Participant restored.":"Participant withdrawn.");err("");}catch(e){err(e.message)}};const checked=t.matchday?.checkins.some(q=>q.id===team.id),attendance=el("button",checked?"Undo check-in":"Check in");attendance.type="button";attendance.setAttribute("aria-label",(checked?"Undo check-in ":"Check in ")+team.name+" ("+team.id+")");attendance.onclick=()=>{try{applyMatchday(c=>checkIn(c,team.id,!checked),"check-in",[team.id]);msg(checked?"Check-in removed.":"Participant checked in.");}catch(e){err(e.message)}};row.append(attendance);management.append(row);}
  }
  if(!stages.length&&!["round-robin","league-schedule","swiss-system","3-game-guarantee"].includes(t.mode)){
    const empty=el("div",undefined,"view-empty");empty.append(el("strong","Knockout tournament"),el("p","Progress is determined by advancement, not league points."));const button=el("button","View bracket");button.onclick=()=>setView("bracket");empty.append(button);host.append(empty,management,historyPanel);return;
@@ -355,9 +379,9 @@ function openMatch(id){if(t?.finalizedAt){msg("Results locked. Reopen tournament
   const forfeits=el("details");forfeits.append(el("summary","Record a match forfeit"));
   for(const team of [p.a,p.b]){const button=el("button",label(t,team)+" forfeits");button.type="button";button.onclick=()=>{if(confirm("Record a forfeit by "+label(t,team)+"? This affects this match only."))commit(team===p.a?p.b:p.a,false,true)};forfeits.append(button);}
   form.append(forfeits);
-  content.append(form);
+  content.append(form,matchClockPanel(id));
  if(!dialog.open){if(arenaDesktop.matches&&view==="bracket"&&!document.body.classList.contains("presentation")){document.querySelector(".aurora-inspector").insertBefore(dialog,$("aurora-overview"));dialog.classList.add("arena-inline");dialog.show()}else{arenaScoreHome.after(dialog);dialog.classList.remove("arena-inline");dialog.showModal()}}
- scores[0].focus();
+ updateMatchClock();scores[0].focus();
 }
 $("close-score").onclick=()=>$("score-dialog").close();$("score-dialog").addEventListener("close",()=>{const dialog=$("score-dialog");if(dialog.open)return;dialog.classList.remove("inspector-open","arena-inline");arenaScoreHome.after(dialog);arenaScoreModel=null;arenaMarkSelection(null);const previous=scoreReturn;scoreReturn=null;if(!previous)return;if(previous.element?.isConnected&&previous.element.getClientRects().length){previous.element.focus({preventScroll:true});return}const candidates=[...document.querySelectorAll("#canvas [data-match],#round-sheet [data-sheet-match]")];const match=candidates.find(n=>(n.dataset.match||n.dataset.sheetMatch)===previous.id&&n.getClientRects().length&&!n.disabled);const fallback=$("score-next").hidden?$("command-match"):$("score-next");if(fallback.id==="command-match")fallback.tabIndex=-1;(match||fallback).focus({preventScroll:true})});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("score-dialog").open)$("score-dialog").close()});
 
@@ -535,11 +559,11 @@ function readBackup(raw){if(!raw||raw.version!==1||!raw.project||!Array.isArray(
  if(p.teams.some(x=>x.withdrawn!==undefined&&typeof x.withdrawn!=="boolean"))throw Error("Invalid participant status.");
  if(p.teams.some(x=>x.withdrawn)&&!["single-elimination","double-elimination","round-robin","league-schedule","group-stage","swiss-system","3-game-guarantee"].includes(p.mode))throw Error("Unsupported withdrawal data.");
  if(p.withdrawalPolicyLocked===true)next.withdrawalPolicyLocked=true;
- if(p.mode==="swiss-system"){restoreSwiss(next,p);if(typeof p.name==="string")next.name=p.name.slice(0,100);if(p.finalizedAt!==undefined)finalizeEvent(next,p.finalizedAt);return next;}
+ if(p.mode==="swiss-system"){restoreSwiss(next,p);if(typeof p.name==="string")next.name=p.name.slice(0,100);if(p.matchday!==undefined)next.matchday=readMatchday(next,p.matchday);if(p.finalizedAt!==undefined)finalizeEvent(next,p.finalizedAt);return next;}
  if(p.teams.some(x=>x.stageWithdrawn!==undefined&&typeof x.stageWithdrawn!=="boolean"||x.stageWithdrawn&&(!p.groupLocked||!["group-stage","3-game-guarantee"].includes(p.mode)||x.withdrawn)))throw Error("Invalid final-stage withdrawal.");
  p.teams.forEach((team,i)=>{if(team.withdrawn===true)next.teams[i].withdrawn=true;if(team.stageWithdrawn===true)next.teams[i].stageWithdrawn=true});
  for(const m of p.matches){if(m.canceled){if(m.result)throw Error("Canceled match cannot have a result.");if(next.groups&&p.groupLocked&&!next.matches.find(x=>x.id===m.id)&&!next.groupLocked)advanceGroups(next,p.qualifiers||2,p.playoffFormat||"single-elimination",p.tieOrders||{},{avoidSameGroup:p.avoidSameGroup===true});setCanceled(next,m.id,true);continue}if(!m.result)continue;if(p.mode==="swiss-system"&&!next.matches.find(x=>x.id===m.id))nextSwiss(next);if(next.groups&&!next.matches.find(x=>x.id===m.id))advanceGroups(next,p.qualifiers||2,p.playoffFormat||"single-elimination",p.tieOrders||{},{avoidSameGroup:p.avoidSameGroup===true});const q=next.matches.find(x=>x.id===m.id);if(!q)throw Error("Invalid match reference.");const s=resolve(next).get(q.id);if(m.result.a!==s.a||m.result.b!==s.b)throw Error("Inconsistent participants.");if(m.result.sa===null&&m.result.sb===null)record(next,q.id,0,0,m.result.winner,{historical:true,kind:m.result.kind,games:m.result.games});else record(next,q.id,m.result.sa,m.result.sb,undefined,{historical:true,kind:m.result.kind,games:m.result.games})}
- if(next.groups&&p.groupLocked&&!next.groupLocked)advanceGroups(next,p.qualifiers||2,p.playoffFormat||"single-elimination",p.tieOrders||{},{avoidSameGroup:p.avoidSameGroup===true});if(p.mode==="swiss-system"&&next.matches.length<p.matches.length)nextSwiss(next);if(p.mode==="3-game-guarantee"){const shape=x=>x.matches.map(m=>[m.id,m.a,m.b,m.stage,m.round,!!m.conditional]);if(JSON.stringify(shape(next))!==JSON.stringify(shape(p)))throw Error("Inconsistent guarantee template or match graph.");}if(typeof p.name==="string")next.name=p.name.slice(0,100);if(p.finalizedAt!==undefined)finalizeEvent(next,p.finalizedAt);return next;
+ if(next.groups&&p.groupLocked&&!next.groupLocked)advanceGroups(next,p.qualifiers||2,p.playoffFormat||"single-elimination",p.tieOrders||{},{avoidSameGroup:p.avoidSameGroup===true});if(p.mode==="swiss-system"&&next.matches.length<p.matches.length)nextSwiss(next);if(p.mode==="3-game-guarantee"){const shape=x=>x.matches.map(m=>[m.id,m.a,m.b,m.stage,m.round,!!m.conditional]);if(JSON.stringify(shape(next))!==JSON.stringify(shape(p)))throw Error("Inconsistent guarantee template or match graph.");}if(typeof p.name==="string")next.name=p.name.slice(0,100);if(p.matchday!==undefined)next.matchday=readMatchday(next,p.matchday);if(p.finalizedAt!==undefined)finalizeEvent(next,p.finalizedAt);return next;
 }
 function restoreSchedule(raw){
  locks=Array.isArray(raw.locks)?raw.locks:[];
