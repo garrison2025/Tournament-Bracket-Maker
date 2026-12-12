@@ -16,6 +16,7 @@ for(const r of routes){
  }else if(["round-robin","league-schedule"].includes(r.mode)){
   const count=(r.count%2?r.count:r.count-1)*(r.cycles||1);assert.ok(guide.includes('data-route-facts="round-robin"'));assert.ok(guide.includes(count+" rounds, "+Math.floor(r.count/2)+" matches per round"),r.path);
  }
+ const capabilities=html.match(/<section class="tool-capabilities"[\s\S]*?<\/section>/)?.[0];assert.ok(capabilities,r.path+" capabilities");for(const term of ["BO3, BO5 or BO7","QR code locally","Excel","Attendance does not automatically forfeit","elapsed match timer"])assert.ok(capabilities.includes(term),r.path+" "+term);assert.ok(guide.includes("Download a PDF directly (image pages)"),r.path+" direct PDF distinction");
  checked++;
 }
 assert.equal(checked,57);console.log("57 route-specific editorial and FAQ placement checks passed");

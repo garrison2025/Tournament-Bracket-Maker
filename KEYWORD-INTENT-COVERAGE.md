@@ -8,3 +8,6 @@ Read all 689 private source keyword rows, 633 assigned, 40 hold/exclude, 3 condi
 - General format/count and spelling variants are covered by the planned route/preset mapping, but semantic adequacy and current SERP match still require review. No requirement to insert every keyword verbatim.
 
 Tests cover the nine additional count entry links and representative group-stage workflows at desktop and mobile sizes. Current implementation is not yet accepted until CI returns success. No new index routes or domain approval.
+
+## V1.5 update (2026-12-12)
+All 57 route pages now have factual static text for capacity planning, roster reuse, attendance, match timers, BO3/5/7 and saved game progress, export themes, direct image PDF and XLSX, and optional local QR snapshot sharing. Print copy distinguishes direct image PDF from browser Print / Save PDF; no fillable-PDF claim. Added WebApplication/Offer and visible BreadcrumbList microdata to preview and public pages, not the noindex application origin. No new canonical or keyword ownership changes. The original 689-row count is retained from the prior audit, not independently re-read in this update. Current US SERP matching and per-secondary-keyword semantic verification remain unmeasured. The separate private raw contract is not part of this public repo.
