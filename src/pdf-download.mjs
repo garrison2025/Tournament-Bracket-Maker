@@ -1,5 +1,6 @@
 // Dependency-free image PDF, using only locally generated print content.
 // Raster pages preserve browser Unicode glyph rendering. Not searchable or fillable.
+import {exportPalette} from "./export.mjs";
 const encoder=new TextEncoder(),bytes=s=>encoder.encode(s);
 const sizes={A4:[210,297],A3:[297,420],Letter:[215.9,279.4]};
 const LIMIT=160, DPI=180;
@@ -38,10 +39,11 @@ export async function printPDF(sections,{paper="A4",orientation="landscape"}={})
  const [w,h]=paperSize(paper,orientation),scale=DPI/72,margin=28,usable=w-margin*2,bottom=h-margin-18,images=[];
  const canvas=document.createElement("canvas");canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
  const c=canvas.getContext("2d",{alpha:false});if(!c)throw Error("PDF canvas unavailable.");
+ let colors=exportPalette();
  function start(title,subtitle,continued=false){
-  c.setTransform(scale,0,0,scale,0,0);c.fillStyle="#fff";c.fillRect(0,0,w,h);c.fillStyle="#111";c.textBaseline="top";c.font="bold 14px Arial, sans-serif";let y=margin;
+  c.setTransform(scale,0,0,scale,0,0);c.fillStyle="#fff";c.fillRect(0,0,w,h);c.fillStyle=colors.accent;c.textBaseline="top";c.font="bold 14px Arial, sans-serif";let y=margin;
   for(const line of lines(c,title+(continued?" (continued)":""),usable)){c.fillText(line,margin,y);y+=18}
-  c.font="10px Arial, sans-serif";for(const line of lines(c,subtitle,usable)){c.fillText(line,margin,y);y+=13}
+  c.fillStyle="#111";c.font="10px Arial, sans-serif";for(const line of lines(c,subtitle,usable)){c.fillText(line,margin,y);y+=13}
   return y+8;
  }
  async function finish(){
@@ -54,6 +56,7 @@ export async function printPDF(sections,{paper="A4",orientation="landscape"}={})
  }
  try{
   for(const section of sections){
+   colors=exportPalette(section.dataset.exportTheme||"classic");
    const title=section.querySelector("h2")?.textContent||"Tournament",subtitle=section.querySelector("p")?.textContent||"";
    let y=start(title,subtitle);const svg=section.querySelector(".print-drawing svg"),table=section.querySelector("table");
    if(svg){
@@ -66,7 +69,7 @@ export async function printPDF(sections,{paper="A4",orientation="landscape"}={})
     const n=rows[0].length,header=rows[0].every(x=>x.head),weights=rows[0].map((x,i)=>n===2?[.28,.72][i]:/participant|^A$|^B$|^Name$/i.test(x.text)?2.1:/stage|start|end/i.test(x.text)?1.4:1);
     const total=weights.reduce((a,b)=>a+b,0),widths=weights.map(x=>usable*x/total);
     function rowInfo(row){const cells=row.map((td,i)=>{c.font=(td.head?"bold ":"")+"10px Arial, sans-serif";return lines(c,td.text,widths[i]-12)});return {cells,height:Math.max(26,...cells.map(x=>x.length*13+12))}}
-    function draw(row,info){let x=margin;for(let i=0;i<n;i++){const td=row[i],cw=widths[i];if(td.head){c.fillStyle="#edf0f3";c.fillRect(x,y,cw,info.height)}c.strokeStyle="#9da3aa";c.strokeRect(x,y,cw,info.height);c.font=(td.head?"bold ":"")+"10px Arial, sans-serif";c.fillStyle="#111";info.cells[i].forEach((l,j)=>c.fillText(l,x+6,y+6+j*13));x+=cw}y+=info.height}
+    function draw(row,info){let x=margin;for(let i=0;i<n;i++){const td=row[i],cw=widths[i];if(td.head){c.fillStyle=colors.header;c.fillRect(x,y,cw,info.height)}c.strokeStyle="#9da3aa";c.strokeRect(x,y,cw,info.height);c.font=(td.head?"bold ":"")+"10px Arial, sans-serif";c.fillStyle="#111";info.cells[i].forEach((l,j)=>c.fillText(l,x+6,y+6+j*13));x+=cw}y+=info.height}
     const headerInfo=header?rowInfo(rows[0]):null;
     if(header){if(y+headerInfo.height>bottom)throw Error("Table heading exceeds paper.");draw(rows[0],headerInfo)}
     for(const row of rows.slice(header?1:0)){if(row.length!==n)throw Error("Unexpected print table structure.");const info=rowInfo(row);if(y+info.height>bottom){await finish();y=start(title,subtitle,true);if(header)draw(rows[0],headerInfo)}if(y+info.height>bottom)throw Error("A print row is too large. Use landscape or A3.");draw(row,info)}

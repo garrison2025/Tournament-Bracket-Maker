@@ -881,3 +881,10 @@ main[data-active-view]:not([data-active-view=bracket]) #score-next{width:auto}
 #score-content textarea{display:block;width:100%;max-width:100%;min-width:0;resize:vertical}
 #save-game-progress{min-height:44px;width:100%;white-space:normal}
 @media(max-width:700px){.match-day-details{grid-column:1/-1}}
+
+/* Local print/export themes apply to the sheet, not the workspace. */
+.print-sheet[data-export-theme=ink]{color:#111;background:#fff}
+.print-sheet[data-export-theme=ink] th{background:#fff;color:#111}
+.print-sheet[data-export-theme=arena] h2{color:#365b35}
+.print-sheet[data-export-theme=arena] th{background:#e6efe2;color:#1e2922}
+@media print{.print-sheet[data-export-theme=arena] th{print-color-adjust:exact;-webkit-print-color-adjust:exact}}

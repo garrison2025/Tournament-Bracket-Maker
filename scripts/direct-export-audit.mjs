@@ -23,7 +23,7 @@ try{
    await p.locator("#wizard-names").fill(roster.join("\n"));for(let i=0;i<4;i++)await p.locator("#wizard-next").click();
    await p.locator("#metric-teams").filter({hasText:String(scenario.n)}).waitFor();
    if(scenario.n===2){await p.locator("#score-next").click();await p.locator("#score-content input").nth(0).fill("2");await p.locator("#score-content input").nth(1).fill("1");await p.getByRole("button",{name:"Save result",exact:true}).click()}
-   await p.locator("#print").click();await p.locator("#paper").selectOption(scenario.paper);await p.locator("#orientation").selectOption(scenario.orientation);await p.locator("#print-layout").selectOption(scenario.layout);await p.locator("#print-blank").setChecked(scenario.blank);
+   await p.locator("#print").click();await p.locator("#paper").selectOption(scenario.paper);await p.locator("#orientation").selectOption(scenario.orientation);await p.locator("#print-layout").selectOption(scenario.layout);await p.locator("#print-blank").setChecked(scenario.blank);await p.locator("#export-theme").selectOption(scenario.blank?"ink":"arena");
    const pdf=dest+"/"+scenario.name+".pdf",xlsx=dest+"/"+scenario.name+".xlsx";
    const planned=Number((await p.locator("#print-info").innerText()).match(/^(\d+) planned pages/)?.[1]);assert.ok(planned>0);if(scenario.pages)assert.equal(planned,scenario.pages);const data=await saveDownload(p,"#download-pdf",pdf);assert.equal(data.subarray(0,8).toString(),"%PDF-1.4");
    const info=execFileSync("pdfinfo",[pdf],{encoding:"utf8"}),pages=Number(info.match(/^Pages:\s+(\d+)/m)?.[1]),size=info.match(/^Page size:\s+([\d.]+) x ([\d.]+) pts/m);assert.ok(pages>=1&&pages<=160);

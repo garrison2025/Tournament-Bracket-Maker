@@ -14,9 +14,16 @@ function fitText(value,pixels,size=13){
  while(i>0&&used+size>pixels){used-=width(parts[--i]);}return parts.slice(0,i).join("")+"…";
 }
 export const needsNameKey=t=>t.teams.some(q=>fitText(q.name,108)!==q.name);
-export function diagram(t,{blank=false,interactive=false,theme="light",layout="standard",geometry}={}){
+export const exportPalettes=Object.freeze({
+ classic:Object.freeze({accent:"#334155",header:"#edf0f3"}),
+ ink:Object.freeze({accent:"#111111",header:"#ffffff",bg:"#ffffff",card:"#ffffff",border:"#777777",ink:"#111111",muted:"#444444",line:"#555555",ready:"#111111",confirmed:"#111111",win:"#f0f0f0",winInk:"#111111",seed:"#ffffff"}),
+ arena:Object.freeze({accent:"#365b35",header:"#e6efe2",bg:"#f3f6ef",card:"#ffffff",border:"#80917b",ink:"#1e2922",muted:"#4c5d52",line:"#77897b",ready:"#405d1b",confirmed:"#176244",win:"#e0efe3",winInk:"#176244",seed:"#f4f6f0"})
+});
+export function exportPalette(name="classic"){if(!Object.hasOwn(exportPalettes,name))throw Error("Invalid export theme.");return exportPalettes[name];}
+export function diagram(t,{blank=false,interactive=false,theme="light",layout="standard",geometry,exportTheme="classic"}={}){
  const dark=interactive&&!blank&&theme==="dark";let color=dark?{bg:P.darkBg,card:P.darkCard,border:P.darkLine,ink:P.darkInk,muted:P.darkMuted,line:P.darkConnector,ready:P.darkReady,confirmed:P.darkSuccess,win:P.darkWin,winInk:P.darkWinInk,seed:P.darkSeed,header:P.darkMuted}:{bg:P.canvas,card:P.surface,border:P.line,ink:P.ink,muted:P.muted,line:P.connector,ready:P.accent,confirmed:P.success,win:P.successSoft,winInk:P.success,seed:P.subtle,header:P.secondary};
  if(interactive&&!blank)color=dark?{bg:"#111614",card:"#1c2220",border:"#55635a",ink:"#f2f4ee",muted:"#a6b1a9",line:"#758579",ready:"#dfed95",confirmed:"#a0e8bc",win:"#253c2d",winInk:"#a0e8bc",seed:"#242d27",header:"#a6b1a9"}:{bg:"#e8ece3",card:"#ffffff",border:"#77897b",ink:"#1e2922",muted:"#4c5d52",line:"#77897b",ready:"#405d1b",confirmed:"#176244",win:"#e0efe3",winInk:"#176244",seed:"#f4f6f0",header:"#35483a"};
+ if(!interactive){const selected=exportPalette(exportTheme);if(exportTheme!=="classic")color={...color,...selected,header:selected.accent};}
  const state=resolve(t),nodes=new Map(),groups=new Map(),headers=[];const preview=interactive&&layout==="preview",compact=interactive&&(layout==="standard"||preview),W=preview?174:compact&&!blank?210:compact?190:208,H=compact?62:interactive?88:66,C=preview?210:compact&&!blank?278:compact?242:256,G=preview?82:compact&&!blank?96:compact?102:interactive?126:100,pad=preview?16:compact?24:32,band=compact?0:interactive?22:0;
  for(const m of t.matches){const k=m.stage+" / "+m.round;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m)}
  const winnerGroups=[...groups].filter(([k])=>k.startsWith("Winners / "));
@@ -72,16 +79,26 @@ export function workbookRows(t,slots=[],calendar=null,blank=false){
  const rows=[["Match","Stage","Round","Participant A","Participant B","Score A","Score B","Status","Court","Start minute","End minute",...(calendar?["Start local","End local","Time zone"]:[])]];
  for(const m of t.matches){const p=state.get(m.id),s=slotMap.get(m.id);
  rows.push([m.id,m.stage,m.round,blank?"":label(t,p.a),blank?"":label(t,p.b),blank?"":m.result?.sa??"",blank?"":m.result?.sb??"",blank?"":p.state,s?.court??"",s?.start??"",s?.end??"",...(calendar?[calendarTime(calendar,s?.start),calendarTime(calendar,s?.end),calendar.zone]:[])])}
- return [{name:"Matches",rows},{name:"Participants",rows:[["ID","Name"],...t.teams.map(q=>[q.id,blank?"":q.name])]}];
+ const sheets=[{name:"Matches",rows},{name:"Participants",rows:[["ID","Name"],...t.teams.map(q=>[q.id,blank?"":q.name])]}];
+ if(blank)return sheets;
+ // Keep detailed results separate from match wins; no unfinished scores become official results.
+ const gameRows=[["Match","Game","Participant A ID","Participant B ID","Game score A","Game score B","Status"]];
+ const drafts=new Map((t.matchday?.drafts??[]).map(q=>[q.id,q]));
+ for(const m of t.matches){const p=state.get(m.id),draft=drafts.get(m.id),games=m.result?.games??draft?.games;if(!games)continue;for(const [i,g] of games.entries())gameRows.push([m.id,i+1,m.result?.a??draft.a,m.result?.b??draft.b,g[0],g[1],m.result?p.state:"In progress"]);}
+ // Split large events below the workbook's 10,000-row per-sheet cap.
+ for(let i=1;i<gameRows.length;i+=9999)sheets.push({name:i===1?"Game scores":"Game scores "+(Math.floor((i-1)/9999)+1),rows:[gameRows[0],...gameRows.slice(i,i+9999)]});
+ if(t.matchday?.checkins?.length){const byId=new Map(t.matchday.checkins.map(q=>[q.id,q.at]));sheets.push({name:"Attendance",rows:[["Participant ID","Name","Checked in","Check-in UTC"],...t.teams.map(q=>[q.id,q.name,byId.has(q.id)?"Yes":"No",byId.has(q.id)?new Date(byId.get(q.id)).toISOString():""])]});}
+ if(t.matchday?.timers?.length)sheets.push({name:"Match timers",rows:[["Match","Participant A ID","Participant B ID","Accumulated seconds","Running since UTC"],...t.matchday.timers.map(q=>[q.id,q.a,q.b,q.elapsedMs/1000,q.startedAt===null?"":new Date(q.startedAt).toISOString()])]});
+ return sheets;
 }
 export function csv(t,slots=[],calendar=null){const q=v=>{let s=String(v??"");if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};const state=resolve(t);return [["Match","Stage","Round","Participant A","Participant B","Score A","Score B","Status","Court","Start minute","End minute",...(calendar?["Start local","End local","Event time zone"]:[])],...t.matches.map(m=>{const p=state.get(m.id),slot=slots.find(s=>s.id===m.id);return [m.id,m.stage,m.round,label(t,p.a),label(t,p.b),m.result?.sa,m.result?.sb,p.state==="completed"&&m.result?.kind==="walkover"?"forfeit":p.state,slot?.court,slot?.start,slot?.end,...(calendar?[calendarTime(calendar,slot?.start),calendarTime(calendar,slot?.end),calendar.zone]:[])]})].map(r=>r.map(q).join(",")).join("\r\n")}
 
 /** Tile a generated diagram into paper-sized viewports. Crop only at cell/column boundaries where practical. */
-export function printTiles(t,{paper="A4",orientation="landscape",layout="tiles",blank=false}={}){
+export function printTiles(t,{paper="A4",orientation="landscape",layout="tiles",blank=false,exportTheme="classic"}={}){
  const papers={A4:[210,297],Letter:[215.9,279.4],A3:[297,420]};
  if(!Object.hasOwn(papers,paper)||!["portrait","landscape"].includes(orientation)||!["fit","tiles"].includes(layout))throw Error("Invalid print settings.");
  const [short,long]=papers[paper],w=(orientation==="landscape"?long:short)-20,h=(orientation==="landscape"?short:long)-30;
- const geometry={},svg=diagram(t,{blank,geometry});const match=svg.match(/width="(\d+)" height="(\d+)" viewBox="0 0 \d+ \d+"/);if(!match)throw Error("Diagram dimensions unavailable.");
+ const geometry={},svg=diagram(t,{blank,geometry,exportTheme});const match=svg.match(/width="(\d+)" height="(\d+)" viewBox="0 0 \d+ \d+"/);if(!match)throw Error("Diagram dimensions unavailable.");
  const width=Number(match[1]),height=Number(match[2]);
  // Find a boundary with a small overlap in an empty gap. If not possible, repeat
  // at least the full maximum card span so a cut card is complete on another tile.
