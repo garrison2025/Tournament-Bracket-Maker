@@ -674,6 +674,53 @@ async function loadProject(target,ask=true){
 function showEditor(scroll=true){const wasOpen=root.classList.contains("editor-open");$("editor-reconfigure").open=false;root.classList.add("editor-open");root.querySelector(".workspace").hidden=false;root.querySelector(".landing").hidden=true;setView("bracket");if(window.innerWidth>700)fitCanvas();else setMobileDiagram(false);if(scroll)window.scrollTo({top:0,behavior:"auto"});if(!wasOpen&&scroll)enterUI(root.querySelector(".results"),"editor",1,280)}
 function setPreviewZoom(expanded){const panel=$("plan-diagram"),b=$("preview-zoom"),changed=panel.classList.contains("preview-expanded")!==expanded;panel.classList.toggle("preview-expanded",expanded);b.setAttribute("aria-pressed",String(expanded));b.textContent=expanded?"Fit overview ↙":"Expand diagram ↗";panel.scrollTo(0,0);if(changed)enterUI(panel.querySelector("svg"),"preview-zoom",1,180)}
 $("preview-zoom").onclick=()=>setPreviewZoom($("preview-zoom").getAttribute("aria-pressed")!=="true");
+// A read-only, keyboard-accessible view of the current draw.
+function installDrawViewer(){
+ const panel=$("plan-diagram"), open=el("button","Full screen ⛶");
+ open.type="button";open.id="draw-open";open.setAttribute("aria-haspopup","dialog");
+ $("preview-toolbar").append(open);
+ const dialog=el("dialog"), bar=el("div"), stage=el("div"), title=el("strong"), scale=el("output");
+ dialog.id="draw-viewer";dialog.setAttribute("aria-label","Bracket preview");
+ stage.tabIndex=0;stage.setAttribute("role","region");stage.setAttribute("aria-label","Scrollable tournament bracket");
+ const controls=el("div");
+ function control(label,name,action){
+  const b=el("button",label);b.type="button";b.title=name;b.setAttribute("aria-label",name);b.onclick=action;controls.append(b);return b
+ }
+ let svg,zoom=1;
+ function resize(next){
+  if(!svg)return;
+  const x=(stage.scrollLeft+stage.clientWidth/2)/zoom,y=(stage.scrollTop+stage.clientHeight/2)/zoom;
+  zoom=Math.max(.04,Math.min(next,4));
+  svg.style.width=svg.viewBox.baseVal.width*zoom+"px";svg.style.height=svg.viewBox.baseVal.height*zoom+"px";
+  scale.textContent=Math.round(zoom*100)+"%";
+  stage.scrollTo(x*zoom-stage.clientWidth/2,y*zoom-stage.clientHeight/2);
+ }
+ function fit(){const box=svg.viewBox.baseVal;resize(Math.min(stage.clientWidth/box.width,stage.clientHeight/box.height))}
+ control("−","Zoom out",()=>resize(zoom/1.25));controls.append(scale);control("+","Zoom in",()=>resize(zoom*1.25));
+ control("Fit","Fit entire bracket",fit);control("1:1","Actual size",()=>resize(1));control("×","Close preview",()=>dialog.close());
+ bar.append(title,controls);dialog.append(bar,stage);document.body.append(dialog);
+ open.onclick=()=>{
+  const source=panel.querySelector("svg");if(!source)return;
+  svg=source.cloneNode(true);svg.removeAttribute("style");stage.replaceChildren(svg);
+  title.textContent=$("plan-title").textContent+" · "+$("plan-size").textContent;
+  dialog.showModal();fit();if(zoom<.8)resize(1);stage.scrollTo(0,0);stage.focus()
+ };
+ dialog.onclose=()=>{stage.replaceChildren();svg=null;open.focus({preventScroll:true})};
+ for(const area of [panel,stage]){
+  const clear=()=>area.querySelectorAll(".draw-trace").forEach(n=>n.classList.remove("draw-trace"));
+  function trace(event){
+   clear();const start=event.target.closest("g[data-node-id]");if(!start)return;
+   const ids=new Set([start.dataset.nodeId]),edges=area.querySelectorAll("[data-edge-from]");
+   for(const id of ids)for(const edge of edges)if(edge.dataset.edgeFrom===id){
+    edge.classList.add("draw-trace");ids.add(edge.dataset.edgeTo)
+   }
+   for(const node of area.querySelectorAll("g[data-node-id]"))if(ids.has(node.dataset.nodeId))node.classList.add("draw-trace")
+  }
+  area.addEventListener("pointerover",e=>{if(e.pointerType==="mouse")trace(e)});
+  area.addEventListener("click",trace);area.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")clear()})
+ }
+}
+if($("explorer-count"))installDrawViewer();
 const smallDraw=matchMedia("(max-width: 760px)");
 smallDraw.addEventListener("change",()=>{if($("explorer-count"))showPlan.redraw?.()});
 function showPlan(format,roster,options={}){
@@ -685,7 +732,7 @@ function showPlan(format,roster,options={}){
  $("plan-note").textContent=p.note.replace(" 0 first-round byes in the seeded tree.","");
  // Cap preview geometry, not the actual competition. Labels clearly disclose sample size.
  const knockout=["single-elimination","double-elimination"].includes(format);
- panel.classList.toggle("fixture-preview",!knockout);$("preview-toolbar").hidden=!knockout;if(!previousPlan||planChanged||previousPlan.small!==smallDraw.matches)setPreviewZoom(Boolean($("explorer-count")&&knockout&&smallDraw.matches&&roster.length>=5));
+ panel.classList.toggle("fixture-preview",!knockout);$("preview-toolbar").hidden=!knockout;if(!previousPlan||planChanged||previousPlan.small!==smallDraw.matches)setPreviewZoom(Boolean($("explorer-count")&&knockout&&((smallDraw.matches&&roster.length>=5)||roster.length>16||(format==="double-elimination"&&roster.length>8))));
  if(knockout){
   const sampleNames=roster,sample=createTournament(sampleNames,format,options);
   panel.innerHTML=diagram(sample,{interactive:true,theme:$("explorer-count")?"dark":document.documentElement.dataset.uiTheme==="light"?"light":"dark",layout:$("explorer-count")&&format==="single-elimination"&&roster.length>=5&&roster.length<=16&&!smallDraw.matches?"arena":"preview"});
@@ -712,7 +759,7 @@ if($("explorer-count")){
  const n=()=>Math.min(64,Math.max(chosen==="3-game-guarantee"?4:2,Math.round(Number(input.value)||2)));
  const presets=[...document.querySelectorAll(".quick-size button")];
  const demoNames=size=>Array.from({length:size},(_,i)=>["Falcons","Wolves","Comets","Bears","Sharks","Tigers","Ravens","Bulls"][i]||"Team "+(i+1));
- const refresh=()=>{const size=n();for(const b of presets)b.setAttribute("aria-pressed",String(+b.dataset.size===size));const roster=demoNames(size);showPlan(chosen,roster,{rounds:3,cycles:1});
+ const refresh=()=>{const size=n();$("explorer-minus").disabled=size<=(chosen==="3-game-guarantee"?4:2);$("explorer-plus").disabled=size>=64;for(const b of presets)b.setAttribute("aria-pressed",String(+b.dataset.size===size));const roster=demoNames(size);showPlan(chosen,roster,{rounds:3,cycles:1});
  for(const b of buttons){const format=b.dataset.format;const count=b.querySelector(".format-matches");b.setAttribute("aria-pressed",String(format===chosen));try{count.textContent=formatPlan(size,format,{rounds:3,cycles:1}).games+" games"}catch{count.textContent="4+ entrants"}}
  $("explorer-start").href="/"+chosen+"/?teams="+size;const p=formatPlan(size,chosen,{rounds:3,cycles:1});$("explorer-start").firstChild.textContent=(chosen==="league-schedule"||chosen==="round-robin")?"Create schedule ":"Create bracket ";$("selected-summary").textContent=p.games+" games · "+size+" entrants";
  };

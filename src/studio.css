@@ -264,3 +264,55 @@
  & body header .header-inner a.create-link[href="/"]{display:none}
  }
 }
+
+@media screen{
+ :root[data-arena-experiment] .landing-inner.is-home {
+ & #preview-toolbar:not([hidden]){gap:8px;align-items:center}
+ & #draw-open{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#303338;color:#fff;border:1px solid #565960;font-size:13px;border-radius:10px;padding:8px 14px}
+ & #draw-open:hover{background:#414449}
+ & .count-stepper button:disabled{opacity:.36;cursor:default}
+ & #plan-diagram.preview-expanded svg{min-width:100%}
+ & .format-choices button[data-format]{transition:color .16s,background-color .16s}
+ & #plan-metrics span,& #plan-note{font-size:14px}
+ }
+ :root[data-arena-experiment] main:has(.is-home) .related .links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}
+ :root[data-arena-experiment] main:has(.is-home) .related .links a{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);min-height:58px;font-size:16px;line-height:1.35}
+ :root[data-arena-experiment] main:has(.is-home) .related .links a:hover{color:var(--accent);text-decoration:none}
+ :root[data-arena-experiment] .field-guide summary:hover{color:var(--accent)}
+ body:has(#draw-viewer[open]){overflow:hidden}
+ #draw-viewer[open]{position:fixed;inset:0;margin:auto;display:flex;flex-direction:column;width:100vw;height:100dvh;max-width:none;max-height:none;background:#17191c;color:white;padding:0;border:0;border-radius:0;overflow:hidden}
+ #draw-viewer>div:first-child,#draw-viewer>div:first-child div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ #draw-viewer>div:first-child{justify-content:space-between;padding:12px 20px;border-bottom:1px solid #424449}
+ #draw-viewer strong{font-size:18px}
+ #draw-viewer output{width:54px;text-align:center;font-variant-numeric:tabular-nums;color:#f3f3f3}
+ #draw-viewer button{background:#292c31;color:white;border:1px solid #55585c;border-radius:9px;min-width:44px;min-height:44px;padding:5px 10px;font-size:16px}
+ #draw-viewer button:hover{background:#45494d}
+ #draw-viewer button:last-child{background:#c73b12;font-size:22px}
+ #draw-viewer>div:last-child{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;outline-offset:-3px}
+ #draw-viewer svg{flex:none;max-width:none;max-height:none;margin:auto}
+ :is(#draw-viewer,#plan-diagram) g[data-node-id]{cursor:crosshair}
+ :is(#draw-viewer,#plan-diagram) path.draw-trace{stroke:#ff865a;stroke-width:3;opacity:1}
+ :is(#draw-viewer,#plan-diagram) g.draw-trace>rect:first-of-type{stroke:#ff956d;stroke-width:2.5;fill:#452d27}
+ @media(max-width:950px){
+ :root[data-arena-experiment] main:has(.is-home) .related .links{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :root[data-arena-experiment] .landing-inner.is-home #plan-size{display:none}
+ }
+ @media(max-width:760px){
+ :root[data-arena-experiment] .landing-inner.is-home {
+ & #live-preview .preview-head{grid-column:1/-1;padding:14px 14px 4px}
+ & #live-preview #preview-toolbar:not([hidden]){grid-area:2/1/3/-1;display:flex;padding:6px 12px 12px}
+ & #preview-toolbar button{flex:1;font-size:13px;min-width:0;white-space:normal;padding:6px}
+ & #live-preview #plan-diagram{grid-area:3/1/4/-1}
+ & #live-preview #plan-metrics{grid-area:4/1/5/-1}
+ & #live-preview #plan-note{grid-area:5/1/6/-1;font-size:13px}
+ & #plan-metrics span{font-size:11px}
+ & #live-preview:has(.preview-expanded) #plan-title:after{display:none}
+ }
+ #draw-viewer>div:first-child{padding:10px;justify-content:center}
+ #draw-viewer strong{font-size:14px}
+ #draw-viewer>div:first-child div{gap:4px}
+ #draw-viewer output{width:44px}
+ #draw-viewer button{padding:4px 7px}
+ :root[data-arena-experiment] main:has(.is-home) .related .links{grid-template-columns:1fr}
+ }
+}
