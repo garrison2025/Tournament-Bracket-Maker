@@ -341,3 +341,20 @@
 
 /* Bounded round workspace: direct navigation even for 126-round leagues. */
 @media screen{.sheet-round-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:end;margin:0 0 12px;padding:8px 0}.sheet-round-controls label{min-width:0;display:grid;gap:4px;font-size:12px;color:var(--c-secondary)}.sheet-round-controls select{min-width:0;width:100%;min-height:44px}.sheet-round-controls button{min-height:44px;padding:6px 12px;white-space:nowrap}.sheet-round-position{grid-column:1/-1;color:var(--c-muted);font-size:12px;text-align:center}.sheet-round-controls button:disabled{opacity:.6}.sheet-round-controls :focus-visible{outline:2px solid var(--c-focus);outline-offset:2px}@media(max-width:420px){.sheet-round-controls{gap:5px}.sheet-round-controls button{font-size:12px;padding:6px}.sheet-round-controls label{font-size:11px}}}
+
+/* Keep the desktop overview and its controls within the initial viewport. */
+@media screen and (min-width:1101px){
+ :root[data-arena-experiment] .landing-inner.is-home #plan-diagram:not(.fixture-preview):not(.preview-expanded){height:clamp(280px,23vw,345px)}
+}
+/* Small-screen match and schedule content must shrink, not enlarge the page. */
+@media screen and (max-width:359px){
+ :root[data-arena-experiment] :is(.workspace,.results,.aurora-board,.aurora-inspector,#match-list,#standings,#schedule,#schedule-results,.match-rows,.match-filters,.schedule-fields,.schedule-metrics){min-width:0;max-width:100%}
+ :root[data-arena-experiment] :is(#match-list,#standings,#schedule,#schedule-results){overflow-x:auto}
+ :root[data-arena-experiment] .match{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) 40px;gap:5px;padding-inline:2px;min-width:0}
+ :root[data-arena-experiment] .match :is(input,select,button){min-width:0;max-width:100%}
+ :root[data-arena-experiment] .match input{width:100%;padding:5px 3px}
+ :root[data-arena-experiment] :is(.match-pagination,.saved-project-actions,.schedule-actions){flex-wrap:wrap;min-width:0}
+ :root[data-arena-experiment] .schedule-metrics>div{min-width:0;overflow-wrap:anywhere;padding:5px}
+ :root[data-arena-experiment] .schedule-fields{grid-template-columns:minmax(0,1fr)}
+ :root[data-arena-experiment] .schedule-fields :is(input,select,textarea){min-width:0;max-width:100%;width:100%}
+}

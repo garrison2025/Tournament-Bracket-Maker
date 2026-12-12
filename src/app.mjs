@@ -598,12 +598,15 @@ async function refreshProjects(){
 function projectLabel(value,row){if(value.startsWith("event:"))return (row?.name||"Tournament")+" · "+(row?.count?row.count+" teams · ":"")+value.slice(6,14);return value.startsWith("project:")?value.slice(8):value==="/"?"Home tournament":"Saved tournament · "+value;}
 function autoPreference(){try{return localStorage.getItem("bracket-autosave")}catch{return null}}
 function beginCreatedEvent(){
- clearTimeout(saveTimer);savePending=false;key="event:"+Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,"0")).join("");revision=0;remoteRevision=0;syncCheck++;undo=[];redo=[];eventHistory=[];logEvent("generate");
+ clearTimeout(saveTimer);savePending=false;try{history.replaceState({...history.state,bracketResume:null},"")}catch{}key="event:"+Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,"0")).join("");revision=0;remoteRevision=0;syncCheck++;undo=[];redo=[];eventHistory=[];logEvent("generate");
  $("autosave").checked=autoPreference()!=="false";
  if($("autosave").checked)try{localStorage.setItem("bracket-autosave","true")}catch{}
 }
 function rememberProject(){
  try{localStorage.setItem("bracket-project:"+pageKey,key)}catch{}
+ // Associate a saved event with this exact history entry. Navigation timing
+ // alone is not reliable for reload detection in every browser.
+ try{history.replaceState({...history.state,bracketResume:{path:pageKey,key}},"")}catch{}
 }
 function flushPendingSave(){
  if(!savePending)return;
@@ -853,10 +856,13 @@ window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.return
 (async()=>{
  try{
   // Restore the preference before any asynchronous list request. A list failure cannot block restoration.
-  const preference=autoPreference(),previous=localStorage.getItem("bracket-project:"+pageKey)||pageKey;
-  const reload=performance.getEntriesByType("navigation")[0]?.type==="reload";
-  // Fresh visits start on the requested tool rather than opening or overwriting another event.
-  const auto=reload&&(previous.startsWith("event:")?preference!=="false":preference==="true");
+  const preference=autoPreference(),entry=history.state?.bracketResume;
+  const ownEntry=entry?.path===pageKey&&typeof entry.key==="string"&&entry.key.length>0;
+  const previous=ownEntry?entry.key:localStorage.getItem("bracket-project:"+pageKey)||pageKey;
+  const reload=performance.getEntriesByType("navigation")[0]?.type==="reload"||performance.navigation?.type===1;
+  // Restore this history entry, not a different event opened on the same route
+  // in another tab. Fresh navigations remain on the requested tool.
+  const auto=(ownEntry||reload)&&(previous.startsWith("event:")?preference!=="false":preference==="true");
   $("autosave").checked=auto;
   if(auto){await loadProject(previous,false).catch(e=>{if(e.message!=="No saved tournament for this project.")throw e;});}
 
