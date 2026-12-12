@@ -37,3 +37,6 @@ All five workflows completed successfully: [quality](https://github.com/garrison
 
 ## Legacy migration assistance
 Old production pages.dev host now displays a manual backup/migration notice, with the saved-project library and equivalent official route. Users explicitly download JSON, import on the apex and save; the old data remains in its original storage. A real-origin synthetic migration smoke test is part of live acceptance. No automatic cross-origin transfer. Keep the old host accessible until a deliberate migration decision; an offline old installation may need to disable offline mode and reopen online before seeing the notice. No real user migration completion can be inferred from a synthetic test.
+
+## ef3bdd4b migration acceptance
+Actual HTTPS run 48956735755 passed all six browser cases, exact production HTTP 369/369 and the synthetic old-origin migration (export, import, actual timing, score and independent saves). Independent HTTP run 48956735675 also passed 369/369; print 48956735691 passed. This validates the migration workflow, not actual migration of historical users. The old host remains accessible, no automatic redirect. www DNS/301, eventual legacy 301, contact delivery and Search Console inspection still require the respective account. Keep the current stable architecture and avoid new feature gates.

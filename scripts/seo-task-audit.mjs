@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {routes,mergedPresets} from "../src/routes.mjs";
+import {routes,mergedPresets,primary} from "../src/routes.mjs";
 import {pageContract} from "../src/page-contract.mjs";
 import {taskFaq,taskTypes} from "../src/intent-content.mjs";
 import {createTournament,resolve} from "../src/engine.mjs";
 import {esc} from "../src/export.mjs";
+// Prevent public route config and the approved editorial contract from drifting.
+for(const r of routes){const c=pageContract[r.path];assert.equal(r.title,c.title,r.path+" title mismatch");assert.equal(r.h1,c.h1,r.path+" H1 mismatch");assert.equal(r.description,c.description,r.path+" description mismatch");}
+for(const field of ["title","h1","description"])assert.equal(new Set(routes.map(r=>r[field])).size,57,"Duplicate "+field);
+assert.equal(new Set(routes.map(primary)).size,57,"Duplicate primary intent labels");
 const expectedMerged={"/single-elimination/":[21,26,29],"/double-elimination/":[17,18,19,21,22,25,26,30,32],"/round-robin/":[7,11,13,14,15,16,17,18,20,29,30],"/3-game-guarantee/":[5]};assert.deepEqual(mergedPresets,expectedMerged);let checked=0,supplemental=0,presetCount=0;
 for(const r of routes){
  const html=await readFile("dist"+r.path+"index.html","utf8"),guide=html.match(/<section class="guide"[^>]*>[\s\S]*?<\/section>/)?.[0];assert.ok(guide,r.path);

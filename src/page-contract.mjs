@@ -60,7 +60,7 @@ export const pageContract = {
   "/round-robin/": {
     "title": "Free Round Robin Generator – Create & Print Online",
     "h1": "Round Robin Generator",
-    "description": "Generate a round robin schedule for free. Set up participants, customize rules, manage results, and print or export. No account required.",
+    "description": "Build round robin fixtures for 2–64 teams with automatic byes, single or double cycles, timed court schedules, scores and standings. Free, no account.",
     "h2": [
       "How to use the round robin generator",
       "Format and scoring rules",
@@ -544,7 +544,7 @@ export const pageContract = {
   "/double-elimination/16-team/": {
     "title": "Free 16 Team Double Elimination Bracket – Maker & Printable Template",
     "h1": "16 Team Double Elimination Bracket",
-    "description": "Create a free 16-team double elimination bracket. Customize participants and rules, manage results, and print or export. No account required.",
+    "description": "Build a 16-team double elimination bracket with seeded matchups, winners and losers brackets, and a reset final. Download a blank PDF or edit and print.",
     "h2": [
       "How a 16-team double elimination bracket works",
       "Winners and losers bracket progression",
@@ -745,7 +745,7 @@ export const pageContract = {
   "/league-schedule/": {
     "title": "Free League Schedule Maker – Create & Print Online",
     "h1": "League Schedule Maker",
-    "description": "Generate a league schedule for free. Set up participants, customize rules, manage results, and print or export. No account required.",
+    "description": "Make a sports league schedule with weekly dates, courts, referees, blackout windows and rest rules. Check conflicts and export CSV or calendar ICS.",
     "h2": [
       "How to use the league schedule maker",
       "Format and scoring rules",
@@ -765,7 +765,7 @@ export const pageContract = {
   "/round-robin/double/": {
     "title": "Free Double Round Robin Schedule Generator – Create & Print Online",
     "h1": "Double Round Robin Schedule Generator",
-    "description": "Generate a double round robin schedule for free. Set up participants, customize rules, manage results, and print or export. No account required.",
+    "description": "Generate double round robin fixtures with reversed A/B matchups, automatic byes, dates, courts and rest constraints. Export CSV or calendar ICS.",
     "h2": [
       "How to use the double round robin schedule generator",
       "Format and scoring rules",

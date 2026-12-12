@@ -15,6 +15,14 @@ for(const [mode,name,counts] of config){
  for(const count of counts){const label=mode==="round-robin"?"Round Robin Schedule":name,h1=count+" Team "+label;routes.push({path:"/"+mode+"/"+count+"-team/",mode,count,h1,title:"Free "+h1+" – Maker & Printable Template",description:"Create a free "+count+"-team "+label.toLowerCase()+". Customize participants and rules, manage results, and print or export. No account required."})}
 }
 routes.push({path:"/round-robin/double/",mode:"round-robin",count:6,cycles:2,h1:"Double Round Robin Schedule Generator",title:"Free Double Round Robin Schedule Generator – Create & Print Online",description:"Generate a double round robin schedule for free. Set up participants, customize rules, manage results, and print or export. No account required."});
+// Distinct search summaries for the four priority task routes; keep aligned with pageContract.
+const taskDescriptions={
+  "/double-elimination/16-team/": "Build a 16-team double elimination bracket with seeded matchups, winners and losers brackets, and a reset final. Download a blank PDF or edit and print.",
+  "/round-robin/": "Build round robin fixtures for 2–64 teams with automatic byes, single or double cycles, timed court schedules, scores and standings. Free, no account.",
+  "/round-robin/double/": "Generate double round robin fixtures with reversed A/B matchups, automatic byes, dates, courts and rest constraints. Export CSV or calendar ICS.",
+  "/league-schedule/": "Make a sports league schedule with weekly dates, courts, referees, blackout windows and rest rules. Check conflicts and export CSV or calendar ICS."
+};
+for(const route of routes){if(taskDescriptions[route.path])route.description=taskDescriptions[route.path];}
 export const formats=config.map(([id,name])=>[id,name]);
 // Production-safe intent labels only; research metrics remain in the private planning manifest.
 const hubPrimary={"/":"bracket maker","/single-elimination/":"single elimination bracket","/double-elimination/":"double elimination bracket","/round-robin/":"round robin generator","/round-robin/double/":"double round robin schedule generator","/swiss-system/":"swiss bracket generator","/league-schedule/":"league schedule maker","/3-game-guarantee/":"6 team 3 game guarantee bracket"};
