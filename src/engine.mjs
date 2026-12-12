@@ -301,16 +301,27 @@ function schedule(t,courts=2,duration=30,rest=15,options={}){
   const row={id:s.id,a:p.a,b:p.b,court:s.court,start:s.start,end:s.end,referee:s.referee??0,locked:false};
   if(!blockers(row).length){out.push(row);seen.add(s.id);}
  }
- const omitted=[];
+ const omitted=[],courtLoad=new Map(),refLoad=new Map();
+ function countLoad(s){courtLoad.set(s.court,(courtLoad.get(s.court)||0)+1);if(s.referee)refLoad.set(s.referee,(refLoad.get(s.referee)||0)+1);}
+ for(const s of out)countLoad(s);
+ // Preserve earliest feasible starts; for equal starts prefer less-used resources.
+ const better=(s,b)=>!b||s.start<b.start||s.start===b.start&&((courtLoad.get(s.court)||0)<(courtLoad.get(b.court)||0)||(courtLoad.get(s.court)||0)===(courtLoad.get(b.court)||0)&&(refLoad.get(s.referee)||0)<(refLoad.get(b.referee)||0));
  for(const m of ready){if(seen.has(m.id))continue;const p=state.get(m.id);let best=null;
  for(let c=1;c<=courts;c++)for(let r=referees?1:0;r<=referees;r++){let start=windows[0].start;
- while(start+duration<=limit){if(best&&start>=best.start)break;const window=windows.find(w=>Math.max(start,w.start)+duration<=w.end);if(!window)break;start=Math.max(start,window.start);if(best&&start>=best.start)break;const s={id:m.id,a:p.a,b:p.b,court:c,referee:r,start,end:start+duration,locked:false};const bad=blockers(s);if(!bad.length){best=s;break}start=Math.max(start+1,...bad.map(x=>x.end+x.gap))}
+ while(start+duration<=limit){if(best&&start>best.start)break;const window=windows.find(w=>Math.max(start,w.start)+duration<=w.end);if(!window)break;start=Math.max(start,window.start);if(best&&start>best.start)break;const s={id:m.id,a:p.a,b:p.b,court:c,referee:r,start,end:start+duration,locked:false};if(best&&start===best.start&&!better(s,best))break;const bad=blockers(s);if(!bad.length){if(better(s,best))best=s;break}start=Math.max(start+1,...bad.map(x=>x.end+x.gap))}
  }
- if(best)out.push(best);else omitted.push(m.id)
+ if(best){out.push(best);countLoad(best)}else omitted.push(m.id)
  }
  out.sort((a,b)=>a.start-b.start||a.court-b.court);
  validateSchedule(t,out,courts,duration,rest,options);
  return {slots:out,unscheduled:t.matches.filter(m=>["pending","conditional"].includes(state.get(m.id).state)).length+omitted.length,omitted}
+}
+// Descriptive metrics for the scheduled subset, not an optimality or fairness guarantee.
+function scheduleQuality(t,slots,courts,referees=0){
+ const byTeam=new Map(t.teams.map(q=>[q.id,[]])),courtCounts=Array.from({length:courts},()=>0),refereeCounts=Array.from({length:referees},()=>0);
+ for(const s of slots){byTeam.get(s.a)?.push(s);byTeam.get(s.b)?.push(s);if(s.court>=1&&s.court<=courts)courtCounts[s.court-1]++;if(s.referee>=1&&s.referee<=referees)refereeCounts[s.referee-1]++;}
+ const gaps=[],participants=[];for(const q of t.teams){const games=byTeam.get(q.id).sort((a,b)=>a.start-b.start||a.end-b.end),waits=[];for(let i=1;i<games.length;i++)waits.push(games[i].start-games[i-1].end);gaps.push(...waits);participants.push({id:q.id,name:q.name,matches:games.length,minGap:waits.length?Math.min(...waits):null,maxGap:waits.length?Math.max(...waits):null,meanGap:waits.length?waits.reduce((a,b)=>a+b,0)/waits.length:null});}
+ return {span:slots.length?Math.max(...slots.map(s=>s.end))-Math.min(...slots.map(s=>s.start)):0,minGap:gaps.length?Math.min(...gaps):null,maxGap:gaps.length?Math.max(...gaps):null,meanGap:gaps.length?gaps.reduce((a,b)=>a+b,0)/gaps.length:null,courtCounts,refereeCounts,participants};
 }
 // Reassign second-side first-round seeds only within their original qualification tier.
 // Deterministic bipartite matching preserves all first-side seeds, tier counts and byes.
@@ -390,4 +401,4 @@ function finalizeEvent(t,at=new Date().toISOString()){
  if(typeof at!=="string"||!Number.isFinite(Date.parse(at))||new Date(at).toISOString()!==at)throw Error("Invalid completion timestamp.");
  t.finalizedAt=at;return t;
 }
-export { retainSchedule,canFinalize,finalizeEvent,tieBreakRules, seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule, advanceGroups, setCanceled, clearLeagueResult, setWithdrawn, recordForfeit, setWithdrawalPolicy, reopenGroups, rePairSwiss, restoreSwiss, validateSchedule, setStageWithdrawn, participantGames };
+export { scheduleQuality,retainSchedule,canFinalize,finalizeEvent,tieBreakRules, seedSlots, createTournament, resolve, record, standings, nextSwiss, schedule, advanceGroups, setCanceled, clearLeagueResult, setWithdrawn, recordForfeit, setWithdrawalPolicy, reopenGroups, rePairSwiss, restoreSwiss, validateSchedule, setStageWithdrawn, participantGames };

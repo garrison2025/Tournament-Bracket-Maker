@@ -385,3 +385,5 @@
 }
 
 .saved-project-manage{margin-top:12px;border-top:1px solid var(--c-line);padding-top:8px}.saved-project-manage summary{font-weight:700;cursor:pointer;min-height:36px}.saved-project-manage p{font-size:13px;color:var(--c-secondary)}.saved-project-manage .saved-project-actions button{white-space:normal;min-height:42px}.saved-project-manage .saved-project-actions button:last-child{color:var(--c-danger,#b93612)}
+
+.schedule-quality{margin:10px 0;padding:10px;border:1px solid var(--c-line);border-radius:8px;min-width:0;overflow-wrap:anywhere}.schedule-quality summary{cursor:pointer;font-weight:700;min-height:30px}.schedule-quality p{font-size:13px;color:var(--c-secondary)}.schedule-quality-list{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px}.schedule-quality-list li{display:grid;gap:3px;padding:8px;border:1px solid var(--c-line);border-radius:6px;min-width:0}.schedule-quality-list span{font-size:12px;color:var(--c-secondary)}
