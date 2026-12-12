@@ -14,3 +14,6 @@ Evidence: main e54e45e, [HTTP 365/368](https://github.com/garrison2025/Tournamen
 - If dashboard changes are made without a source push, rerun the current workflows. Monthly regression remains enabled; historical design workflows are not required for routine production maintenance.
 
 References: https://developers.cloudflare.com/pages/configuration/headers/ and https://developers.cloudflare.com/pages/configuration/serving-pages/.
+
+## 26e4a366 live follow-up
+The live browser job HTTP preflight reported 368/368, while the separate HTTP job reported 366/368, with `noindex, follow` still on the example SVG and CSS on its sampled edge. Both returned matching bytes; the Service Worker cache check passed in both runs. Cloudflare Insights requests still failed the strict production browser network test. Core tests and the schedule-retention browser regression passed. Treat cache/robots as edge-dependent until repeated checks agree; do not relax checks. Dashboard changes remain outstanding. Evidence: [HTTP](https://github.com/garrison2025/Tournament-Bracket-Maker/actions/runs/48949145962), [live browser](https://github.com/garrison2025/Tournament-Bracket-Maker/actions/runs/48949145924), [quality](https://github.com/garrison2025/Tournament-Bracket-Maker/actions/runs/48949145939).

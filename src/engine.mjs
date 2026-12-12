@@ -273,7 +273,7 @@ function retainSchedule(t,oldSlots,courts=2,duration=30,rest=15,options={}){
  }
  const ids=new Set(kept.map(s=>s.id));return {...scheduleSummary(t,kept),dropped:oldSlots.filter(s=>!ids.has(s.id)).map(s=>s.id)};
 }
-function schedule(t,courts=2,duration=30,rest=15,options={}){
+function scheduleOnce(t,courts=2,duration=30,rest=15,options={},reverseRound=false){
  if(!Number.isInteger(courts)||courts<1||courts>16||!Number.isSafeInteger(duration)||duration<1||duration>1440||!Number.isSafeInteger(rest)||rest<0||rest>1440)throw Error("Invalid scheduling settings.");
  const referees=options.referees??0,limit=options.limit??10080;
  if(!Number.isInteger(referees)||referees<0||referees>32||!Number.isSafeInteger(limit)||limit<duration||limit>525600)throw Error("Invalid referee count or scheduling window.");
@@ -306,7 +306,8 @@ function schedule(t,courts=2,duration=30,rest=15,options={}){
  for(const s of out)countLoad(s);
  // Preserve earliest feasible starts; for equal starts prefer less-used resources.
  const better=(s,b)=>!b||s.start<b.start||s.start===b.start&&((courtLoad.get(s.court)||0)<(courtLoad.get(b.court)||0)||(courtLoad.get(s.court)||0)===(courtLoad.get(b.court)||0)&&(refLoad.get(s.referee)||0)<(refLoad.get(b.referee)||0));
- for(const m of ready){if(seen.has(m.id))continue;const p=state.get(m.id);let best=null;
+ const placementOrder=reverseRound?[...ready].sort((a,b)=>a.round-b.round||Number(b.id.slice(1))-Number(a.id.slice(1))):ready;
+ for(const m of placementOrder){if(seen.has(m.id))continue;const p=state.get(m.id);let best=null;
  for(let c=1;c<=courts;c++)for(let r=referees?1:0;r<=referees;r++){let start=windows[0].start;
  while(start+duration<=limit){if(best&&start>best.start)break;const window=windows.find(w=>Math.max(start,w.start)+duration<=w.end);if(!window)break;start=Math.max(start,window.start);if(best&&start>best.start)break;const s={id:m.id,a:p.a,b:p.b,court:c,referee:r,start,end:start+duration,locked:false};if(best&&start===best.start&&!better(s,best))break;const bad=blockers(s);if(!bad.length){if(better(s,best))best=s;break}start=Math.max(start+1,...bad.map(x=>x.end+x.gap))}
  }
@@ -315,6 +316,19 @@ function schedule(t,courts=2,duration=30,rest=15,options={}){
  out.sort((a,b)=>a.start-b.start||a.court-b.court);
  validateSchedule(t,out,courts,duration,rest,options);
  return {slots:out,unscheduled:t.matches.filter(m=>["pending","conditional"].includes(state.get(m.id).state)).length+omitted.length,omitted}
+}
+// Compare two deterministic orders only for small independent fixture sets.
+// Never replace an established or locked plan, nor sacrifice completion, finish time,
+// worst/mean waiting gap or resource balance for the alternative.
+function schedule(t,courts=2,duration=30,rest=15,options={}){
+ const baseline=scheduleOnce(t,courts,duration,rest,options);
+ if(options.optimizeWaiting===false||!["round-robin","league-schedule"].includes(t.mode)||t.matches.length<6||t.matches.length>48||courts*Math.max(1,options.referees??0)>16||(options.windows?.length??1)>16||(options.blackouts?.length??0)>16||(options.unavailable?.length??0)>16||options.locks?.length||options.preferred?.length||baseline.omitted.length)return baseline;
+ const candidate=scheduleOnce(t,courts,duration,rest,options,true);
+ if(candidate.omitted.length||candidate.slots.length!==baseline.slots.length)return baseline;
+ const a=scheduleQuality(t,baseline.slots,courts,options.referees??0),b=scheduleQuality(t,candidate.slots,courts,options.referees??0);
+ const end=r=>Math.max(0,...r.slots.map(s=>s.end)),spread=xs=>xs.length?Math.max(...xs)-Math.min(...xs):0;
+ if(end(candidate)>end(baseline)||b.span>a.span||(b.maxGap??0)>(a.maxGap??0)||(b.meanGap??0)>(a.meanGap??0)||spread(b.courtCounts)>spread(a.courtCounts)||spread(b.refereeCounts)>spread(a.refereeCounts))return baseline;
+ return (b.maxGap??0)<(a.maxGap??0)||(b.meanGap??0)<(a.meanGap??0)?candidate:baseline;
 }
 // Descriptive metrics for the scheduled subset, not an optimality or fairness guarantee.
 function scheduleQuality(t,slots,courts,referees=0){
