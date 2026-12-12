@@ -6,7 +6,9 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test",
-    "preview": "python3 -m http.server 4173 --directory dist"
+    "preview": "python3 -m http.server 4173 --directory dist",
+    "build:public": "node scripts/production-build.mjs public",
+    "build:app": "node scripts/production-build.mjs app"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2"
