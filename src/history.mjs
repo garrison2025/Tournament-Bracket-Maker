@@ -1,6 +1,6 @@
 import {resolve} from "./engine.mjs";
 const LIMIT=200,DETAILS=24,IDS=100;
-const kinds=new Set(["generate","result","forfeit","withdraw","restore","policy","reopen","pair","advance","cancel","uncancel","clear-result","undo","redo","import","schedule","move","lock","unlock","unlock-all","settings","change","finalize","reopen-event"]);
+const kinds=new Set(["generate","result","start-match","reset-start","forfeit","withdraw","restore","policy","reopen","pair","advance","cancel","uncancel","clear-result","undo","redo","import","schedule","move","lock","unlock","unlock-all","settings","change","finalize","reopen-event"]);
 const idValid=id=>typeof id==="string"&&/^[MT][1-9]\d{0,3}$/.test(id);
 const tupleValid=x=>x===null||Array.isArray(x)&&x.length<=7&&x.every(v=>v===null||typeof v==="boolean"||typeof v==="number"&&Number.isFinite(v)||typeof v==="string"&&v.length<=32);
 export function readHistory(raw){

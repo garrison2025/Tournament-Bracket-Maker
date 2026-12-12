@@ -48,6 +48,8 @@ jobs:
 
       - run: node scripts/schedule-retention-smoke.mjs
         if: always()
+      - run: node scripts/live-session-smoke.mjs
+        if: always()
       - run: node scripts/calendar-smoke.mjs
         if: always()
       - run: node scripts/third-place-smoke.mjs

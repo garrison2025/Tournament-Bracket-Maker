@@ -22,7 +22,7 @@ if(indexPublic){if(!publicSite&&!combined)throw Error("Indexing is supported onl
 const toolPaths=new Set(routes.map(r=>r.path));
 const out=preview||combined?"dist":publicSite?"dist-public":"dist-app";
 await rm(out,{recursive:true,force:true});await mkdir(out+"/assets/brackets",{recursive:true});
-if(!publicSite)for(const name of ["engine.mjs","export.mjs","app.mjs","routes.mjs","storage.mjs","schedule-worker.mjs","format-plan.mjs","theme.mjs","calendar.mjs","history.mjs","draw.mjs","roster.mjs","offline.mjs","snapshot.mjs","snapshot-view.mjs"])await cp("src/"+name,out+"/assets/"+name);
+if(!publicSite)for(const name of ["engine.mjs","export.mjs","app.mjs","routes.mjs","storage.mjs","schedule-worker.mjs","format-plan.mjs","theme.mjs","calendar.mjs","history.mjs","draw.mjs","roster.mjs","offline.mjs","snapshot.mjs","snapshot-view.mjs","live-session.mjs"])await cp("src/"+name,out+"/assets/"+name);
 await writeFile(out+"/assets/style.css",themeCSS+await readFile("src/style.css","utf8")+await readFile("src/studio.css","utf8"));
 const slug=p=>p==="/"?"home":p.replace(/^\/|\/$/g,"").replaceAll("/","-");
 const opt=formats.map(([id,n])=>'<option value="'+id+'">'+n+'</option>').join("");
