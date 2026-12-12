@@ -54,3 +54,6 @@ export function rule(r){const n=r.count, size=2**Math.ceil(Math.log2(n)),byes=si
  if(r.mode==="3-game-guarantee"){const plan=formatPlan(n,r.mode);return {count:Number(plan.games),detail:plan.note+" Every eligible participant is scheduled for at least "+plan.minimum+" matches before withdrawals or cancellations."};}
  const cycles=r.cycles||1;return {count:n*(n-1)/2*cycles,detail:"A "+n+"-team "+(cycles===2?"double":"single")+" round robin schedules "+(n*(n-1)/2*cycles)+" matches. Each pair meets "+cycles+" time(s), and each participant plays "+((n-1)*cycles)+" times. "+(n%2?"One team has a bye in each round.":"All teams can play once per round.")};
 }
+
+// Merged V1.4 participant-count presets; not independent indexable routes.
+export const mergedPresets=Object.freeze({"/single-elimination/":[21,26,29],"/round-robin/":[7,11,13,14,15,16,17,18,20,29,30],"/double-elimination/":[17,18,19,21,22,25,26,30,32],"/3-game-guarantee/":[5]});

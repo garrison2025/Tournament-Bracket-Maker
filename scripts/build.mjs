@@ -4,7 +4,7 @@ import {themeCSS} from "../src/theme.mjs";
 import {pageContract} from "../src/page-contract.mjs";
 import {taskFaq} from "../src/intent-content.mjs";
 import {Resvg} from "@resvg/resvg-js";
-import {routes,formats,related,rule,primary,faq} from "../src/routes.mjs";
+import {routes,formats,related,rule,primary,faq,mergedPresets} from "../src/routes.mjs";
 import {createTournament,resolve} from "../src/engine.mjs";
 import {diagram,esc,label} from "../src/export.mjs";
 const target=process.env.BRACKET_TARGET||"preview",preview=target==="preview",publicSite=target==="public";
@@ -74,7 +74,7 @@ for(const r of routes){
  const downloadBlock='<figure class="example-figure"><img loading="lazy" decoding="async" src="'+asset+'"'+imgSize+' alt="'+esc(r.h1)+' – example with fictional team labels"><figcaption>'+esc(r.h1)+' · original example diagram</figcaption></figure><div class="inline"><a class="asset-link" href="'+asset+'" download>Download example SVG</a><a class="asset-link" href="'+pngAsset+'" download>Download example PNG</a><a class="asset-link" href="'+blankAsset+'" download>Download blank template SVG</a></div>';
  const h2=i=>'<h2>'+esc(editorial.h2[i])+'</h2>',para=i=>'<p>'+esc(editorialCopy[i])+'</p>';
  const countPage=r.path.includes("-team/");
- const extraPresets={"/single-elimination/":[26],"/double-elimination/":[17,18,22,32],"/round-robin/":[11,14,16],"/3-game-guarantee/":[5]}[r.path]||[];
+ const extraPresets=mergedPresets[r.path]||[];
  const presetSection=extraPresets.length?'<h2>Other supported participant counts</h2><p>Open a preconfigured workspace with the selected number of participants. These options use the same format and do not create separate indexable pages.</p><div class="links" data-extra-presets>'+extraPresets.map(n=>'<a href="'+esc((publicSite?appOrigin:"")+r.path+'?teams='+n)+'"'+(publicSite?' rel="noreferrer"':'')+'>'+n+' participants</a>').join("")+'</div>':"";
  const fold=(i,content)=>'<details class="field-guide"><summary><h2>'+esc(editorial.h2[i])+'</h2></summary><div>'+content+'</div></details>';
  const guideSections=r.path==="/"?'<div class="guide-title" aria-hidden="true">Bracket guide</div>'+fold(0,para(0))+fold(1,para(1))+fold(2,para(2)+exampleTable+para(3)+downloadBlock)+fold(3,questions):countPage?h2(0)+para(0)+h2(1)+para(1)+specific+h2(2)+para(2)+exampleTable+h2(3)+para(3)+downloadBlock+'<h2>Frequently asked questions</h2>'+questions:h2(0)+para(0)+h2(1)+para(1)+specific+h2(2)+para(2)+exampleTable+para(3)+downloadBlock+h2(3)+questions;

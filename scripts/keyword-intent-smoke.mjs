@@ -1,8 +1,9 @@
+import {mergedPresets} from "../src/routes.mjs";
 import {chromium} from "playwright";import assert from "node:assert/strict";import {spawn} from "node:child_process";
 const base="http://127.0.0.1:4204",server=spawn("python3",["-m","http.server","4204","--directory","dist"],{stdio:"ignore"});let browser;
 try{for(let i=0;i<40;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,250))}
  browser=await chromium.launch();for(const width of [390,1440]){const ctx=await browser.newContext({viewport:{width,height:900}});try{const p=await ctx.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message));
- for(const [path,counts] of Object.entries({"/single-elimination/":[26],"/double-elimination/":[17,18,22,32],"/round-robin/":[11,14,16],"/3-game-guarantee/":[5]})){
+ for(const [path,counts] of Object.entries(mergedPresets)){
   for(const n of counts){await p.goto(base+path);await p.locator("[data-extra-presets]").getByRole("link",{name:n+" participants",exact:true}).click();await p.waitForURL(url=>url.pathname===path&&url.searchParams.get("teams")===String(n));assert.equal(await p.locator("#wizard-count").innerText(),n+" participants");for(let i=0;i<4;i++)await p.locator("#wizard-next").click();assert.equal(await p.locator("#metric-teams").innerText(),String(n));}
  }
  // Conditional combination modes are exercised without creating another SEO path.
@@ -16,5 +17,5 @@ try{for(let i=0;i<40;i++){try{if((await fetch(base)).ok)break}catch{}await new P
    await p.locator("#stage-advance").click();p.off("dialog",handler);assert.ok(prompts.some(x=>x.includes("Confirm double-elimination")));await p.locator("#quick-save").click();await p.locator('#project-state[data-state="saved"]').waitFor();const saved=await p.evaluate(async()=>{const s=await import("/assets/storage.mjs");return s.load(location.pathname)});assert.equal(saved.data.project.groupLocked,true);assert.equal(saved.data.project.playoffFormat,"double-elimination");assert.ok(saved.data.project.reset);
   }
  }
- assert.deepEqual(errors,[]);console.log("9 count presets and two group-stage intent flows",width,"passed");
+ assert.deepEqual(errors,[]);console.log("24 count presets and two group-stage intent flows",width,"passed");
  }finally{await ctx.close()}}}finally{await browser?.close();server.kill()}

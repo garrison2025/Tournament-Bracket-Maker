@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {routes} from "../src/routes.mjs";
+import {routes,mergedPresets} from "../src/routes.mjs";
 import {pageContract} from "../src/page-contract.mjs";
 import {taskFaq,taskTypes} from "../src/intent-content.mjs";
 import {createTournament,resolve} from "../src/engine.mjs";
 import {esc} from "../src/export.mjs";
-let checked=0,supplemental=0;
+const expectedMerged={"/single-elimination/":[21,26,29],"/double-elimination/":[17,18,19,21,22,25,26,30,32],"/round-robin/":[7,11,13,14,15,16,17,18,20,29,30],"/3-game-guarantee/":[5]};assert.deepEqual(mergedPresets,expectedMerged);let checked=0,supplemental=0,presetCount=0;
 for(const r of routes){
  const html=await readFile("dist"+r.path+"index.html","utf8"),guide=html.match(/<section class="guide"[^>]*>[\s\S]*?<\/section>/)?.[0];assert.ok(guide,r.path);
+ for(const n of expectedMerged[r.path]||[]){assert.ok(guide.includes('href="'+r.path+"?teams="+n+'"'),r.path+" missing preset "+n);assert.ok(!routes.some(q=>q.path===r.path+n+"-team/"),"Merged preset must not become an independent page");presetCount++;}
  const headings=[...guide.matchAll(/<h2>(.*?)<\/h2>/g)].map(m=>m[1]);assert.deepEqual(headings.slice(0,4),pageContract[r.path].h2.map(esc),r.path);
  const faq=guide.slice(guide.lastIndexOf("<h2>Frequently asked questions</h2>"));assert.ok(faq.includes("<h3>")&&!faq.includes("Download example SVG"),r.path+" FAQ placement");
  for(const [q,a] of taskFaq(r)){assert.ok(faq.includes("<h3>"+esc(q)+"</h3>")&&faq.includes(esc(a)),r.path+" missing task answer");supplemental++;}assert.equal(taskFaq(r).length,taskTypes(r.path).length+(r.path==="/"?1:0),r.path+" task count");
@@ -20,4 +21,4 @@ for(const r of routes){
  }
  checked++;
 }
-assert.equal(checked,57);console.log("57 route-specific editorial and FAQ placement checks passed; "+supplemental+" supplemental task answers verified");
+assert.equal(checked,57);assert.equal(presetCount,24);console.log("57 route-specific editorial and FAQ placement checks passed; "+supplemental+" supplemental task answers verified");
