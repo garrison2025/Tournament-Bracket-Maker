@@ -11,7 +11,7 @@ try{
  for(let i=0;i<40;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,250))}
  browser=await chromium.launch({channel:"chrome"});
  for(const scenario of [
-  {name:"filled-a4",n:2,paper:"A4",orientation:"landscape",layout:"fit",blank:false,pages:1,view:1440},
+  {name:"filled-a4",n:2,paper:"A4",orientation:"landscape",layout:"fit",blank:false,pages:2,view:1440},
   {name:"blank-letter",n:6,paper:"Letter",orientation:"portrait",layout:"tiles",blank:true,view:390},
   {name:"referee-a3",n:16,paper:"A3",orientation:"portrait",layout:"scorecards",blank:false,pages:15,view:1440},
   {name:"long-roster",n:64,paper:"Letter",orientation:"landscape",layout:"matches",blank:false,view:1440}

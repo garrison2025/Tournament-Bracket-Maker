@@ -4,7 +4,8 @@ import {diagram,csv,label,printTiles,needsNameKey,workbookRows} from "./export.m
 import * as storage from "./storage.mjs";
 import {drawRoster,validateDraw,parseDrawSeed} from "./draw.mjs";
 import {parseRosterCSV,rosterColumn,validateRoster,duplicateNames,moveSeed} from "./roster.mjs";
-import {makeSnapshot,encodeSnapshot,blankSetup} from "./snapshot.mjs";
+import {makeSnapshot,encodeSnapshot,blankSetup,freshEvent} from "./snapshot.mjs";
+import {ROSTER_KEY,readRosters,putRoster} from "./roster-library.mjs";
 import {initOffline} from "./offline.mjs";
 import {appendEvent,readHistory} from "./history.mjs";
 import {formatPlan} from "./format-plan.mjs";
@@ -229,6 +230,21 @@ function sync(){pendingDraw=null;syncQuick();mode.value=t.mode;$("guarantee-temp
 function syncFields(){const m=mode.value;$("guarantee-template-field").hidden=m!=="3-game-guarantee";$("third-place-field").hidden=m!=="single-elimination";$("cycles-field").hidden=!["round-robin","league-schedule","group-stage"].includes(m);$("swiss-field").hidden=m!=="swiss-system";$("groups-field").hidden=m!=="group-stage";$("group-assignment-field").hidden=m!=="group-stage";$("points-field").hidden=!["round-robin","league-schedule","swiss-system","group-stage","3-game-guarantee"].includes(m)}
 mode.value=root.dataset.mode;count.value=root.dataset.count;cycles.value=root.dataset.cycles;fill();generate(true);syncFields();mode.addEventListener("change",syncFields);
 $("fill").onclick=()=>{try{fill();err("")}catch(e){err(e.message)}};
+function mountRosterLibrary(target,anchor,id){
+ const panel=el("details");panel.id=id;panel.append(el("summary","Saved rosters · on this device"));
+ const labelNode=el("label","Choose a saved roster"),picker=el("select");picker.id=id+"-select";labelNode.append(picker);
+ const buttons=el("div",undefined,"inline"),save=el("button","Save this roster"),load=el("button","Use roster"),remove=el("button","Delete roster"),feedback=el("p");feedback.setAttribute("role","status");
+ for(const [node,key] of [[save,"save"],[load,"load"],[remove,"delete"]]){node.type="button";node.id=id+"-"+key;buttons.append(node)}
+ panel.append(labelNode,buttons,feedback);anchor.after(panel);
+ const read=()=>readRosters(localStorage.getItem(ROSTER_KEY));
+ const refresh=()=>{const previous=picker.value;try{const rows=read();picker.replaceChildren(new Option("Choose roster",""),...rows.map(r=>new Option(r.name+" · "+r.names.length,r.name)));picker.value=previous;load.disabled=remove.disabled=!picker.value;}catch(e){feedback.textContent=e.message;load.disabled=remove.disabled=true}};
+ picker.onchange=()=>{load.disabled=remove.disabled=!picker.value};panel.addEventListener("toggle",()=>{if(panel.open)refresh()});
+ save.onclick=()=>{try{const roster=validateRoster(target.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean));const label=prompt("Save this participant list locally. Enter a roster label:");if(label===null)return;localStorage.setItem(ROSTER_KEY,JSON.stringify(putRoster(read(),label,roster)));refresh();picker.value=label.trim();load.disabled=remove.disabled=false;feedback.textContent="Roster saved on this device."}catch(e){feedback.textContent=e.message}};
+ load.onclick=()=>{try{const row=read().find(r=>r.name===picker.value);if(!row)throw Error("Roster not found.");if(target.value.trim()&&!confirm("Replace the current name list with this saved roster?"))return;target.value=row.names.join("\n");if(target===names)count.value=String(row.names.length);target.dispatchEvent(new Event("input",{bubbles:true}));feedback.textContent="Roster loaded."}catch(e){feedback.textContent=e.message}};
+ remove.onclick=()=>{try{const name=picker.value;if(!name||!confirm("Delete this saved roster from this device? Existing tournaments are unchanged."))return;localStorage.setItem(ROSTER_KEY,JSON.stringify(read().filter(r=>r.name!==name)));refresh();feedback.textContent="Roster deleted."}catch(e){feedback.textContent=e.message}};
+ refresh();
+}
+mountRosterLibrary(names,names.closest("label"),"settings-rosters");
 function openRosterTools(target){
  const source=target.value,initial=source.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  let list=initial.slice(),undo=[],rows=null,readToken=0;
@@ -580,7 +596,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 $("refresh-remote").onclick=async()=>{try{await loadProject(key)}catch(e){err(e.message)}};
 function showSaveState(){
  const status=$("project-state");
- const busy=saveBusy||projectLoading||archiveBusy;for(const id of ["save","quick-save","load","new-project","projects","resume-local"])$(id).disabled=busy;
+ const busy=saveBusy||projectLoading||archiveBusy;for(const id of ["save","quick-save","load","new-project","rematch-project","projects","resume-local"])$(id).disabled=busy;
  const state=saveBusy?"Saving…":dirty?"Unsaved changes":revision?"Saved locally":"Local workspace";
  status.dataset.state=saveBusy?"saving":dirty?"dirty":revision?"saved":"local";
  status.textContent=key.startsWith("project:")?key.slice(8)+" · "+state:state;showRevisionNotice();
@@ -739,12 +755,13 @@ if($("wizard-next")){
  $("wizard-players").onclick=()=>setType(true);$("wizard-teams").onclick=()=>setType(false);$("wizard-fill").onclick=useSample;wn.oninput=updateCount;for(const id of ["wizard-cycles","wizard-rounds","wizard-best","wizard-third-place","wizard-guarantee-template"])$(id).addEventListener("change",updateCount);useSample();
  function updateStep(direction=0){document.querySelectorAll("[data-wizard-step]").forEach(e=>e.hidden=Number(e.dataset.wizardStep)!==step);document.querySelectorAll("[data-step-indicator]").forEach(e=>{e.classList.toggle("current",Number(e.dataset.stepIndicator)===step);e.classList.toggle("done",Number(e.dataset.stepIndicator)<step);if(Number(e.dataset.stepIndicator)===step)e.setAttribute("aria-current","step");else e.removeAttribute("aria-current")});$("wizard-back").hidden=step===0;$("wizard-next").textContent=step===3?"Create tournament":"Next ›";$("wizard-error").textContent="";delete $("wizard-error").dataset.kind;if(step===3)$("wizard-review").textContent=list().length+" participants · "+[...mode.options].find(o=>o.value===routeMode)?.text+" · "+$("wizard-courts").value+" courts";if(direction){const current=document.querySelector('[data-wizard-step="'+step+'"]');animateUI(current,[{opacity:.70,transform:"translateX("+(direction*10)+"px)"},{opacity:1,transform:"translateX(0)"}],230,"wizard");current?.querySelector("h2")?.focus({preventScroll:true})}}
  $("wizard-back").onclick=()=>{step=Math.max(0,step-1);updateStep(-1)};
- $("wizard-next").onclick=()=>{try{const roster=list(),min=routeMode==="3-game-guarantee"?4:2;if(roster.length<min||roster.length>64){$("wizard-error").dataset.kind="roster";if(step!==0){step=0;updateStep();$("wizard-error").dataset.kind="roster";}wn.focus();throw Error("Enter "+min+"–64 participant names.");}if(step===1||step===2){const section=document.querySelector('[data-wizard-step="'+step+'"]');for(const input of section.querySelectorAll("input")){if(input.closest("[hidden]"))continue;if(input.value===""||!input.checkValidity()){input.focus();input.setAttribute("aria-invalid","true");input.addEventListener("input",()=>input.removeAttribute("aria-invalid"),{once:true});throw Error("Check the highlighted numeric settings.");}}}
- validateRoster(roster);if(step<3){step++;updateStep(1);return}
+ function createFromWizard(quick=false){try{const roster=list(),min=routeMode==="3-game-guarantee"?4:2;if(roster.length<min||roster.length>64){$("wizard-error").dataset.kind="roster";if(step!==0){step=0;updateStep();$("wizard-error").dataset.kind="roster";}wn.focus();throw Error("Enter "+min+"–64 participant names.");}if(quick||step===1||step===2){const sections=quick?[1,2]:[step];for(const n of sections){const section=document.querySelector('[data-wizard-step="'+n+'"]');for(const input of section.querySelectorAll("input")){if(input.closest("label[hidden], details[hidden]"))continue;if(input.value===""||!input.checkValidity()){input.focus();input.setAttribute("aria-invalid","true");input.addEventListener("input",()=>input.removeAttribute("aria-invalid"),{once:true});if(quick){step=n;updateStep();input.focus();}throw Error("Check the highlighted numeric settings.");}}}}
+ validateRoster(roster);if(!quick&&step<3){step++;updateStep(1);return}
  let drawn=null;pendingDraw=null;if($("wizard-seed").value==="random"){const seed=$("wizard-draw-seed").value.trim();drawn=drawRoster(roster,seed?parseDrawSeed(seed):randomSeed());$("wizard-draw-seed").value=String(drawn.draw.seed);}const shuffled=drawn?drawn.names:roster.slice();
  mode.value=routeMode;$("guarantee-template").value=$("wizard-guarantee-template").value;count.value=shuffled.length;names.value=shuffled.join("\n");cycles.value=$("wizard-cycles").value;$("best-of").value=$("wizard-best").value;$("third-place").checked=routeMode==="single-elimination"&&$("wizard-third-place").checked;$("rounds").value=$("wizard-rounds").value;for(const key of ["win","draw","loss"])$("points-"+key).value=$("wizard-"+key).value;$("tie-rules").value=$("wizard-tie-rules").value;
  if(generate(false,false,drawn?.draw??null)){t.name=$("wizard-name").value.trim().slice(0,100);for(const id of ["courts","duration","rest"])$(id).value=$("wizard-"+id).value;markDirty();showEditor()}else $("wizard-error").textContent=$("error").textContent;
- }catch(e){$("wizard-error").textContent=e.message}};
+ }catch(e){$("wizard-error").textContent=e.message}}
+ $("wizard-next").onclick=()=>createFromWizard(false);$("wizard-quick").onclick=()=>createFromWizard(true);mountRosterLibrary(wn,$("wizard-roster-hint"),"wizard-rosters");
  updateStep()
 }
 $("save").onclick=$("quick-save").onclick=()=>persist();
@@ -763,6 +780,21 @@ $("new-project").onclick=async()=>{
   if(target===key)throw Error("This is already the current project name.");
   await persist(target);
  }catch(e){err(e.message)}
+};
+$("rematch-project").onclick=async()=>{
+ try{
+  if(saveBusy||projectLoading||archiveBusy)throw Error("A local project operation is in progress.");
+  const title=prompt("Create a separate event with this roster and rules, without scores. Enter a new project name:");
+  if(title===null)return;
+  const next=freshEvent(t,title),target="project:"+next.name;
+  if(target===key||await storage.load(target))throw Error("Choose a new, unused project name.");
+  if(!confirm("Save the current event first, then create a separate new event with the same participants and rules?"))return;
+  // Save the source first; revision checks prevent overwriting a newer save.
+  await persist(key);if(dirty||$("error").textContent)throw Error("Current event could not be saved. Export JSON before retrying.");
+  clearTimeout(saveTimer);archiveBusy=true;renderEventLock();showSaveState();
+  const data={version:1,project:next,history:[],locks:[],schedule:null,settings:snapshot().settings},newRevision=await storage.save(target,data,0);
+  announceRevision(target,newRevision);t=next;key=target;revision=newRevision;remoteRevision=0;dirty=false;undo=[];redo=[];eventHistory=[];locks=[];invalidateSchedule();resetMatchSelection();sync();rememberProject();showEditor(false);err("");msg("New event saved. Original tournament preserved in Local projects.");await refreshProjects().catch(()=>{});
+ }catch(e){err(e.message)}finally{archiveBusy=false;render();showSaveState();flushPendingSave()}
 };
 $("projects").onchange=async()=>{const target=$("projects").value||pageKey;try{await loadProject(target)}catch(e){err(e.message)}finally{$("projects").value=key===pageKey?"":key;await refreshProjects().catch(()=>{})}};
 $("autosave").onchange=()=>{try{localStorage.setItem("bracket-autosave",String($("autosave").checked))}catch{}if($("autosave").checked)markDirty();else clearTimeout(saveTimer)};

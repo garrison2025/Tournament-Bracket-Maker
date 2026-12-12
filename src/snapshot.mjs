@@ -28,6 +28,15 @@ export function decodeSnapshot(fragment){
 }
 export function blankSetup(t){
  const names=Array.from({length:t.teams.length},(_,i)=>"Team "+(i+1)),o=t.options;
- const options={};for(const key of ["win","draw","loss","cycles","rounds","groups","bestOf","thirdPlace","withdrawalPolicy","tieBreaks","groupAssignment"])if(o[key]!==undefined)options[key]=structuredClone(o[key]);
+ const options={};for(const key of ["win","draw","loss","cycles","rounds","groups","bestOf","thirdPlace","withdrawalPolicy","tieBreaks","groupAssignment","guaranteeTemplate"])if(o[key]!==undefined)options[key]=structuredClone(o[key]);
  return {version:1,project:createTournament(names,t.mode,options),history:[],locks:[],schedule:null,settings:{}};
+}
+
+export function freshEvent(t,name,shuffle=false){
+ if(typeof name!=="string"||!name.trim()||name.trim().length>80)throw Error("Use a new project name of 1–80 characters.");
+ const next=blankSetup(t).project;
+ if(shuffle)throw Error("Shuffling is not supported by this copy operation.");
+ const project=createTournament(t.teams.map(q=>q.name),t.mode,next.options);
+ project.name=name.trim();
+ return project;
 }
